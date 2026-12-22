@@ -1,0 +1,62 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Operation",
+  "description": "One change to a cluster. src/replay lists the arguments that each type needs.",
+  "type": "object",
+  "required": [
+    "id",
+    "type",
+    "target",
+    "arguments",
+    "precondition",
+    "postcondition"
+  ],
+  "additionalProperties": false,
+  "properties": {
+    "id": {
+      "type": "string",
+      "minLength": 1
+    },
+    "type": {
+      "enum": [
+        "rolling-restart",
+        "scale",
+        "config-change",
+        "certificate-rotation",
+        "partition-reassignment",
+        "acl-change",
+        "topic-recreate",
+        "broker-restart"
+      ]
+    },
+    "target": {
+      "type": "object",
+      "required": [
+        "kind",
+        "name"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "kind": {
+          "type": "string",
+          "minLength": 1
+        },
+        "name": {
+          "type": "string",
+          "minLength": 1
+        }
+      }
+    },
+    "arguments": {
+      "type": "object"
+    },
+    "precondition": {
+      "type": "string",
+      "minLength": 1
+    },
+    "postcondition": {
+      "type": "string",
+      "minLength": 1
+    }
+  }
+}

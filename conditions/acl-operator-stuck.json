@@ -1,0 +1,7 @@
+{
+  "failure_class": "acl-operator-stuck",
+  "kind": "KafkaUser",
+  "field_prefix": "acl.",
+  "classification": "operator_bug",
+  "when": "escalated"
+}

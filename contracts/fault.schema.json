@@ -1,0 +1,62 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Fault",
+  "description": "One disturbance, tied to an operation. The first six types affect the Kubernetes API and the last four the cluster.",
+  "type": "object",
+  "required": [
+    "id",
+    "type",
+    "at",
+    "duration_seconds",
+    "arguments"
+  ],
+  "additionalProperties": false,
+  "properties": {
+    "id": {
+      "type": "string",
+      "minLength": 1
+    },
+    "type": {
+      "enum": [
+        "api-conflict",
+        "api-throttle",
+        "api-timeout",
+        "watch-drop",
+        "webhook-fail",
+        "lease-expire",
+        "broker-kill",
+        "slow-isr",
+        "network-partition",
+        "node-loss"
+      ]
+    },
+    "at": {
+      "type": "object",
+      "required": [
+        "operation",
+        "when"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "operation": {
+          "type": "string",
+          "minLength": 1
+        },
+        "when": {
+          "enum": [
+            "before",
+            "during",
+            "after"
+          ]
+        }
+      }
+    },
+    "duration_seconds": {
+      "type": "integer",
+      "minimum": 0
+    },
+    "arguments": {
+      "type": "object"
+    }
+  }
+}

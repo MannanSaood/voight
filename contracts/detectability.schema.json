@@ -1,0 +1,81 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Detectability",
+  "type": "object",
+  "required": [
+    "interval_seconds",
+    "results"
+  ],
+  "additionalProperties": false,
+  "properties": {
+    "interval_seconds": {
+      "type": "integer",
+      "minimum": 0
+    },
+    "results": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": [
+          "failure_class",
+          "result",
+          "first_event_at",
+          "failure_at",
+          "lead_seconds",
+          "reason",
+          "near_misses"
+        ],
+        "additionalProperties": false,
+        "properties": {
+          "failure_class": {
+            "type": "string",
+            "minLength": 1
+          },
+          "result": {
+            "enum": [
+              "detected",
+              "not_detected",
+              "unknown"
+            ]
+          },
+          "first_event_at": {
+            "oneOf": [
+              {
+                "type": "null"
+              },
+              {
+                "type": "string",
+                "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}T[0-9:.]+Z$"
+              }
+            ]
+          },
+          "failure_at": {
+            "oneOf": [
+              {
+                "type": "null"
+              },
+              {
+                "type": "string",
+                "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}T[0-9:.]+Z$"
+              }
+            ]
+          },
+          "lead_seconds": {
+            "$ref": "fact.schema.json"
+          },
+          "reason": {
+            "type": "string",
+            "minLength": 1
+          },
+          "near_misses": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "minLength": 1
+            }
+          }
+        }
+      }
+    }
+  }
+}

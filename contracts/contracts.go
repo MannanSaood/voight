@@ -2,7 +2,7 @@
 // code that needs them at run time.
 package contracts
 
-import _ "embed"
+import "embed"
 
 // Coverage says, for each declared field, which read operation checks it.
 //
@@ -13,3 +13,8 @@ var Coverage []byte
 //
 //go:embed vocabulary.json
 var Vocabulary []byte
+
+// Files holds every contract.
+//
+//go:embed *.schema.json
+var Files embed.FS

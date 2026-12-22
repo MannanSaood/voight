@@ -1,0 +1,4 @@
+{
+  "acknowledged-loss": "the verifier cannot read messages, so no record can show that one is missing",
+  "offset-regression": "no resource declares an offset, so a changed offset is an observation and never a divergence"
+}

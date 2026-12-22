@@ -1,0 +1,7 @@
+{
+  "failure_class": "certificate",
+  "kind": "Kafka",
+  "field_prefix": "identity.",
+  "classification": "identity_gap",
+  "when": "opened"
+}

@@ -1,0 +1,7 @@
+{
+  "failure_class": "topic-setting-operator-stuck",
+  "kind": "KafkaTopic",
+  "field_prefix": "config.",
+  "classification": "operator_bug",
+  "when": "escalated"
+}

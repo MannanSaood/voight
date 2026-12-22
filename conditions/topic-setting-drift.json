@@ -1,0 +1,7 @@
+{
+  "failure_class": "topic-setting-drift",
+  "kind": "KafkaTopic",
+  "field_prefix": "config.",
+  "classification": "drift",
+  "when": "escalated"
+}

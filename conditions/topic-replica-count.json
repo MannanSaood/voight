@@ -1,0 +1,7 @@
+{
+  "failure_class": "topic-replica-count",
+  "kind": "KafkaTopic",
+  "field_prefix": "replicationFactor",
+  "classification": "drift",
+  "when": "escalated"
+}

@@ -1,0 +1,41 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Condition",
+  "description": "When a watcher would have raised an alarm. Fields match by equality, and field_prefix by prefix. There are no other operators.",
+  "type": "object",
+  "required": [
+    "failure_class",
+    "kind",
+    "field_prefix",
+    "classification",
+    "when"
+  ],
+  "additionalProperties": false,
+  "properties": {
+    "failure_class": {
+      "type": "string",
+      "minLength": 1
+    },
+    "kind": {
+      "type": "string",
+      "minLength": 1
+    },
+    "field_prefix": {
+      "type": "string",
+      "minLength": 1
+    },
+    "classification": {
+      "enum": [
+        "drift",
+        "operator_bug",
+        "identity_gap"
+      ]
+    },
+    "when": {
+      "enum": [
+        "opened",
+        "escalated"
+      ]
+    }
+  }
+}

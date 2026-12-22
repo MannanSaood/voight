@@ -1,0 +1,30 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Versions",
+  "description": "What a run used. Images are digests.",
+  "type": "object",
+  "required": [
+    "kubernetes",
+    "strimzi",
+    "kafka",
+    "images"
+  ],
+  "additionalProperties": false,
+  "properties": {
+    "kubernetes": {
+      "$ref": "fact.schema.json"
+    },
+    "strimzi": {
+      "$ref": "fact.schema.json"
+    },
+    "kafka": {
+      "$ref": "fact.schema.json"
+    },
+    "images": {
+      "type": "object",
+      "additionalProperties": {
+        "$ref": "fact.schema.json"
+      }
+    }
+  }
+}

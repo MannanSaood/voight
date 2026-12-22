@@ -1,0 +1,7 @@
+{
+  "failure_class": "topic-missing",
+  "kind": "KafkaTopic",
+  "field_prefix": "exists",
+  "classification": "drift",
+  "when": "escalated"
+}

@@ -1,0 +1,73 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Run",
+  "description": "What bin/replay run was started with, beside its sequence and faults.",
+  "type": "object",
+  "required": [
+    "run_seed",
+    "versions",
+    "start"
+  ],
+  "additionalProperties": false,
+  "properties": {
+    "run_seed": {
+      "type": "integer"
+    },
+    "versions": {
+      "$ref": "versions.schema.json"
+    },
+    "start": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": [
+          "apiVersion",
+          "kind",
+          "metadata",
+          "spec"
+        ],
+        "additionalProperties": false,
+        "properties": {
+          "apiVersion": {
+            "type": "string",
+            "pattern": "^kafka\\.strimzi\\.io/"
+          },
+          "kind": {
+            "enum": [
+              "Kafka",
+              "KafkaNodePool",
+              "KafkaTopic",
+              "KafkaUser"
+            ]
+          },
+          "metadata": {
+            "type": "object",
+            "required": [
+              "name"
+            ],
+            "additionalProperties": false,
+            "properties": {
+              "name": {
+                "type": "string",
+                "minLength": 1
+              },
+              "namespace": {
+                "type": "string",
+                "minLength": 1
+              },
+              "labels": {
+                "type": "object"
+              },
+              "annotations": {
+                "type": "object"
+              }
+            }
+          },
+          "spec": {
+            "type": "object"
+          }
+        }
+      }
+    }
+  }
+}

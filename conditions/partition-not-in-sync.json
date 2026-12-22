@@ -1,0 +1,7 @@
+{
+  "failure_class": "partition-not-in-sync",
+  "kind": "KafkaTopic",
+  "field_prefix": "partition.",
+  "classification": "drift",
+  "when": "escalated"
+}

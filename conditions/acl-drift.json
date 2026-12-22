@@ -1,0 +1,7 @@
+{
+  "failure_class": "acl-drift",
+  "kind": "KafkaUser",
+  "field_prefix": "acl.",
+  "classification": "drift",
+  "when": "escalated"
+}

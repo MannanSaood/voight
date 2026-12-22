@@ -1,0 +1,7 @@
+{
+  "failure_class": "topic-partition-count",
+  "kind": "KafkaTopic",
+  "field_prefix": "partitions",
+  "classification": "drift",
+  "when": "escalated"
+}

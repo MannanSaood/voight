@@ -1,0 +1,166 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Replay",
+  "description": "Everything needed to repeat a run, and what it showed. It holds no credential, log or message.",
+  "type": "object",
+  "required": [
+    "format",
+    "run_seed",
+    "versions",
+    "start",
+    "max_wait_seconds",
+    "operations",
+    "faults",
+    "expected"
+  ],
+  "additionalProperties": false,
+  "properties": {
+    "format": {
+      "const": 1
+    },
+    "run_seed": {
+      "type": "integer"
+    },
+    "versions": {
+      "$ref": "versions.schema.json"
+    },
+    "start": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": [
+          "apiVersion",
+          "kind",
+          "metadata",
+          "spec"
+        ],
+        "additionalProperties": false,
+        "properties": {
+          "apiVersion": {
+            "type": "string",
+            "pattern": "^kafka\\.strimzi\\.io/"
+          },
+          "kind": {
+            "enum": [
+              "Kafka",
+              "KafkaNodePool",
+              "KafkaTopic",
+              "KafkaUser"
+            ]
+          },
+          "metadata": {
+            "type": "object",
+            "required": [
+              "name"
+            ],
+            "additionalProperties": false,
+            "properties": {
+              "name": {
+                "type": "string",
+                "minLength": 1
+              },
+              "namespace": {
+                "type": "string",
+                "minLength": 1
+              },
+              "labels": {
+                "type": "object"
+              },
+              "annotations": {
+                "type": "object"
+              }
+            }
+          },
+          "spec": {
+            "type": "object"
+          }
+        }
+      }
+    },
+    "max_wait_seconds": {
+      "type": "integer",
+      "minimum": 1
+    },
+    "operations": {
+      "type": "array",
+      "items": {
+        "$ref": "operation.schema.json"
+      },
+      "minItems": 1
+    },
+    "faults": {
+      "type": "array",
+      "items": {
+        "$ref": "fault.schema.json"
+      }
+    },
+    "expected": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": [
+          "invariant",
+          "result",
+          "at_operation",
+          "key",
+          "detectability"
+        ],
+        "additionalProperties": false,
+        "properties": {
+          "invariant": {
+            "enum": [
+              "no-acknowledged-loss",
+              "no-offset-regression",
+              "acl-set-equality",
+              "converges-within-bound"
+            ]
+          },
+          "result": {
+            "enum": [
+              "held",
+              "broken",
+              "unknown"
+            ]
+          },
+          "at_operation": {
+            "oneOf": [
+              {
+                "type": "null"
+              },
+              {
+                "type": "string",
+                "minLength": 1
+              }
+            ]
+          },
+          "key": {
+            "oneOf": [
+              {
+                "type": "null"
+              },
+              {
+                "type": "string",
+                "minLength": 1
+              }
+            ]
+          },
+          "detectability": {
+            "oneOf": [
+              {
+                "type": "null"
+              },
+              {
+                "enum": [
+                  "detected",
+                  "not_detected",
+                  "unknown"
+                ]
+              }
+            ]
+          }
+        }
+      },
+      "minItems": 1
+    }
+  }
+}

@@ -1,0 +1,59 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Invariant result",
+  "type": "object",
+  "required": [
+    "name",
+    "result",
+    "at_operation",
+    "evidence",
+    "key"
+  ],
+  "additionalProperties": false,
+  "properties": {
+    "name": {
+      "enum": [
+        "no-acknowledged-loss",
+        "no-offset-regression",
+        "acl-set-equality",
+        "converges-within-bound"
+      ]
+    },
+    "result": {
+      "enum": [
+        "held",
+        "broken",
+        "unknown"
+      ]
+    },
+    "at_operation": {
+      "oneOf": [
+        {
+          "type": "null"
+        },
+        {
+          "type": "string",
+          "minLength": 1
+        }
+      ]
+    },
+    "evidence": {
+      "type": "array",
+      "items": {
+        "type": "string",
+        "minLength": 1
+      }
+    },
+    "key": {
+      "oneOf": [
+        {
+          "type": "null"
+        },
+        {
+          "type": "string",
+          "minLength": 1
+        }
+      ]
+    }
+  }
+}

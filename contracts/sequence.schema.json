@@ -1,0 +1,24 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Sequence",
+  "description": "max_wait_seconds is used only where the bound of an operation is unknown.",
+  "type": "object",
+  "required": [
+    "max_wait_seconds",
+    "operations"
+  ],
+  "additionalProperties": false,
+  "properties": {
+    "max_wait_seconds": {
+      "type": "integer",
+      "minimum": 1
+    },
+    "operations": {
+      "type": "array",
+      "items": {
+        "$ref": "operation.schema.json"
+      },
+      "minItems": 1
+    }
+  }
+}
