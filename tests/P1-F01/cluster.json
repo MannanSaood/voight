@@ -1,0 +1,362 @@
+{
+  "nodes": [
+    {
+      "id": "strimzi|Kafka|kafka|my-cluster",
+      "type": "resource",
+      "declared": {
+        "kafka.version": {
+          "state": "known",
+          "value": "4.2.0",
+          "source": "custom resource Kafka"
+        }
+      },
+      "observed": {
+        "metadata_mode": {
+          "state": "known",
+          "value": "not legacy",
+          "source": "Kafka Admin API"
+        }
+      }
+    },
+    {
+      "id": "strimzi|KafkaTopic|kafka|orders",
+      "type": "resource",
+      "declared": {
+        "config.retention.ms": {
+          "state": "known",
+          "value": 604800000,
+          "source": "custom resource KafkaTopic"
+        },
+        "partitions": {
+          "state": "known",
+          "value": 1,
+          "source": "custom resource KafkaTopic"
+        },
+        "replicas": {
+          "state": "known",
+          "value": 3,
+          "source": "custom resource KafkaTopic"
+        }
+      },
+      "observed": {
+        "config.retention.ms": {
+          "state": "known",
+          "value": "604800000",
+          "source": "Kafka Admin API"
+        },
+        "partitions": {
+          "state": "known",
+          "value": 1,
+          "source": "Kafka Admin API"
+        }
+      }
+    },
+    {
+      "id": "strimzi|KafkaUser|kafka|orders-app",
+      "type": "resource",
+      "declared": {
+        "authentication.type": {
+          "state": "known",
+          "value": "tls",
+          "source": "custom resource KafkaUser"
+        }
+      },
+      "observed": {}
+    },
+    {
+      "id": "kafka|User|kafka|my-cluster:orders-app",
+      "type": "principal",
+      "declared": {
+        "authentication.type": {
+          "state": "known",
+          "value": "tls",
+          "source": "custom resource KafkaUser"
+        }
+      },
+      "observed": {
+        "known_to_application": {
+          "state": "known",
+          "value": true,
+          "source": "Kafka Admin API"
+        }
+      }
+    },
+    {
+      "id": "kafka|ConsumerGroup|kafka|my-cluster:orders-app",
+      "type": "resource",
+      "declared": {},
+      "observed": {
+        "state": {
+          "state": "known",
+          "value": "Stable",
+          "source": "Kafka Admin API"
+        }
+      }
+    },
+    {
+      "id": "kubernetes|Pod|kafka|my-cluster-broker-0",
+      "type": "instance",
+      "declared": {
+        "kafka.version": {
+          "state": "known",
+          "value": "4.2.0",
+          "source": "custom resource Kafka"
+        }
+      },
+      "observed": {
+        "ready": {
+          "state": "known",
+          "value": true,
+          "source": "Kubernetes pod"
+        },
+        "started_at": {
+          "state": "known",
+          "value": "2026-12-01T08:00:00Z",
+          "source": "Kubernetes pod"
+        }
+      }
+    },
+    {
+      "id": "kubernetes|Pod|kafka|my-cluster-broker-1",
+      "type": "instance",
+      "declared": {
+        "kafka.version": {
+          "state": "known",
+          "value": "4.2.0",
+          "source": "custom resource Kafka"
+        }
+      },
+      "observed": {
+        "ready": {
+          "state": "known",
+          "value": true,
+          "source": "Kubernetes pod"
+        },
+        "started_at": {
+          "state": "known",
+          "value": "2026-12-01T08:00:00Z",
+          "source": "Kubernetes pod"
+        }
+      }
+    },
+    {
+      "id": "kubernetes|Pod|kafka|my-cluster-broker-2",
+      "type": "instance",
+      "declared": {
+        "kafka.version": {
+          "state": "known",
+          "value": "4.2.0",
+          "source": "custom resource Kafka"
+        }
+      },
+      "observed": {
+        "ready": {
+          "state": "known",
+          "value": true,
+          "source": "Kubernetes pod"
+        },
+        "started_at": {
+          "state": "known",
+          "value": "2026-12-01T08:00:00Z",
+          "source": "Kubernetes pod"
+        }
+      }
+    },
+    {
+      "id": "kubernetes|Pod|kafka|orders-app-0",
+      "type": "instance",
+      "declared": {},
+      "observed": {
+        "started_at": {
+          "state": "known",
+          "value": "2026-12-02T09:30:00Z",
+          "source": "Kubernetes pod"
+        }
+      }
+    },
+    {
+      "id": "strimzi|KafkaTopic|kafka|orders/0",
+      "type": "part",
+      "declared": {
+        "replicas": {
+          "state": "known",
+          "value": 3,
+          "source": "custom resource KafkaTopic"
+        }
+      },
+      "observed": {
+        "leader": {
+          "state": "known",
+          "value": 0,
+          "source": "Kafka Admin API"
+        },
+        "offline_replicas": {
+          "state": "known",
+          "value": [],
+          "source": "Kafka Admin API"
+        }
+      }
+    }
+  ],
+  "edges": [
+    {
+      "id": "owns:topic",
+      "type": "owns",
+      "from": "strimzi|Kafka|kafka|my-cluster",
+      "to": "strimzi|KafkaTopic|kafka|orders",
+      "facts": {
+        "source": {
+          "state": "known",
+          "value": "label strimzi.io/cluster",
+          "source": "custom resource KafkaTopic"
+        }
+      }
+    },
+    {
+      "id": "owns:user",
+      "type": "owns",
+      "from": "strimzi|Kafka|kafka|my-cluster",
+      "to": "strimzi|KafkaUser|kafka|orders-app",
+      "facts": {
+        "source": {
+          "state": "known",
+          "value": "label strimzi.io/cluster",
+          "source": "custom resource KafkaUser"
+        }
+      }
+    },
+    {
+      "id": "owns:partition-0",
+      "type": "owns",
+      "from": "strimzi|KafkaTopic|kafka|orders",
+      "to": "strimzi|KafkaTopic|kafka|orders/0",
+      "facts": {
+        "source": {
+          "state": "known",
+          "value": "engine record",
+          "source": "Kafka Admin API"
+        }
+      }
+    },
+    {
+      "id": "runs:broker-0",
+      "type": "runs",
+      "from": "strimzi|Kafka|kafka|my-cluster",
+      "to": "kubernetes|Pod|kafka|my-cluster-broker-0",
+      "facts": {}
+    },
+    {
+      "id": "runs:broker-1",
+      "type": "runs",
+      "from": "strimzi|Kafka|kafka|my-cluster",
+      "to": "kubernetes|Pod|kafka|my-cluster-broker-1",
+      "facts": {}
+    },
+    {
+      "id": "runs:broker-2",
+      "type": "runs",
+      "from": "strimzi|Kafka|kafka|my-cluster",
+      "to": "kubernetes|Pod|kafka|my-cluster-broker-2",
+      "facts": {}
+    },
+    {
+      "id": "member:partition-0:broker-0",
+      "type": "member",
+      "from": "strimzi|KafkaTopic|kafka|orders/0",
+      "to": "kubernetes|Pod|kafka|my-cluster-broker-0",
+      "facts": {
+        "in_sync": {
+          "state": "known",
+          "value": true,
+          "source": "Kafka Admin API"
+        }
+      }
+    },
+    {
+      "id": "member:partition-0:broker-1",
+      "type": "member",
+      "from": "strimzi|KafkaTopic|kafka|orders/0",
+      "to": "kubernetes|Pod|kafka|my-cluster-broker-1",
+      "facts": {
+        "in_sync": {
+          "state": "known",
+          "value": true,
+          "source": "Kafka Admin API"
+        }
+      }
+    },
+    {
+      "id": "member:partition-0:broker-2",
+      "type": "member",
+      "from": "strimzi|KafkaTopic|kafka|orders/0",
+      "to": "kubernetes|Pod|kafka|my-cluster-broker-2",
+      "facts": {
+        "in_sync": {
+          "state": "known",
+          "value": true,
+          "source": "Kafka Admin API"
+        }
+      }
+    },
+    {
+      "id": "member:orders-app-0",
+      "type": "member",
+      "from": "kubernetes|Pod|kafka|orders-app-0",
+      "to": "kafka|ConsumerGroup|kafka|my-cluster:orders-app",
+      "facts": {
+        "committed_offset.orders/0": {
+          "state": "known",
+          "value": 1204,
+          "source": "Kafka Admin API"
+        }
+      }
+    },
+    {
+      "id": "grant:orders-app:read:orders",
+      "type": "grant",
+      "from": "kafka|User|kafka|my-cluster:orders-app",
+      "to": "strimzi|KafkaTopic|kafka|orders",
+      "facts": {
+        "declared": {
+          "state": "known",
+          "value": true,
+          "source": "custom resource KafkaUser"
+        },
+        "host": {
+          "state": "known",
+          "value": "*",
+          "source": "Kafka Admin API"
+        },
+        "observed": {
+          "state": "known",
+          "value": true,
+          "source": "Kafka Admin API"
+        },
+        "operation": {
+          "state": "known",
+          "value": "read",
+          "source": "Kafka Admin API"
+        },
+        "pattern": {
+          "state": "known",
+          "value": "literal",
+          "source": "Kafka Admin API"
+        },
+        "permission": {
+          "state": "known",
+          "value": "allow",
+          "source": "Kafka Admin API"
+        }
+      }
+    }
+  ],
+  "transitions": [
+    {
+      "id": "rotate:cluster-ca",
+      "type": "rotate",
+      "precondition": "Every consumer can receive the new material",
+      "postcondition": "Every consumer holds the new material before the old one expires",
+      "reversibility": "one-way"
+    }
+  ]
+}

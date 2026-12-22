@@ -1,0 +1,271 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Graph",
+  "description": "The types come from design/graph-schema.md. Three rules cannot be written here and are enforced by src/graph only: IDs are unique within each list, every edge ends at a node in the graph, and the two ends have types that the edge allows.",
+  "type": "object",
+  "required": [
+    "nodes",
+    "edges",
+    "transitions"
+  ],
+  "additionalProperties": false,
+  "properties": {
+    "nodes": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": [
+          "id",
+          "type",
+          "declared",
+          "observed"
+        ],
+        "additionalProperties": false,
+        "properties": {
+          "id": {
+            "type": "string",
+            "minLength": 1
+          },
+          "type": {
+            "enum": [
+              "resource",
+              "instance",
+              "part",
+              "material",
+              "principal"
+            ]
+          },
+          "declared": {
+            "type": "object",
+            "additionalProperties": {
+              "$ref": "fact.schema.json"
+            }
+          },
+          "observed": {
+            "type": "object",
+            "additionalProperties": {
+              "$ref": "fact.schema.json"
+            }
+          }
+        },
+        "allOf": [
+          {
+            "if": {
+              "properties": {
+                "type": {
+                  "const": "material"
+                }
+              }
+            },
+            "then": {
+              "properties": {
+                "declared": {
+                  "maxProperties": 0
+                },
+                "observed": {
+                  "maxProperties": 0
+                }
+              }
+            }
+          }
+        ]
+      }
+    },
+    "edges": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": [
+          "id",
+          "type",
+          "from",
+          "to",
+          "facts"
+        ],
+        "additionalProperties": false,
+        "properties": {
+          "id": {
+            "type": "string",
+            "minLength": 1
+          },
+          "type": {
+            "enum": [
+              "owns",
+              "runs",
+              "member",
+              "grant",
+              "uses",
+              "identity"
+            ]
+          },
+          "from": {
+            "type": "string",
+            "minLength": 1
+          },
+          "to": {
+            "type": "string",
+            "minLength": 1
+          },
+          "facts": {
+            "type": "object",
+            "additionalProperties": {
+              "$ref": "fact.schema.json"
+            }
+          }
+        },
+        "allOf": [
+          {
+            "if": {
+              "properties": {
+                "type": {
+                  "const": "identity"
+                }
+              }
+            },
+            "then": {
+              "properties": {
+                "facts": {
+                  "required": [
+                    "issuer",
+                    "subject",
+                    "consumer",
+                    "expiry",
+                    "owner"
+                  ],
+                  "additionalProperties": false,
+                  "properties": {
+                    "issuer": {
+                      "$ref": "fact.schema.json"
+                    },
+                    "subject": {
+                      "$ref": "fact.schema.json"
+                    },
+                    "consumer": {
+                      "$ref": "fact.schema.json"
+                    },
+                    "expiry": {
+                      "$ref": "fact.schema.json"
+                    },
+                    "owner": {
+                      "$ref": "fact.schema.json"
+                    }
+                  }
+                }
+              }
+            }
+          }
+        ]
+      }
+    },
+    "transitions": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": [
+          "id",
+          "type",
+          "precondition",
+          "postcondition",
+          "reversibility"
+        ],
+        "additionalProperties": false,
+        "properties": {
+          "id": {
+            "type": "string",
+            "minLength": 1
+          },
+          "type": {
+            "enum": [
+              "change-setting",
+              "restart",
+              "rotate",
+              "move-part",
+              "upgrade"
+            ]
+          },
+          "precondition": {
+            "type": "string",
+            "minLength": 1
+          },
+          "postcondition": {
+            "type": "string",
+            "minLength": 1
+          },
+          "reversibility": {
+            "enum": [
+              "reversible",
+              "one-way",
+              "no-path"
+            ]
+          }
+        },
+        "allOf": [
+          {
+            "if": {
+              "properties": {
+                "type": {
+                  "const": "change-setting"
+                }
+              }
+            },
+            "then": {
+              "properties": {
+                "reversibility": {
+                  "const": "reversible"
+                }
+              }
+            }
+          },
+          {
+            "if": {
+              "properties": {
+                "type": {
+                  "const": "restart"
+                }
+              }
+            },
+            "then": {
+              "properties": {
+                "reversibility": {
+                  "const": "reversible"
+                }
+              }
+            }
+          },
+          {
+            "if": {
+              "properties": {
+                "type": {
+                  "const": "rotate"
+                }
+              }
+            },
+            "then": {
+              "properties": {
+                "reversibility": {
+                  "const": "one-way"
+                }
+              }
+            }
+          },
+          {
+            "if": {
+              "properties": {
+                "type": {
+                  "const": "move-part"
+                }
+              }
+            },
+            "then": {
+              "properties": {
+                "reversibility": {
+                  "const": "reversible"
+                }
+              }
+            }
+          }
+        ]
+      }
+    }
+  }
+}

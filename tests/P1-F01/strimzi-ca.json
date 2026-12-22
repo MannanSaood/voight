@@ -1,0 +1,108 @@
+{
+  "nodes": [
+    {
+      "id": "strimzi|Kafka|kafka|my-cluster",
+      "type": "resource",
+      "declared": {},
+      "observed": {}
+    },
+    {
+      "id": "strimzi|Kafka|kafka|my-cluster/listener:tls",
+      "type": "part",
+      "declared": {
+        "tls": {
+          "state": "known",
+          "value": true,
+          "source": "custom resource Kafka"
+        }
+      },
+      "observed": {
+        "presents_ca": {
+          "state": "known",
+          "value": true,
+          "source": "TLS handshake"
+        }
+      }
+    },
+    {
+      "id": "kubernetes|Secret|kafka|my-cluster-cluster-ca-cert",
+      "type": "material",
+      "declared": {},
+      "observed": {}
+    },
+    {
+      "id": "kubernetes|Pod|kafka|orders-app-0",
+      "type": "instance",
+      "declared": {},
+      "observed": {
+        "started_at": {
+          "state": "known",
+          "value": "2026-12-02T09:30:00Z",
+          "source": "Kubernetes pod"
+        }
+      }
+    }
+  ],
+  "edges": [
+    {
+      "id": "owns:listener",
+      "type": "owns",
+      "from": "strimzi|Kafka|kafka|my-cluster",
+      "to": "strimzi|Kafka|kafka|my-cluster/listener:tls",
+      "facts": {
+        "source": {
+          "state": "known",
+          "value": "engine record",
+          "source": "custom resource Kafka"
+        }
+      }
+    },
+    {
+      "id": "uses:orders-app-0",
+      "type": "uses",
+      "from": "kubernetes|Pod|kafka|orders-app-0",
+      "to": "kubernetes|Secret|kafka|my-cluster-cluster-ca-cert",
+      "facts": {
+        "delivery": {
+          "state": "known",
+          "value": "single file",
+          "source": "Kubernetes pod"
+        }
+      }
+    },
+    {
+      "id": "identity:tls:orders-app-0",
+      "type": "identity",
+      "from": "strimzi|Kafka|kafka|my-cluster/listener:tls",
+      "to": "kubernetes|Pod|kafka|orders-app-0",
+      "facts": {
+        "consumer": {
+          "state": "known",
+          "value": "kubernetes|Pod|kafka|orders-app-0",
+          "source": "Kubernetes pod"
+        },
+        "expiry": {
+          "state": "known",
+          "value": "2027-12-01T08:00:00Z",
+          "source": "TLS handshake"
+        },
+        "issuer": {
+          "state": "known",
+          "value": "O=io.strimzi, CN=cluster-ca v0",
+          "source": "TLS handshake"
+        },
+        "owner": {
+          "state": "unknown",
+          "reason": "secret_not_read",
+          "missing": "Secret owner"
+        },
+        "subject": {
+          "state": "known",
+          "value": "O=io.strimzi, CN=my-cluster-kafka",
+          "source": "TLS handshake"
+        }
+      }
+    }
+  ],
+  "transitions": []
+}

@@ -1,0 +1,38 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Fact",
+  "description": "A value that is either known, with its source, or unknown, with a reason. Something known not to exist has the value \"absent\", never null.",
+  "type": "object",
+  "oneOf": [
+    {
+      "required": ["state", "value", "source"],
+      "additionalProperties": false,
+      "properties": {
+        "state": { "const": "known" },
+        "value": { "not": { "const": null } },
+        "source": { "type": "string", "minLength": 1 }
+      }
+    },
+    {
+      "required": ["state", "reason", "missing"],
+      "additionalProperties": false,
+      "properties": {
+        "state": { "const": "unknown" },
+        "reason": {
+          "enum": [
+            "permission",
+            "unreachable",
+            "no_engine_signal",
+            "not_declarable",
+            "secret_not_read",
+            "unsupported_version",
+            "status_behind",
+            "no_history",
+            "not_probed"
+          ]
+        },
+        "missing": { "type": "string", "minLength": 1 }
+      }
+    }
+  ]
+}

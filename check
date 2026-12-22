@@ -1,0 +1,43 @@
+#!/usr/bin/env bash
+# ./check <feature-id>
+# Runs the cases in tests/<feature-id>/ and prints PASS or FAIL for each.
+# A case is a direct subtest: t.Run("<case>", ...) inside a TestXxx function.
+# Exits non-zero if any case fails or is skipped, or if there are no cases.
+set -u
+cd "$(dirname "${BASH_SOURCE[0]}")" || exit 2
+
+id="${1:-}"
+if [ $# -ne 1 ] || ! [[ "$id" =~ ^[A-Za-z0-9-]+$ ]]; then
+  echo "usage: ./check <feature-id>" >&2
+  exit 2
+fi
+if ! compgen -G "tests/$id/*_test.go" >/dev/null; then
+  echo "no cases exist for $id" >&2
+  exit 1
+fi
+
+out="$(go test -count=1 -v "./tests/$id/" 2>&1)"
+status=$?
+
+cases=0 failed=0
+while IFS= read -r line; do
+  line="${line%$'\r'}"
+  if [[ "$line" =~ ^\ {4}---\ (PASS|FAIL|SKIP):\ Test[^/]*/([^/\ ]+)\ \( ]]; then
+    cases=$((cases + 1))
+    if [ "${BASH_REMATCH[1]}" = PASS ]; then
+      echo "PASS ${BASH_REMATCH[2]}"
+    else
+      echo "FAIL ${BASH_REMATCH[2]}"
+      failed=1
+    fi
+  fi
+done <<<"$out"
+
+if [ "$status" -ne 0 ] || [ "$failed" -ne 0 ]; then
+  echo "$out" >&2
+  exit 1
+fi
+if [ "$cases" -eq 0 ]; then
+  echo "no cases exist for $id" >&2
+  exit 1
+fi

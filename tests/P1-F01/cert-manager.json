@@ -1,0 +1,108 @@
+{
+  "nodes": [
+    {
+      "id": "kubernetes|Service|ingress|admission-webhook",
+      "type": "resource",
+      "declared": {},
+      "observed": {}
+    },
+    {
+      "id": "kubernetes|Service|ingress|admission-webhook/listener:443",
+      "type": "part",
+      "declared": {
+        "port": {
+          "state": "known",
+          "value": 443,
+          "source": "Service"
+        }
+      },
+      "observed": {
+        "presents_certificate": {
+          "state": "known",
+          "value": true,
+          "source": "TLS handshake"
+        }
+      }
+    },
+    {
+      "id": "kubernetes|Secret|ingress|webhook-serving-cert",
+      "type": "material",
+      "declared": {},
+      "observed": {}
+    },
+    {
+      "id": "kubernetes|ValidatingWebhookConfiguration||admission-webhook",
+      "type": "resource",
+      "declared": {},
+      "observed": {}
+    },
+    {
+      "id": "cert-manager|Certificate|ingress|webhook-serving-cert",
+      "type": "resource",
+      "declared": {},
+      "observed": {}
+    }
+  ],
+  "edges": [
+    {
+      "id": "owns:listener",
+      "type": "owns",
+      "from": "kubernetes|Service|ingress|admission-webhook",
+      "to": "kubernetes|Service|ingress|admission-webhook/listener:443",
+      "facts": {
+        "source": {
+          "state": "known",
+          "value": "engine record",
+          "source": "Service"
+        }
+      }
+    },
+    {
+      "id": "owns:secret",
+      "type": "owns",
+      "from": "cert-manager|Certificate|ingress|webhook-serving-cert",
+      "to": "kubernetes|Secret|ingress|webhook-serving-cert",
+      "facts": {
+        "source": {
+          "state": "known",
+          "value": "certificate resource",
+          "source": "custom resource Certificate"
+        }
+      }
+    },
+    {
+      "id": "identity:webhook",
+      "type": "identity",
+      "from": "kubernetes|Service|ingress|admission-webhook/listener:443",
+      "to": "kubernetes|ValidatingWebhookConfiguration||admission-webhook",
+      "facts": {
+        "consumer": {
+          "state": "known",
+          "value": "kubernetes|ValidatingWebhookConfiguration||admission-webhook",
+          "source": "ValidatingWebhookConfiguration"
+        },
+        "expiry": {
+          "state": "known",
+          "value": "2027-03-01T00:00:00Z",
+          "source": "TLS handshake"
+        },
+        "issuer": {
+          "state": "known",
+          "value": "CN=platform-ca",
+          "source": "TLS handshake"
+        },
+        "owner": {
+          "state": "known",
+          "value": "cert-manager|Certificate|ingress|webhook-serving-cert",
+          "source": "custom resource Certificate"
+        },
+        "subject": {
+          "state": "known",
+          "value": "CN=admission-webhook.ingress.svc",
+          "source": "TLS handshake"
+        }
+      }
+    }
+  ],
+  "transitions": []
+}
