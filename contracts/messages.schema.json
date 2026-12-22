@@ -1,0 +1,42 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Messages",
+  "description": "IDs that the drill itself wrote. found is a list of IDs, or why the restored cluster could not be read.",
+  "type": "object",
+  "required": [
+    "before_backup",
+    "after_backup",
+    "found"
+  ],
+  "additionalProperties": false,
+  "properties": {
+    "before_backup": {
+      "type": "array",
+      "items": {
+        "type": "string",
+        "minLength": 1
+      }
+    },
+    "after_backup": {
+      "type": "array",
+      "items": {
+        "type": "string",
+        "minLength": 1
+      }
+    },
+    "found": {
+      "oneOf": [
+        {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "minLength": 1
+          }
+        },
+        {
+          "$ref": "fact.schema.json"
+        }
+      ]
+    }
+  }
+}

@@ -1,0 +1,163 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Drill",
+  "description": "What bin/restore drill needs. backup and restore are the commands of the team, as a program and its arguments. limits are in seconds.",
+  "type": "object",
+  "required": [
+    "start",
+    "state",
+    "backup",
+    "restore",
+    "limits"
+  ],
+  "additionalProperties": false,
+  "properties": {
+    "start": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": [
+          "apiVersion",
+          "kind",
+          "metadata",
+          "spec"
+        ],
+        "additionalProperties": false,
+        "properties": {
+          "apiVersion": {
+            "type": "string",
+            "pattern": "^kafka\\.strimzi\\.io/"
+          },
+          "kind": {
+            "enum": [
+              "Kafka",
+              "KafkaNodePool",
+              "KafkaTopic",
+              "KafkaUser"
+            ]
+          },
+          "metadata": {
+            "type": "object",
+            "required": [
+              "name"
+            ],
+            "additionalProperties": false,
+            "properties": {
+              "name": {
+                "type": "string",
+                "minLength": 1
+              },
+              "namespace": {
+                "type": "string",
+                "minLength": 1
+              },
+              "labels": {
+                "type": "object"
+              },
+              "annotations": {
+                "type": "object"
+              }
+            }
+          },
+          "spec": {
+            "type": "object"
+          }
+        }
+      }
+    },
+    "state": {
+      "type": "object",
+      "required": [
+        "topics",
+        "groups",
+        "acls"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "topics": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "required": [
+              "name",
+              "messages"
+            ],
+            "additionalProperties": false,
+            "properties": {
+              "name": {
+                "type": "string",
+                "minLength": 1
+              },
+              "messages": {
+                "type": "integer",
+                "minimum": 0
+              }
+            }
+          }
+        },
+        "groups": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "minLength": 1
+          }
+        },
+        "acls": {
+          "type": "array",
+          "items": {
+            "type": "object"
+          }
+        }
+      }
+    },
+    "backup": {
+      "type": "array",
+      "items": {
+        "type": "string",
+        "minLength": 1
+      },
+      "minItems": 1
+    },
+    "restore": {
+      "type": "array",
+      "items": {
+        "type": "string",
+        "minLength": 1
+      },
+      "minItems": 1
+    },
+    "limits": {
+      "type": "object",
+      "required": [
+        "seed",
+        "backup",
+        "destroy",
+        "restore",
+        "settle"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "seed": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "backup": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "destroy": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "restore": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "settle": {
+          "type": "integer",
+          "minimum": 1
+        }
+      }
+    }
+  }
+}

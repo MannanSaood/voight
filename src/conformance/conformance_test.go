@@ -132,3 +132,13 @@ func TestRefusedPartsShowInTheGraph(t *testing.T) {
 		t.Errorf("%d unknown parts in %s", n, b)
 	}
 }
+
+func TestAKeyMayBeUsedOnce(t *testing.T) {
+	in := sample.Output(t, fixture.Seed(fixture.Healthy(), 1))
+	in.Report = sample.Repeat(t, in.Report)
+	for _, r := range conformance.Check(in) {
+		if want := map[bool]string{true: conformance.Fail, false: conformance.Pass}[r.Rule == "key-stable"]; r.Result != want && r.Rule != "meaning-kept" {
+			t.Errorf("%+v", r)
+		}
+	}
+}

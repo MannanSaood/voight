@@ -1,0 +1,60 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Drill log",
+  "description": "stages holds only the stages that were started. proof says what showed the result, and never holds the output of a command.",
+  "type": "object",
+  "required": [
+    "stages",
+    "versions"
+  ],
+  "additionalProperties": false,
+  "properties": {
+    "stages": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": [
+          "name",
+          "started_at",
+          "ended_at",
+          "result",
+          "proof"
+        ],
+        "additionalProperties": false,
+        "properties": {
+          "name": {
+            "enum": [
+              "seed",
+              "backup",
+              "destroy",
+              "restore",
+              "settle"
+            ]
+          },
+          "started_at": {
+            "type": "string",
+            "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}T[0-9:.]+Z$"
+          },
+          "ended_at": {
+            "type": "string",
+            "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}T[0-9:.]+Z$"
+          },
+          "result": {
+            "enum": [
+              "done",
+              "failed",
+              "unknown"
+            ]
+          },
+          "proof": {
+            "type": "string",
+            "minLength": 1
+          }
+        }
+      }
+    },
+    "versions": {
+      "$ref": "versions.schema.json"
+    }
+  }
+}

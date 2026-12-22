@@ -1,0 +1,111 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Restore report",
+  "description": "The verdict rule: not_restored if a stage failed or the comparison is not_equivalent. Otherwise unknown if a stage or the comparison is unknown or missing. Otherwise restored.",
+  "type": "object",
+  "required": [
+    "verdict",
+    "reasons",
+    "stages",
+    "restore_seconds",
+    "lost_since_backup",
+    "differences",
+    "accepted",
+    "unknowns",
+    "versions"
+  ],
+  "additionalProperties": false,
+  "properties": {
+    "verdict": {
+      "enum": [
+        "restored",
+        "not_restored",
+        "unknown"
+      ]
+    },
+    "reasons": {
+      "type": "array",
+      "items": {
+        "type": "string",
+        "minLength": 1
+      }
+    },
+    "stages": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": [
+          "name",
+          "result",
+          "seconds"
+        ],
+        "additionalProperties": false,
+        "properties": {
+          "name": {
+            "enum": [
+              "seed",
+              "backup",
+              "destroy",
+              "restore",
+              "settle"
+            ]
+          },
+          "result": {
+            "enum": [
+              "done",
+              "failed",
+              "unknown"
+            ]
+          },
+          "seconds": {
+            "type": "integer",
+            "minimum": 0
+          }
+        }
+      }
+    },
+    "restore_seconds": {
+      "$ref": "fact.schema.json"
+    },
+    "lost_since_backup": {
+      "$ref": "fact.schema.json"
+    },
+    "differences": {
+      "type": "array",
+      "items": {
+        "$ref": "record.schema.json"
+      }
+    },
+    "accepted": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": [
+          "what",
+          "why"
+        ],
+        "additionalProperties": false,
+        "properties": {
+          "what": {
+            "type": "string",
+            "minLength": 1
+          },
+          "why": {
+            "type": "string",
+            "minLength": 1
+          }
+        }
+      }
+    },
+    "unknowns": {
+      "type": "array",
+      "items": {
+        "type": "string",
+        "minLength": 1
+      }
+    },
+    "versions": {
+      "$ref": "versions.schema.json"
+    }
+  }
+}

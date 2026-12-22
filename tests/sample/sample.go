@@ -63,3 +63,11 @@ func CopySide(t *testing.T, doc []byte) []byte {
 		d["declared"].(map[string]any)["source"] = d["observed"].(map[string]any)["source"]
 	})
 }
+
+// Repeat lists the first divergence twice.
+func Repeat(t *testing.T, doc []byte) []byte {
+	return change(t, doc, func(v map[string]any) {
+		d := v["divergences"].([]any)
+		v["divergences"] = append(d, d[0])
+	})
+}

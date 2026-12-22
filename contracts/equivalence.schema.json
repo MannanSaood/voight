@@ -1,0 +1,159 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Equivalence",
+  "description": "differences holds records. declared is the state before the backup and observed the state after the restore, except for a divergence inside the restored cluster. An unverifiable record is a comparison that could not be made.",
+  "type": "object",
+  "required": [
+    "result",
+    "differences",
+    "accepted",
+    "messages",
+    "offsets",
+    "identity"
+  ],
+  "additionalProperties": false,
+  "properties": {
+    "result": {
+      "enum": [
+        "equivalent",
+        "not_equivalent",
+        "unknown"
+      ]
+    },
+    "differences": {
+      "type": "array",
+      "items": {
+        "$ref": "record.schema.json"
+      }
+    },
+    "accepted": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": [
+          "what",
+          "why"
+        ],
+        "additionalProperties": false,
+        "properties": {
+          "what": {
+            "type": "string",
+            "minLength": 1
+          },
+          "why": {
+            "type": "string",
+            "minLength": 1
+          }
+        }
+      }
+    },
+    "messages": {
+      "type": "object",
+      "required": [
+        "expected",
+        "found",
+        "missing",
+        "after_backup_lost"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "expected": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "found": {
+          "$ref": "fact.schema.json"
+        },
+        "missing": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "minLength": 1
+          }
+        },
+        "after_backup_lost": {
+          "$ref": "fact.schema.json"
+        }
+      }
+    },
+    "offsets": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": [
+          "group",
+          "topic",
+          "partition",
+          "before",
+          "after"
+        ],
+        "additionalProperties": false,
+        "properties": {
+          "group": {
+            "type": "string",
+            "minLength": 1
+          },
+          "topic": {
+            "type": "string",
+            "minLength": 1
+          },
+          "partition": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "before": {
+            "$ref": "fact.schema.json"
+          },
+          "after": {
+            "$ref": "fact.schema.json"
+          }
+        }
+      }
+    },
+    "identity": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": [
+          "listener",
+          "ca_changed",
+          "owner",
+          "consumers"
+        ],
+        "additionalProperties": false,
+        "properties": {
+          "listener": {
+            "type": "string",
+            "minLength": 1
+          },
+          "ca_changed": {
+            "$ref": "fact.schema.json"
+          },
+          "owner": {
+            "$ref": "fact.schema.json"
+          },
+          "consumers": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "required": [
+                "workload",
+                "on_edge"
+              ],
+              "additionalProperties": false,
+              "properties": {
+                "workload": {
+                  "type": "string",
+                  "minLength": 1
+                },
+                "on_edge": {
+                  "$ref": "fact.schema.json"
+                }
+              }
+            }
+          }
+        }
+      }
+    }
+  }
+}
