@@ -31,5 +31,5 @@ No. Something that no resource declares is named `<cluster>:<entity>`. Kubernete
 
 ## Known limits
 
-- **The key does not name the Kubernetes cluster.** Two clusters that hold the same resource in the same namespace have equal keys. This does no harm while one run reads one cluster and has its own ledger. Telemetry from several clusters in one backend must also be matched on `k8s.cluster.name`, or the key must gain a part. Decide before P1-F07.
+- **The key does not name the Kubernetes cluster.** Two clusters that hold the same resource in the same namespace have equal keys. This does no harm while one run reads one cluster and has its own ledger. Telemetry from several clusters in one backend must also be matched on `k8s.cluster.name`, or the key must gain a part. See `join-result.md` for what holds until then.
 - The conventions advise a prefix of a reverse domain name or an application name. `orchestration.` is neither, so another product could choose the same name.

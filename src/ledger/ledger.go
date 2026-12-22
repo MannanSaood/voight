@@ -344,3 +344,31 @@ func replace(path string, before []byte, rows []row) (changed bool, err error) {
 	err = os.Rename(tmp.Name(), path)
 	return !bytes.Equal(before, current), err
 }
+
+// OpenRow is what a watcher needs to know about a row, to see what a run changed.
+type OpenRow struct {
+	StateHash string
+	Late      bool // it was over its bound when last seen
+}
+
+// Open returns the open rows by key. A missing or damaged ledger has none.
+func Open(path string) (map[string]OpenRow, error) {
+	data, err := os.ReadFile(path)
+	if err != nil && !errors.Is(err, fs.ErrNotExist) {
+		return nil, err
+	}
+	out := map[string]OpenRow{}
+	rows, err := parse(data)
+	if err != nil && !errors.Is(err, errDamaged) {
+		return nil, fmt.Errorf("%s: %w", path, err)
+	}
+	for _, r := range rows {
+		late := false
+		if v, ok := r.BoundInForce.Value(); ok && r.StartSource != Unknown {
+			limit, _ := v.(json.Number).Float64()
+			late = r.LastSeen.Sub(r.FirstSeen).Seconds() > limit
+		}
+		out[r.Key] = OpenRow{StateHash: r.StateHash, Late: late}
+	}
+	return out, nil
+}

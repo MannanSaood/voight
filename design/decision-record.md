@@ -39,7 +39,7 @@ On 22 December 2026 the project owner accepted the narrower seed 3. Verify must 
 
 Notes for the first features:
 
-- P1-F01 pins Go 1.25 in `go.mod`, and uses no libraries. P1-F05 is the first to need one. It pins the library versions and moves to Go 1.26, which franz-go v1.22.4 requires.
+- P1-F01 pins Go 1.25 in `go.mod`, and uses no libraries. P1-F05 is the first to need one. It stays on Go 1.25 and pins the newest versions that work with it: client-go v0.35.0, and franz-go at a commit after v1.20.6, which the matching fake broker for the tests requires.
 - P1-F05 checks the Kafka client against the fixture. `kadm` describes groups on the older and the newer consumer protocol with different calls, `DescribeGroups` and `DescribeConsumerGroups`. `describeGroups()` must cover both.
 - Classifying a divergence is a pure function: a snapshot in, records out, with no network access. That keeps it easy to test, and possible to move to another language later.
 

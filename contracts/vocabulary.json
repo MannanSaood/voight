@@ -1,0 +1,18 @@
+{
+  "reasons": {
+    "permission": "not read: the verifier has no permission",
+    "unreachable": "not read: no answer from the cluster",
+    "no_engine_signal": "not known: the engine does not show it",
+    "not_declarable": "not comparable: no resource can declare it",
+    "secret_not_read": "not read: it is in a Secret, and Secrets are never read",
+    "unsupported_version": "not checked: this field is not known for this version",
+    "status_behind": "not known yet: the operator has not handled the latest change",
+    "no_history": "not known: it was already there when the ledger began",
+    "not_probed": "not checked: this tool has no check for it"
+  },
+  "phrases": {
+    "age unknown": "age unknown",
+    "bound unknown": "bound unknown",
+    "owner not read": "owner not read"
+  }
+}

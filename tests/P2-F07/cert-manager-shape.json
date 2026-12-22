@@ -1,0 +1,13 @@
+{
+  "kind": "Webhook",
+  "name": "admission",
+  "listener": "https",
+  "secret": "admission-tls",
+  "chain": [
+    { "subject": "CN=admission.kafka.svc", "issuer": "CN=internal-ca", "sans": ["admission.kafka.svc"], "not_before": "2026-11-01T00:00:00Z", "not_after": "2027-02-01T00:00:00Z", "serial": "7", "ca": false },
+    { "subject": "CN=internal-ca", "issuer": "CN=internal-ca", "sans": [], "not_before": "2026-01-01T00:00:00Z", "not_after": "2036-01-01T00:00:00Z", "serial": "1", "ca": true }
+  ],
+  "certificates": [
+    { "name": "admission", "secret": "admission-tls", "issuer": "internal-ca" }
+  ]
+}

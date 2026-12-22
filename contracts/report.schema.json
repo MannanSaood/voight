@@ -1,0 +1,310 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Report",
+  "description": "What one run of Verify found. An entry of divergences is a record with six more fields. src/report also ensures that its record part follows record.schema.json, and that counts agrees with the lists.",
+  "type": "object",
+  "required": [
+    "cluster",
+    "taken_at",
+    "divergences",
+    "unverifiable",
+    "observations",
+    "counts"
+  ],
+  "additionalProperties": false,
+  "properties": {
+    "cluster": {
+      "type": "object",
+      "required": [
+        "namespace",
+        "name",
+        "strimzi_version",
+        "legacy"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "namespace": {
+          "type": "string",
+          "minLength": 1
+        },
+        "name": {
+          "type": "string",
+          "minLength": 1
+        },
+        "strimzi_version": {
+          "$ref": "fact.schema.json"
+        },
+        "legacy": {
+          "$ref": "fact.schema.json"
+        }
+      }
+    },
+    "taken_at": {
+      "type": "string",
+      "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}T[0-9]{2}:[0-9]{2}:[0-9]{2}(\\.[0-9]+)?Z$"
+    },
+    "divergences": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": [
+          "engine",
+          "kind",
+          "namespace",
+          "name",
+          "generation",
+          "operation_id",
+          "difference",
+          "outcome",
+          "key",
+          "state_hash",
+          "classification",
+          "observed_at",
+          "age",
+          "is_minimum",
+          "bound",
+          "bound_source",
+          "derivation",
+          "escalated"
+        ],
+        "additionalProperties": false,
+        "properties": {
+          "engine": {},
+          "kind": {},
+          "namespace": {},
+          "name": {},
+          "generation": {},
+          "operation_id": {},
+          "difference": {},
+          "outcome": {},
+          "key": {},
+          "state_hash": {},
+          "classification": {},
+          "observed_at": {},
+          "age": {
+            "$ref": "fact.schema.json"
+          },
+          "is_minimum": {
+            "type": "boolean"
+          },
+          "bound": {
+            "$ref": "fact.schema.json"
+          },
+          "bound_source": {
+            "enum": [
+              "override",
+              "default",
+              "unknown"
+            ]
+          },
+          "derivation": {
+            "type": "string",
+            "minLength": 1
+          },
+          "escalated": {
+            "type": "boolean"
+          }
+        }
+      }
+    },
+    "unverifiable": {
+      "type": "array",
+      "items": {
+        "$ref": "record.schema.json"
+      }
+    },
+    "observations": {
+      "type": "object",
+      "required": [
+        "groups",
+        "identity",
+        "evidence"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "groups": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "required": [
+              "group",
+              "state",
+              "members",
+              "partitions"
+            ],
+            "additionalProperties": false,
+            "properties": {
+              "group": {
+                "type": "string",
+                "minLength": 1
+              },
+              "state": {
+                "$ref": "fact.schema.json"
+              },
+              "members": {
+                "type": "array",
+                "items": {
+                  "type": "object",
+                  "required": [
+                    "client_id",
+                    "host"
+                  ],
+                  "additionalProperties": false,
+                  "properties": {
+                    "client_id": {
+                      "type": "string"
+                    },
+                    "host": {
+                      "type": "string"
+                    }
+                  }
+                }
+              },
+              "partitions": {
+                "type": "array",
+                "items": {
+                  "type": "object",
+                  "required": [
+                    "topic",
+                    "partition",
+                    "committed",
+                    "end",
+                    "lag"
+                  ],
+                  "additionalProperties": false,
+                  "properties": {
+                    "topic": {
+                      "type": "string",
+                      "minLength": 1
+                    },
+                    "partition": {
+                      "type": "integer"
+                    },
+                    "committed": {
+                      "$ref": "fact.schema.json"
+                    },
+                    "end": {
+                      "$ref": "fact.schema.json"
+                    },
+                    "lag": {
+                      "$ref": "fact.schema.json"
+                    }
+                  }
+                }
+              }
+            }
+          }
+        },
+        "identity": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "required": [
+              "listener",
+              "facts",
+              "issuer_kind",
+              "window",
+              "consumers",
+              "ca_start",
+              "material"
+            ],
+            "additionalProperties": false,
+            "properties": {
+              "listener": {
+                "type": "string",
+                "minLength": 1
+              },
+              "facts": {
+                "type": "object",
+                "additionalProperties": {
+                  "$ref": "fact.schema.json"
+                }
+              },
+              "issuer_kind": {
+                "$ref": "fact.schema.json"
+              },
+              "window": {
+                "$ref": "fact.schema.json"
+              },
+              "consumers": {
+                "type": "array",
+                "items": {
+                  "type": "object",
+                  "required": [
+                    "workload",
+                    "on_edge",
+                    "evidence"
+                  ],
+                  "additionalProperties": false,
+                  "properties": {
+                    "workload": {
+                      "type": "string",
+                      "minLength": 1
+                    },
+                    "on_edge": {
+                      "$ref": "fact.schema.json"
+                    },
+                    "evidence": {
+                      "type": "array",
+                      "items": {
+                        "type": "string"
+                      }
+                    }
+                  }
+                }
+              },
+              "ca_start": {
+                "$ref": "fact.schema.json"
+              },
+              "material": {
+                "type": "string"
+              }
+            }
+          }
+        },
+        "evidence": {
+          "type": "object",
+          "additionalProperties": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          }
+        }
+      }
+    },
+    "counts": {
+      "type": "object",
+      "required": [
+        "in_flight",
+        "drift",
+        "operator_bug",
+        "identity_gap",
+        "unverifiable"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "in_flight": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "drift": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "operator_bug": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "identity_gap": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "unverifiable": {
+          "type": "integer",
+          "minimum": 0
+        }
+      }
+    }
+  }
+}

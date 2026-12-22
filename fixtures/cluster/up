@@ -1,0 +1,58 @@
+#!/usr/bin/env bash
+# Starts the disposable test cluster. It needs docker, kind and kubectl.
+#
+# NEVER RUN YET. It was written from the Strimzi 1.4.0 documentation, on a
+# machine without a container runtime. It does not start a consumer workload yet.
+#
+# It writes two credentials for the verifier to fixtures/cluster/.state, which
+# Git ignores. The administrator's credential stays there too, in admin.kubeconfig.
+set -euo pipefail
+cd "$(dirname "$0")"
+for tool in docker kind kubectl; do
+  command -v "$tool" >/dev/null || { echo "up: $tool is not installed" >&2; exit 2; }
+done
+name=totem-fixture
+umask 077
+mkdir -p .state
+if kind get clusters 2>/dev/null | grep -qx "$name"; then
+  echo "up: the cluster $name already exists. Run fixtures/cluster/down first" >&2
+  exit 2
+fi
+
+kind create cluster --name "$name" --kubeconfig .state/admin.kubeconfig --wait 3m --config - <<'KIND'
+kind: Cluster
+apiVersion: kind.x-k8s.io/v1alpha4
+nodes:
+  - role: control-plane
+    extraPortMappings:
+      - { containerPort: 32100, hostPort: 32100, listenAddress: 127.0.0.1 }
+      - { containerPort: 32101, hostPort: 32101, listenAddress: 127.0.0.1 }
+      - { containerPort: 32102, hostPort: 32102, listenAddress: 127.0.0.1 }
+      - { containerPort: 32103, hostPort: 32103, listenAddress: 127.0.0.1 }
+KIND
+admin() { kubectl --kubeconfig .state/admin.kubeconfig --namespace kafka "$@"; }
+
+admin create namespace kafka
+curl -fsSL https://github.com/strimzi/strimzi-kafka-operator/releases/download/1.4.0/strimzi-cluster-operator-1.4.0.yaml |
+  sed 's/namespace: .*/namespace: kafka/' | admin create -f -
+admin rollout status deployment/strimzi-cluster-operator --timeout=5m
+admin apply -f kafka.yaml -f ../../deploy/verifier-rbac.yaml
+admin wait kafka/my-cluster --for=condition=Ready --timeout=15m
+admin wait kafkatopic --all --for=condition=Ready --timeout=3m
+admin wait kafkauser --all --for=condition=Ready --timeout=3m
+
+secret() { admin get secret "$1" -o "jsonpath={.data.$2}" | base64 -d >".state/$3"; }
+secret my-cluster-cluster-ca-cert 'ca\.crt' ca.crt
+secret totem-verifier 'user\.crt' verifier.crt
+secret totem-verifier 'user\.key' verifier.key
+cat >.state/kafka.json <<JSON
+{"bootstrap":["localhost:32100"],"ca_file":"$PWD/.state/ca.crt","cert_file":"$PWD/.state/verifier.crt",
+ "key_file":"$PWD/.state/verifier.key","listeners":{"tls":"localhost:32100","external":"localhost:32100"}}
+JSON
+
+cp .state/admin.kubeconfig .state/verifier.kubeconfig
+v() { kubectl --kubeconfig .state/verifier.kubeconfig config "$@" >/dev/null; }
+v unset users
+v set-credentials verifier --token="$(admin create token totem-verifier --duration=24h)"
+v set-context "kind-$name" --user=verifier --namespace=kafka
+echo "The cluster is ready."

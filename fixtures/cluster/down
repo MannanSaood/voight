@@ -1,0 +1,6 @@
+#!/usr/bin/env bash
+# Removes the disposable test cluster and its credentials. NEVER RUN YET.
+set -euo pipefail
+cd "$(dirname "$0")"
+kind delete cluster --name totem-fixture --kubeconfig .state/admin.kubeconfig
+rm -rf .state

@@ -1,0 +1,320 @@
+[
+  {
+    "kind": "KafkaTopic",
+    "path": "spec.topicName",
+    "probe": "describeTopics",
+    "reason": null
+  },
+  {
+    "kind": "KafkaTopic",
+    "path": "spec.partitions",
+    "probe": "describeTopics",
+    "reason": null
+  },
+  {
+    "kind": "KafkaTopic",
+    "path": "spec.replicas",
+    "probe": "describeTopics",
+    "reason": null
+  },
+  {
+    "kind": "KafkaTopic",
+    "path": "spec.config.*",
+    "probe": "describeConfigs",
+    "reason": null
+  },
+  {
+    "kind": "KafkaUser",
+    "path": "spec.authentication.type",
+    "probe": "describeAcls",
+    "reason": null
+  },
+  {
+    "kind": "KafkaUser",
+    "path": "spec.authentication.password.*",
+    "probe": null,
+    "reason": "secret_not_read"
+  },
+  {
+    "kind": "KafkaUser",
+    "path": "spec.authentication.renewalDays",
+    "probe": null,
+    "reason": "no_engine_signal"
+  },
+  {
+    "kind": "KafkaUser",
+    "path": "spec.authentication.validityDays",
+    "probe": null,
+    "reason": "no_engine_signal"
+  },
+  {
+    "kind": "KafkaUser",
+    "path": "spec.authorization.*",
+    "probe": "describeAcls",
+    "reason": null
+  },
+  {
+    "kind": "KafkaUser",
+    "path": "spec.quotas.*",
+    "probe": null,
+    "reason": "not_probed"
+  },
+  {
+    "kind": "KafkaUser",
+    "path": "spec.template.*",
+    "probe": null,
+    "reason": "not_probed"
+  },
+  {
+    "kind": "Kafka",
+    "path": "spec.clientsCa.*",
+    "probe": null,
+    "reason": "no_engine_signal"
+  },
+  {
+    "kind": "Kafka",
+    "path": "spec.clusterCa.certManager.*",
+    "probe": null,
+    "reason": "not_probed"
+  },
+  {
+    "kind": "Kafka",
+    "path": "spec.clusterCa.certificateExpirationPolicy",
+    "probe": null,
+    "reason": "not_probed"
+  },
+  {
+    "kind": "Kafka",
+    "path": "spec.clusterCa.generateCertificateAuthority",
+    "probe": null,
+    "reason": "not_probed"
+  },
+  {
+    "kind": "Kafka",
+    "path": "spec.clusterCa.generateSecretOwnerReference",
+    "probe": null,
+    "reason": "not_probed"
+  },
+  {
+    "kind": "Kafka",
+    "path": "spec.clusterCa.keySize",
+    "probe": null,
+    "reason": "not_probed"
+  },
+  {
+    "kind": "Kafka",
+    "path": "spec.clusterCa.renewalDays",
+    "probe": "handshake",
+    "reason": null
+  },
+  {
+    "kind": "Kafka",
+    "path": "spec.clusterCa.type",
+    "probe": null,
+    "reason": "not_probed"
+  },
+  {
+    "kind": "Kafka",
+    "path": "spec.clusterCa.validityDays",
+    "probe": null,
+    "reason": "not_probed"
+  },
+  {
+    "kind": "Kafka",
+    "path": "spec.cruiseControl.*",
+    "probe": null,
+    "reason": "not_probed"
+  },
+  {
+    "kind": "Kafka",
+    "path": "spec.entityOperator.template.*",
+    "probe": null,
+    "reason": "not_probed"
+  },
+  {
+    "kind": "Kafka",
+    "path": "spec.entityOperator.topicOperator.*",
+    "probe": null,
+    "reason": "not_probed"
+  },
+  {
+    "kind": "Kafka",
+    "path": "spec.entityOperator.userOperator.*",
+    "probe": null,
+    "reason": "not_probed"
+  },
+  {
+    "kind": "Kafka",
+    "path": "spec.extraMetrics.*",
+    "probe": null,
+    "reason": "not_probed"
+  },
+  {
+    "kind": "Kafka",
+    "path": "spec.kafka.authorization.authorizerClass",
+    "probe": null,
+    "reason": "not_probed"
+  },
+  {
+    "kind": "Kafka",
+    "path": "spec.kafka.authorization.superUsers",
+    "probe": null,
+    "reason": "not_declarable"
+  },
+  {
+    "kind": "Kafka",
+    "path": "spec.kafka.authorization.supportsAdminApi",
+    "probe": null,
+    "reason": "not_probed"
+  },
+  {
+    "kind": "Kafka",
+    "path": "spec.kafka.authorization.type",
+    "probe": null,
+    "reason": "no_engine_signal"
+  },
+  {
+    "kind": "Kafka",
+    "path": "spec.kafka.brokerRackInitImage",
+    "probe": null,
+    "reason": "not_probed"
+  },
+  {
+    "kind": "Kafka",
+    "path": "spec.kafka.config.*",
+    "probe": null,
+    "reason": "not_probed"
+  },
+  {
+    "kind": "Kafka",
+    "path": "spec.kafka.image",
+    "probe": null,
+    "reason": "not_probed"
+  },
+  {
+    "kind": "Kafka",
+    "path": "spec.kafka.jmxOptions.*",
+    "probe": null,
+    "reason": "not_probed"
+  },
+  {
+    "kind": "Kafka",
+    "path": "spec.kafka.jvmOptions.*",
+    "probe": null,
+    "reason": "not_probed"
+  },
+  {
+    "kind": "Kafka",
+    "path": "spec.kafka.listeners.authentication.*",
+    "probe": null,
+    "reason": "not_probed"
+  },
+  {
+    "kind": "Kafka",
+    "path": "spec.kafka.listeners.configuration.*",
+    "probe": null,
+    "reason": "not_probed"
+  },
+  {
+    "kind": "Kafka",
+    "path": "spec.kafka.listeners.name",
+    "probe": "handshake",
+    "reason": null
+  },
+  {
+    "kind": "Kafka",
+    "path": "spec.kafka.listeners.networkPolicyPeers.*",
+    "probe": null,
+    "reason": "not_probed"
+  },
+  {
+    "kind": "Kafka",
+    "path": "spec.kafka.listeners.port",
+    "probe": null,
+    "reason": "not_probed"
+  },
+  {
+    "kind": "Kafka",
+    "path": "spec.kafka.listeners.tls",
+    "probe": "handshake",
+    "reason": null
+  },
+  {
+    "kind": "Kafka",
+    "path": "spec.kafka.listeners.type",
+    "probe": null,
+    "reason": "not_probed"
+  },
+  {
+    "kind": "Kafka",
+    "path": "spec.kafka.livenessProbe.*",
+    "probe": null,
+    "reason": "not_probed"
+  },
+  {
+    "kind": "Kafka",
+    "path": "spec.kafka.logging.*",
+    "probe": null,
+    "reason": "not_probed"
+  },
+  {
+    "kind": "Kafka",
+    "path": "spec.kafka.metadataVersion",
+    "probe": null,
+    "reason": "not_probed"
+  },
+  {
+    "kind": "Kafka",
+    "path": "spec.kafka.metricsConfig.*",
+    "probe": null,
+    "reason": "not_probed"
+  },
+  {
+    "kind": "Kafka",
+    "path": "spec.kafka.quotas.*",
+    "probe": null,
+    "reason": "not_probed"
+  },
+  {
+    "kind": "Kafka",
+    "path": "spec.kafka.rack.*",
+    "probe": null,
+    "reason": "not_probed"
+  },
+  {
+    "kind": "Kafka",
+    "path": "spec.kafka.readinessProbe.*",
+    "probe": null,
+    "reason": "not_probed"
+  },
+  {
+    "kind": "Kafka",
+    "path": "spec.kafka.template.*",
+    "probe": null,
+    "reason": "not_probed"
+  },
+  {
+    "kind": "Kafka",
+    "path": "spec.kafka.tieredStorage.*",
+    "probe": null,
+    "reason": "not_probed"
+  },
+  {
+    "kind": "Kafka",
+    "path": "spec.kafka.version",
+    "probe": null,
+    "reason": "not_probed"
+  },
+  {
+    "kind": "Kafka",
+    "path": "spec.kafkaExporter.*",
+    "probe": null,
+    "reason": "not_probed"
+  },
+  {
+    "kind": "Kafka",
+    "path": "spec.maintenanceTimeWindows",
+    "probe": null,
+    "reason": "not_probed"
+  }
+]

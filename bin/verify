@@ -1,0 +1,10 @@
+#!/usr/bin/env bash
+# Runs Verify. Build it once with: go build -o <file> ./src/cmd/verify
+set -euo pipefail
+root=$(cd "$(dirname "$0")/.." && pwd)
+work=$(mktemp -d)
+trap 'rm -rf "$work"' EXIT
+go build -C "$root" -o "$work/verify.exe" ./src/cmd/verify || exit 2
+code=0
+"$work/verify.exe" "$@" || code=$?
+exit "$code"
