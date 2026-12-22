@@ -1,0 +1,215 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Plan",
+  "description": "Commands are text for a person. Nothing in this repository runs them. unknowns do not change the verdict; every unknown that does is in reasons.",
+  "type": "object",
+  "required": [
+    "cluster",
+    "current",
+    "target",
+    "window",
+    "steps",
+    "verdict",
+    "reasons",
+    "unknowns"
+  ],
+  "additionalProperties": false,
+  "properties": {
+    "cluster": {
+      "type": "string",
+      "minLength": 1
+    },
+    "current": {
+      "type": "object",
+      "additionalProperties": {
+        "$ref": "fact.schema.json"
+      }
+    },
+    "target": {
+      "type": "object",
+      "additionalProperties": {
+        "type": "string",
+        "pattern": "^(none known|[0-9][0-9A-Za-z.-]*)$"
+      }
+    },
+    "window": {
+      "type": "object",
+      "required": [
+        "start",
+        "end"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "start": {
+          "type": "string",
+          "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}T[0-9:.]+Z$"
+        },
+        "end": {
+          "type": "string",
+          "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}T[0-9:.]+Z$"
+        }
+      }
+    },
+    "steps": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": [
+          "id",
+          "order",
+          "engine",
+          "operation",
+          "from",
+          "to",
+          "reversibility",
+          "checkpoint",
+          "forward_command",
+          "reverse_command",
+          "facts"
+        ],
+        "additionalProperties": false,
+        "properties": {
+          "id": {
+            "type": "string",
+            "pattern": "^[a-z0-9][a-z0-9.-]*$"
+          },
+          "order": {
+            "type": "integer",
+            "minimum": 1
+          },
+          "engine": {
+            "type": "string",
+            "minLength": 1
+          },
+          "operation": {
+            "enum": [
+              "upgrade",
+              "downgrade",
+              "certificate-rotation"
+            ]
+          },
+          "from": {
+            "type": "string",
+            "minLength": 1
+          },
+          "to": {
+            "type": "string",
+            "minLength": 1
+          },
+          "reversibility": {
+            "$ref": "fact.schema.json"
+          },
+          "checkpoint": {
+            "type": "string",
+            "minLength": 1
+          },
+          "forward_command": {
+            "type": "string",
+            "minLength": 1
+          },
+          "reverse_command": {
+            "oneOf": [
+              {
+                "type": "null"
+              },
+              {
+                "type": "string",
+                "minLength": 1
+              }
+            ]
+          },
+          "facts": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "minLength": 1
+            }
+          }
+        }
+      }
+    },
+    "verdict": {
+      "enum": [
+        "go",
+        "no-go",
+        "incomplete"
+      ]
+    },
+    "reasons": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": [
+          "case",
+          "fact",
+          "source",
+          "from",
+          "to",
+          "text"
+        ],
+        "additionalProperties": false,
+        "properties": {
+          "case": {
+            "type": "string",
+            "minLength": 1
+          },
+          "fact": {
+            "oneOf": [
+              {
+                "type": "null"
+              },
+              {
+                "type": "string",
+                "minLength": 1
+              }
+            ]
+          },
+          "source": {
+            "oneOf": [
+              {
+                "type": "null"
+              },
+              {
+                "type": "string",
+                "pattern": "^https://"
+              }
+            ]
+          },
+          "from": {
+            "oneOf": [
+              {
+                "type": "null"
+              },
+              {
+                "type": "string",
+                "minLength": 1
+              }
+            ]
+          },
+          "to": {
+            "oneOf": [
+              {
+                "type": "null"
+              },
+              {
+                "type": "string",
+                "minLength": 1
+              }
+            ]
+          },
+          "text": {
+            "type": "string",
+            "minLength": 1
+          }
+        }
+      }
+    },
+    "unknowns": {
+      "type": "array",
+      "items": {
+        "type": "string",
+        "minLength": 1
+      }
+    }
+  }
+}

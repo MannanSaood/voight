@@ -1,0 +1,20 @@
+{
+  "id": "crossplane-2-only-from-1.20",
+  "engine": "crossplane",
+  "operation": "upgrade",
+  "from_range": {
+    "lower": "none known",
+    "upper": "1.19"
+  },
+  "to_range": {
+    "lower": "2.0",
+    "upper": "none known"
+  },
+  "reversibility": "no-path",
+  "statement": "Crossplane 2 can only be reached from 1.20, the last 1.x release.",
+  "condition": null,
+  "source": "https://github.com/crossplane/docs/blob/master/content/master/guides/upgrade-to-crossplane-v2.md",
+  "checked_on": "2026-12-23",
+  "read_by": "assistant",
+  "inferred": null
+}

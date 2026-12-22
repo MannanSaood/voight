@@ -1,0 +1,20 @@
+{
+  "id": "kafka-upgrade-to-4.4",
+  "engine": "kafka",
+  "operation": "upgrade",
+  "from_range": {
+    "lower": "3.3",
+    "upper": "4.3"
+  },
+  "to_range": {
+    "lower": "4.4.0",
+    "upper": "4.4.0"
+  },
+  "reversibility": "one-way",
+  "statement": "Kafka 4.4.0 can be reached from 3.3.x to 4.3.0. It changes the metadata. A downgrade is only possible if no version in between changes the metadata.",
+  "condition": "one-way from the moment the metadata version is raised",
+  "source": "https://github.com/apache/kafka/blob/4.4.0/docs/getting-started/upgrade.md",
+  "checked_on": "2026-12-23",
+  "read_by": "assistant",
+  "inferred": "The class. The page has no text on downgrades for 4.4. The change is in MetadataVersion.java (4.4-IV1 and 4.4-IV2), and the rule is in the section on 4.3. The page says \"3.3.x through 4.3.0\". Later patches are included because Strimzi lists the same metadata version for them."
+}

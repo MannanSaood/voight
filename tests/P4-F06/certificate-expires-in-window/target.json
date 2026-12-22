@@ -1,0 +1,13 @@
+{
+  "window": {
+    "start": "2026-12-28T00:00:00Z",
+    "end": "2026-12-30T00:00:00Z"
+  },
+  "current": {
+    "kubernetes": "1.37.1"
+  },
+  "target": {
+    "strimzi": "1.4.0"
+  },
+  "rotations": []
+}

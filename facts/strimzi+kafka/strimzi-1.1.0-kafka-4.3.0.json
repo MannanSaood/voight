@@ -1,0 +1,20 @@
+{
+  "id": "strimzi-1.1.0-kafka-4.3.0",
+  "engine": "strimzi+kafka",
+  "operation": "skew",
+  "from_range": {
+    "lower": "1.1.0",
+    "upper": "1.1.0"
+  },
+  "to_range": {
+    "lower": "4.3.0",
+    "upper": "4.3.0"
+  },
+  "reversibility": "reversible",
+  "statement": "Strimzi 1.1.0 supports Kafka 4.3.0.",
+  "condition": null,
+  "source": "https://github.com/strimzi/strimzi-kafka-operator/blob/1.1.0/kafka-versions.yaml",
+  "checked_on": "2026-12-23",
+  "read_by": "assistant",
+  "inferred": null
+}

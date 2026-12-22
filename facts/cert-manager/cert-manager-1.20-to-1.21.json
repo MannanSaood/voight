@@ -1,0 +1,20 @@
+{
+  "id": "cert-manager-1.20-to-1.21",
+  "engine": "cert-manager",
+  "operation": "upgrade",
+  "from_range": {
+    "lower": "1.20",
+    "upper": "1.20"
+  },
+  "to_range": {
+    "lower": "1.21",
+    "upper": "1.21"
+  },
+  "reversibility": "one-way",
+  "statement": "The project recommends one minor version at a time, each at its latest patch, and a backup of all cert-manager resources first. CRDs that were installed separately are upgraded before the chart.",
+  "condition": "read the release notes of the new minor version first",
+  "source": "https://github.com/cert-manager/website/blob/master/content/docs/installation/upgrade.md",
+  "checked_on": "2026-12-23",
+  "read_by": "assistant",
+  "inferred": "The class. The page describes no way back after a finished upgrade, and does not say that there is none. The page names no versions, so the range is concluded too."
+}

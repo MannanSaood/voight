@@ -1,0 +1,14 @@
+{
+  "window": {
+    "start": "2026-12-28T00:00:00Z",
+    "end": "2026-12-30T00:00:00Z"
+  },
+  "current": {
+    "kubernetes": "1.37.1",
+    "juju": "3.6.1"
+  },
+  "target": {
+    "juju": "4.1.0"
+  },
+  "rotations": []
+}

@@ -1,0 +1,20 @@
+{
+  "id": "cert-manager-1.17-kubernetes",
+  "engine": "cert-manager+kubernetes",
+  "operation": "skew",
+  "from_range": {
+    "lower": "1.17",
+    "upper": "1.17"
+  },
+  "to_range": {
+    "lower": "1.29",
+    "upper": "1.33"
+  },
+  "reversibility": "reversible",
+  "statement": "cert-manager 1.17 supports Kubernetes 1.29 to 1.33.",
+  "condition": null,
+  "source": "https://github.com/cert-manager/website/blob/master/content/docs/releases/README.md",
+  "checked_on": "2026-12-23",
+  "read_by": "assistant",
+  "inferred": null
+}

@@ -1,0 +1,10 @@
+#!/usr/bin/env bash
+# Runs Plan. Build it once with: go build -o <file> ./src/cmd/plan
+set -euo pipefail
+root=$(cd "$(dirname "$0")/.." && pwd)
+work=$(mktemp -d)
+trap 'rm -rf "$work"' EXIT
+go build -C "$root" -o "$work/plan.exe" ./src/cmd/plan || exit 2
+code=0
+"$work/plan.exe" "$@" || code=$?
+exit "$code"

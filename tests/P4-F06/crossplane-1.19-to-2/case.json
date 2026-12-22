@@ -1,0 +1,7 @@
+{
+  "strimzi": "1.4.0",
+  "kafka": "4.4.0",
+  "own_ca": false,
+  "certificate_expires_days_before_window_ends": null,
+  "refused_by": "crossplane-2-only-from-1.20"
+}

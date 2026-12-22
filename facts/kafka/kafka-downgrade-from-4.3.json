@@ -1,0 +1,20 @@
+{
+  "id": "kafka-downgrade-from-4.3",
+  "engine": "kafka",
+  "operation": "downgrade",
+  "from_range": {
+    "lower": "4.3",
+    "upper": "4.3.2"
+  },
+  "to_range": {
+    "lower": "none known",
+    "upper": "4.2"
+  },
+  "reversibility": "no-path",
+  "statement": "Kafka 4.3 changes the metadata (4.3-IV0), and a metadata downgrade is not supported. A downgrade is only possible if no version in between changes the metadata.",
+  "condition": null,
+  "source": "https://github.com/apache/kafka/blob/4.4.0/docs/getting-started/upgrade.md",
+  "checked_on": "2026-12-23",
+  "read_by": "assistant",
+  "inferred": null
+}

@@ -1,0 +1,20 @@
+{
+  "id": "kafka-patch-back-4.1",
+  "engine": "kafka",
+  "operation": "downgrade",
+  "from_range": {
+    "lower": "4.1.0",
+    "upper": "4.1.2"
+  },
+  "to_range": {
+    "lower": "4.1.0",
+    "upper": "4.1.2"
+  },
+  "reversibility": "reversible",
+  "statement": "Strimzi lists the same metadata version for every patch of Kafka 4.1.",
+  "condition": null,
+  "source": "https://github.com/strimzi/strimzi-kafka-operator/blob/1.4.0/kafka-versions.yaml",
+  "checked_on": "2026-12-23",
+  "read_by": "assistant",
+  "inferred": "The class, from the rule that a downgrade is possible if the metadata does not change."
+}

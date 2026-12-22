@@ -1,0 +1,125 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Plan fact",
+  "description": "One documented fact about versions. Both ends of a range belong to it. An end such as 1.34 covers all its patches, and an open end is \"none known\" as of checked_on. For a skew, engine names two engines as a+b, from_range is about the first and to_range about the second, reversible means supported and no-path means not supported. read_by says who read the source: a person, or an AI assistant whose reading no person has checked yet. inferred is null if the source says everything here, and otherwise names the part that was concluded and not quoted. needs_check is set when the source no longer says this, and the fact then counts as unknown.",
+  "type": "object",
+  "required": [
+    "id",
+    "engine",
+    "operation",
+    "from_range",
+    "to_range",
+    "reversibility",
+    "statement",
+    "condition",
+    "source",
+    "checked_on",
+    "read_by",
+    "inferred"
+  ],
+  "additionalProperties": false,
+  "properties": {
+    "id": {
+      "type": "string",
+      "minLength": 1
+    },
+    "engine": {
+      "type": "string",
+      "minLength": 1
+    },
+    "operation": {
+      "enum": [
+        "upgrade",
+        "downgrade",
+        "skew"
+      ]
+    },
+    "from_range": {
+      "type": "object",
+      "required": [
+        "lower",
+        "upper"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "lower": {
+          "type": "string",
+          "pattern": "^(none known|[0-9][0-9A-Za-z.-]*)$"
+        },
+        "upper": {
+          "type": "string",
+          "pattern": "^(none known|[0-9][0-9A-Za-z.-]*)$"
+        }
+      }
+    },
+    "to_range": {
+      "type": "object",
+      "required": [
+        "lower",
+        "upper"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "lower": {
+          "type": "string",
+          "pattern": "^(none known|[0-9][0-9A-Za-z.-]*)$"
+        },
+        "upper": {
+          "type": "string",
+          "pattern": "^(none known|[0-9][0-9A-Za-z.-]*)$"
+        }
+      }
+    },
+    "reversibility": {
+      "enum": [
+        "reversible",
+        "one-way",
+        "no-path"
+      ]
+    },
+    "statement": {
+      "type": "string",
+      "minLength": 1
+    },
+    "condition": {
+      "oneOf": [
+        {
+          "type": "null"
+        },
+        {
+          "type": "string",
+          "minLength": 1
+        }
+      ]
+    },
+    "source": {
+      "type": "string",
+      "pattern": "^https://"
+    },
+    "checked_on": {
+      "type": "string",
+      "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}$"
+    },
+    "read_by": {
+      "enum": [
+        "person",
+        "assistant"
+      ]
+    },
+    "inferred": {
+      "oneOf": [
+        {
+          "type": "null"
+        },
+        {
+          "type": "string",
+          "minLength": 1
+        }
+      ]
+    },
+    "needs_check": {
+      "type": "string",
+      "minLength": 1
+    }
+  }
+}

@@ -1,0 +1,20 @@
+{
+  "id": "juju-controller-major",
+  "engine": "juju",
+  "operation": "upgrade",
+  "from_range": {
+    "lower": "3",
+    "upper": "3"
+  },
+  "to_range": {
+    "lower": "4",
+    "upper": "4"
+  },
+  "reversibility": "no-path",
+  "statement": "It is not possible to upgrade a controller's minor or major version in place. A new controller of the target version is started instead.",
+  "condition": null,
+  "source": "https://github.com/juju/juju/blob/main/docs/howto/manage-your-juju-deployment/upgrade-your-juju-deployment.md",
+  "checked_on": "2026-12-23",
+  "read_by": "assistant",
+  "inferred": "The range. The page names no versions."
+}

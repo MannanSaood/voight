@@ -1,0 +1,172 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Checkpoint",
+  "type": "object",
+  "required": [
+    "step",
+    "result",
+    "reasons",
+    "divergences",
+    "unverifiable_new",
+    "identity",
+    "versions_observed",
+    "detectability",
+    "waited_seconds",
+    "bound"
+  ],
+  "additionalProperties": false,
+  "properties": {
+    "step": {
+      "type": "string",
+      "pattern": "^[a-z0-9][a-z0-9.-]*$"
+    },
+    "result": {
+      "enum": [
+        "met",
+        "not_met",
+        "unknown"
+      ]
+    },
+    "reasons": {
+      "type": "array",
+      "items": {
+        "type": "string",
+        "minLength": 1
+      }
+    },
+    "divergences": {
+      "type": "array",
+      "items": {
+        "type": "string",
+        "minLength": 1
+      }
+    },
+    "unverifiable_new": {
+      "type": "array",
+      "items": {
+        "type": "string",
+        "minLength": 1
+      }
+    },
+    "identity": {
+      "type": "object",
+      "required": [
+        "edges_before",
+        "edges_after"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "edges_before": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "required": [
+              "listener",
+              "serial",
+              "consumers"
+            ],
+            "additionalProperties": false,
+            "properties": {
+              "listener": {
+                "type": "string",
+                "minLength": 1
+              },
+              "serial": {
+                "$ref": "fact.schema.json"
+              },
+              "consumers": {
+                "type": "array",
+                "items": {
+                  "type": "object",
+                  "required": [
+                    "workload",
+                    "on_edge"
+                  ],
+                  "additionalProperties": false,
+                  "properties": {
+                    "workload": {
+                      "type": "string",
+                      "minLength": 1
+                    },
+                    "on_edge": {
+                      "$ref": "fact.schema.json"
+                    }
+                  }
+                }
+              }
+            }
+          }
+        },
+        "edges_after": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "required": [
+              "listener",
+              "serial",
+              "consumers"
+            ],
+            "additionalProperties": false,
+            "properties": {
+              "listener": {
+                "type": "string",
+                "minLength": 1
+              },
+              "serial": {
+                "$ref": "fact.schema.json"
+              },
+              "consumers": {
+                "type": "array",
+                "items": {
+                  "type": "object",
+                  "required": [
+                    "workload",
+                    "on_edge"
+                  ],
+                  "additionalProperties": false,
+                  "properties": {
+                    "workload": {
+                      "type": "string",
+                      "minLength": 1
+                    },
+                    "on_edge": {
+                      "$ref": "fact.schema.json"
+                    }
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "versions_observed": {
+      "type": "object",
+      "additionalProperties": {
+        "$ref": "fact.schema.json"
+      }
+    },
+    "detectability": {
+      "oneOf": [
+        {
+          "type": "null"
+        },
+        {
+          "enum": [
+            "detected",
+            "not_detected",
+            "unknown"
+          ]
+        }
+      ]
+    },
+    "waited_seconds": {
+      "type": "integer",
+      "minimum": 0
+    },
+    "bound": {
+      "type": "string",
+      "minLength": 1
+    }
+  }
+}

@@ -1,0 +1,14 @@
+{
+  "window": {
+    "start": "2026-12-28T00:00:00Z",
+    "end": "2026-12-30T00:00:00Z"
+  },
+  "current": {
+    "kubernetes": "1.37.1",
+    "crossplane": "1.19.2"
+  },
+  "target": {
+    "crossplane": "2.1.0"
+  },
+  "rotations": []
+}

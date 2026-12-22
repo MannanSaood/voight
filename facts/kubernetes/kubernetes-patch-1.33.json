@@ -1,0 +1,20 @@
+{
+  "id": "kubernetes-patch-1.33",
+  "engine": "kubernetes",
+  "operation": "upgrade",
+  "from_range": {
+    "lower": "1.33",
+    "upper": "1.33"
+  },
+  "to_range": {
+    "lower": "1.33",
+    "upper": "1.33"
+  },
+  "reversibility": "one-way",
+  "statement": "kubeadm upgrades a cluster from one patch of 1.33 to a later one.",
+  "condition": "the cluster was created with kubeadm",
+  "source": "https://github.com/kubernetes/website/blob/release-1.33/content/en/docs/tasks/administer-cluster/kubeadm/kubeadm-upgrade.md",
+  "checked_on": "2026-12-23",
+  "read_by": "assistant",
+  "inferred": "The class. The page describes no way back after a finished upgrade, and does not say that there is none."
+}

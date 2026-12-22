@@ -1,0 +1,112 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Evidence",
+  "description": "The verdict rule: no-go if there is a refusal, a checkpoint that was not met or a rollback that did not restore. Otherwise incomplete if anything the plan needs is unknown or was not run. Otherwise go.",
+  "type": "object",
+  "required": [
+    "verdict",
+    "reasons",
+    "steps",
+    "differences",
+    "unknowns",
+    "facts",
+    "versions"
+  ],
+  "additionalProperties": false,
+  "properties": {
+    "verdict": {
+      "enum": [
+        "go",
+        "no-go",
+        "incomplete"
+      ]
+    },
+    "reasons": {
+      "type": "array",
+      "items": {
+        "type": "string",
+        "minLength": 1
+      }
+    },
+    "steps": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": [
+          "id",
+          "class",
+          "checkpoint",
+          "rollback",
+          "detectability"
+        ],
+        "additionalProperties": false,
+        "properties": {
+          "id": {
+            "type": "string",
+            "pattern": "^[a-z0-9][a-z0-9.-]*$"
+          },
+          "class": {
+            "type": "string",
+            "minLength": 1
+          },
+          "checkpoint": {
+            "enum": [
+              "met",
+              "not_met",
+              "unknown",
+              "missing"
+            ]
+          },
+          "rollback": {
+            "enum": [
+              "restored",
+              "not_restored",
+              "unknown",
+              "not_attempted",
+              "missing"
+            ]
+          },
+          "detectability": {
+            "oneOf": [
+              {
+                "type": "null"
+              },
+              {
+                "enum": [
+                  "detected",
+                  "not_detected",
+                  "unknown"
+                ]
+              }
+            ]
+          }
+        }
+      }
+    },
+    "differences": {
+      "type": "array",
+      "items": {
+        "type": "object"
+      }
+    },
+    "unknowns": {
+      "type": "array",
+      "items": {
+        "type": "string",
+        "minLength": 1
+      }
+    },
+    "facts": {
+      "type": "array",
+      "items": {
+        "$ref": "plan-fact.schema.json"
+      }
+    },
+    "versions": {
+      "type": "object",
+      "additionalProperties": {
+        "$ref": "fact.schema.json"
+      }
+    }
+  }
+}

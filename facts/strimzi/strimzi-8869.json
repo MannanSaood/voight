@@ -1,0 +1,20 @@
+{
+  "id": "strimzi-8869",
+  "engine": "strimzi",
+  "operation": "downgrade",
+  "from_range": {
+    "lower": "none known",
+    "upper": "1.4.0"
+  },
+  "to_range": {
+    "lower": "none known",
+    "upper": "0.45.0"
+  },
+  "reversibility": "no-path",
+  "statement": "For a downgrade to 0.45.0 or earlier, the target must support the current Kafka version (issue strimzi#8869). From 0.46.0 on, a downgrade from an unsupported Kafka version is possible.",
+  "condition": "the target version does not support the current Kafka version",
+  "source": "https://github.com/strimzi/strimzi-kafka-operator/blob/1.4.0/documentation/modules/upgrading/con-downgrade-paths.adoc",
+  "checked_on": "2026-12-23",
+  "read_by": "assistant",
+  "inferred": "The link to the issue. The page does not name it, and the issue describes the same limit."
+}

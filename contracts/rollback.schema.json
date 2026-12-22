@@ -1,0 +1,64 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Rollback",
+  "type": "object",
+  "required": [
+    "step",
+    "claimed",
+    "result",
+    "reasons",
+    "differences",
+    "identity",
+    "data"
+  ],
+  "additionalProperties": false,
+  "properties": {
+    "step": {
+      "type": "string",
+      "pattern": "^[a-z0-9][a-z0-9.-]*$"
+    },
+    "claimed": {
+      "enum": [
+        "reversible",
+        "one-way",
+        "no-path"
+      ]
+    },
+    "result": {
+      "enum": [
+        "restored",
+        "not_restored",
+        "unknown",
+        "not_attempted"
+      ]
+    },
+    "reasons": {
+      "type": "array",
+      "items": {
+        "type": "string",
+        "minLength": 1
+      }
+    },
+    "differences": {
+      "type": "array",
+      "items": {
+        "type": "string",
+        "minLength": 1
+      }
+    },
+    "identity": {
+      "type": "array",
+      "items": {
+        "type": "string",
+        "minLength": 1
+      }
+    },
+    "data": {
+      "enum": [
+        "intact",
+        "lost",
+        "unknown"
+      ]
+    }
+  }
+}

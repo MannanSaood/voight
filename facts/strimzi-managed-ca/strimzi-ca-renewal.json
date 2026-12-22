@@ -1,0 +1,20 @@
+{
+  "id": "strimzi-ca-renewal",
+  "engine": "strimzi-managed-ca",
+  "operation": "upgrade",
+  "from_range": {
+    "lower": "1.0.1",
+    "upper": "1.4.0"
+  },
+  "to_range": {
+    "lower": "1.0.1",
+    "upper": "1.4.0"
+  },
+  "reversibility": "one-way",
+  "statement": "The annotation strimzi.io/force-renew makes the operator renew a CA certificate that it manages, with the same private key. The operator renews first, and the clients are updated to trust the new certificate afterwards.",
+  "condition": null,
+  "source": "https://github.com/strimzi/strimzi-kafka-operator/blob/1.4.0/documentation/modules/security/proc-renewing-ca-certs-manually.adoc",
+  "checked_on": "2026-12-23",
+  "read_by": "assistant",
+  "inferred": "The class. The page describes no way back to the old certificate. The range. The page names no versions. It is the same in the documentation of 1.0.1, 1.1.0, 1.2.0, 1.3.1 and 1.4.0."
+}

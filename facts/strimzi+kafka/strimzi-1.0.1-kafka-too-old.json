@@ -1,0 +1,20 @@
+{
+  "id": "strimzi-1.0.1-kafka-too-old",
+  "engine": "strimzi+kafka",
+  "operation": "skew",
+  "from_range": {
+    "lower": "1.0.1",
+    "upper": "1.0.1"
+  },
+  "to_range": {
+    "lower": "none known",
+    "upper": "4.0"
+  },
+  "reversibility": "no-path",
+  "statement": "Strimzi 1.0.1 supports no Kafka version up to 4.0.",
+  "condition": null,
+  "source": "https://github.com/strimzi/strimzi-kafka-operator/blob/1.0.1/kafka-versions.yaml",
+  "checked_on": "2026-12-23",
+  "read_by": "assistant",
+  "inferred": null
+}

@@ -1,0 +1,20 @@
+{
+  "id": "strimzi-upgrade",
+  "engine": "strimzi",
+  "operation": "upgrade",
+  "from_range": {
+    "lower": "1.0.1",
+    "upper": "1.4.0"
+  },
+  "to_range": {
+    "lower": "1.0.1",
+    "upper": "1.4.0"
+  },
+  "reversibility": "reversible",
+  "statement": "Strimzi can be upgraded across several minor versions. The operator is upgraded before Kafka. A procedure for going back is documented.",
+  "condition": "Test the path first. Going back is documented only for an installation from the YAML files.",
+  "source": "https://github.com/strimzi/strimzi-kafka-operator/blob/1.4.0/documentation/modules/upgrading/con-upgrade-paths.adoc",
+  "checked_on": "2026-12-23",
+  "read_by": "assistant",
+  "inferred": "The range. The page names no versions. It is the same in the documentation of 1.0.1, 1.1.0, 1.2.0, 1.3.1 and 1.4.0. The class and the order come from con-downgrade-paths.adoc and con-upgrade-sequence.adoc in the same folder."
+}

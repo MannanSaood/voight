@@ -1,0 +1,20 @@
+{
+  "id": "strimzi-zookeeper-removed",
+  "engine": "strimzi",
+  "operation": "upgrade",
+  "from_range": {
+    "lower": "none known",
+    "upper": "0.45"
+  },
+  "to_range": {
+    "lower": "0.46.0",
+    "upper": "none known"
+  },
+  "reversibility": "no-path",
+  "statement": "Strimzi 0.46.0 removed support for ZooKeeper-based clusters and for the migration to KRaft.",
+  "condition": "the cluster still uses ZooKeeper",
+  "source": "https://github.com/strimzi/strimzi-kafka-operator/blob/1.4.0/CHANGELOG.md",
+  "checked_on": "2026-12-23",
+  "read_by": "assistant",
+  "inferred": null
+}

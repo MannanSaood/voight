@@ -1,0 +1,20 @@
+{
+  "id": "strimzi-downgrade",
+  "engine": "strimzi",
+  "operation": "downgrade",
+  "from_range": {
+    "lower": "1.0.1",
+    "upper": "1.4.0"
+  },
+  "to_range": {
+    "lower": "1.0.1",
+    "upper": "1.4.0"
+  },
+  "reversibility": "reversible",
+  "statement": "Strimzi can be downgraded across several minor versions. Kafka is downgraded before the operator, to a version that the target supports. The previous operator version overwrites changes to the installation.",
+  "condition": "Only for an installation from the YAML files. Custom resources must first be reverted to what the target supports.",
+  "source": "https://github.com/strimzi/strimzi-kafka-operator/blob/1.4.0/documentation/modules/upgrading/con-downgrade-paths.adoc",
+  "checked_on": "2026-12-23",
+  "read_by": "assistant",
+  "inferred": "The range. The page names no versions. It is the same in the documentation of 1.0.1, 1.1.0, 1.2.0, 1.3.1 and 1.4.0. The class rests on the documented upgrade. The order and the conditions come from assembly-downgrade.adoc and proc-downgrade-cluster-operator.adoc."
+}

@@ -1,0 +1,20 @@
+{
+  "id": "kubernetes-1.33-to-1.34",
+  "engine": "kubernetes",
+  "operation": "upgrade",
+  "from_range": {
+    "lower": "1.33",
+    "upper": "1.33"
+  },
+  "to_range": {
+    "lower": "1.34",
+    "upper": "1.34"
+  },
+  "reversibility": "one-way",
+  "statement": "kubeadm upgrades a cluster from 1.33 to 1.34. Skipping a minor version is unsupported.",
+  "condition": "the cluster was created with kubeadm",
+  "source": "https://github.com/kubernetes/website/blob/release-1.34/content/en/docs/tasks/administer-cluster/kubeadm/kubeadm-upgrade.md",
+  "checked_on": "2026-12-23",
+  "read_by": "assistant",
+  "inferred": "The class. The page describes no way back after a finished upgrade, and does not say that there is none."
+}
