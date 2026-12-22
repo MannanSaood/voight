@@ -1,0 +1,19 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Ledger",
+  "description": "One row for each open divergence, sorted by key. The file can be deleted at any time. src/ledger also requires that each key is well formed and appears once.",
+  "type": "array",
+  "items": {
+    "type": "object",
+    "required": ["key", "first_seen", "last_seen", "state_hash", "start_source", "bound_in_force"],
+    "additionalProperties": false,
+    "properties": {
+      "key": { "type": "string", "pattern": "^[^|]+\\|[^|]+\\|[^|]*\\|[^|]+\\|[^|]+\\|[^|]+$" },
+      "first_seen": { "type": "string", "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}T[0-9]{2}:[0-9]{2}:[0-9]{2}(\\.[0-9]+)?Z$" },
+      "last_seen": { "type": "string", "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}T[0-9]{2}:[0-9]{2}:[0-9]{2}(\\.[0-9]+)?Z$" },
+      "state_hash": { "type": "string", "pattern": "^sha256:[0-9a-f]{64}$" },
+      "start_source": { "enum": ["engine_clock", "first_sample", "unknown"] },
+      "bound_in_force": { "$ref": "fact.schema.json" }
+    }
+  }
+}
