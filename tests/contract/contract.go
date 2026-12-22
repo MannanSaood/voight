@@ -5,6 +5,7 @@ package contract
 import (
 	"encoding/json"
 	"fmt"
+	"math"
 	"os"
 	"path/filepath"
 	"reflect"
@@ -39,6 +40,8 @@ func check(dir string, s map[string]any, v any) error {
 	obj, isObj := v.(map[string]any)
 	arr, isArr := v.([]any)
 	str, isStr := v.(string)
+	num, isNum := v.(float64)
+	_, isBool := v.(bool)
 	props, _ := s["properties"].(map[string]any)
 
 	for keyword, rule := range s {
@@ -49,7 +52,10 @@ func check(dir string, s map[string]any, v any) error {
 				return err
 			}
 		case "type":
-			ok := map[string]bool{"object": isObj, "array": isArr, "string": isStr}[rule.(string)]
+			ok := map[string]bool{
+				"object": isObj, "array": isArr, "string": isStr, "number": isNum, "boolean": isBool,
+				"integer": isNum && num == math.Trunc(num), "null": v == nil,
+			}[rule.(string)]
 			if !ok {
 				return fmt.Errorf("%v is not of type %v", v, rule)
 			}
@@ -72,6 +78,14 @@ func check(dir string, s map[string]any, v any) error {
 		case "minLength":
 			if isStr && utf8.RuneCountInString(str) < int(rule.(float64)) {
 				return fmt.Errorf("%q is too short", str)
+			}
+		case "minimum":
+			if isNum && num < rule.(float64) {
+				return fmt.Errorf("%v is below %v", num, rule)
+			}
+		case "minItems":
+			if isArr && len(arr) < int(rule.(float64)) {
+				return fmt.Errorf("the list is too short")
 			}
 		case "pattern":
 			re, err := regexp.Compile(rule.(string))

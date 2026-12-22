@@ -1,0 +1,19 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Bound overrides",
+  "description": "The convergence bounds that a team sets for its own clusters. src/bound also refuses two entries for the same cluster, kind and operation.",
+  "type": "array",
+  "items": {
+    "type": "object",
+    "required": ["cluster", "kind", "operation", "seconds", "owner", "reason"],
+    "additionalProperties": false,
+    "properties": {
+      "cluster": { "type": "string", "minLength": 1 },
+      "kind": { "type": "string", "minLength": 1 },
+      "operation": { "enum": ["create", "config-change", "acl-change", "rolling-restart", "reassignment", "certificate-rotation"] },
+      "seconds": { "type": "integer", "minimum": 1 },
+      "owner": { "type": "string", "minLength": 1 },
+      "reason": { "type": "string", "minLength": 1 }
+    }
+  }
+}
