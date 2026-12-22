@@ -1,4 +1,6 @@
-package p1f01
+// Package contract checks documents against the files in contracts/. It is for
+// tests only.
+package contract
 
 import (
 	"encoding/json"
@@ -6,24 +8,23 @@ import (
 	"os"
 	"path/filepath"
 	"reflect"
+	"regexp"
 	"unicode/utf8"
 )
 
-const contracts = "../../contracts"
-
-// matchesContract checks a document against contracts/graph.schema.json.
-// It knows only the JSON Schema keywords that our contract files use, and
-// fails on any other, so that no rule in a contract is silently ignored.
-func matchesContract(doc []byte) error {
+// Matches checks a document against a contract file, given by its path. It
+// knows only the JSON Schema keywords that our contracts use, and fails on any
+// other, so that no rule in a contract is silently ignored.
+func Matches(path string, doc []byte) error {
 	var v any
 	if err := json.Unmarshal(doc, &v); err != nil {
 		return err
 	}
-	return checkRef("graph.schema.json", v)
+	return checkRef(filepath.Dir(path), filepath.Base(path), v)
 }
 
-func checkRef(ref string, v any) error {
-	b, err := os.ReadFile(filepath.Join(contracts, ref))
+func checkRef(dir, ref string, v any) error {
+	b, err := os.ReadFile(filepath.Join(dir, ref))
 	if err != nil {
 		return err
 	}
@@ -31,10 +32,10 @@ func checkRef(ref string, v any) error {
 	if err := json.Unmarshal(b, &schema); err != nil {
 		return fmt.Errorf("%s: %w", ref, err)
 	}
-	return check(schema, v)
+	return check(dir, schema, v)
 }
 
-func check(s map[string]any, v any) error {
+func check(dir string, s map[string]any, v any) error {
 	obj, isObj := v.(map[string]any)
 	arr, isArr := v.([]any)
 	str, isStr := v.(string)
@@ -44,7 +45,7 @@ func check(s map[string]any, v any) error {
 		switch keyword {
 		case "$schema", "title", "description", "then":
 		case "$ref":
-			if err := checkRef(rule.(string), v); err != nil {
+			if err := checkRef(dir, rule.(string), v); err != nil {
 				return err
 			}
 		case "type":
@@ -65,12 +66,20 @@ func check(s map[string]any, v any) error {
 				return fmt.Errorf("%v is not one of %v", v, rule)
 			}
 		case "not":
-			if check(rule.(map[string]any), v) == nil {
+			if check(dir, rule.(map[string]any), v) == nil {
 				return fmt.Errorf("%v is not allowed", v)
 			}
 		case "minLength":
 			if isStr && utf8.RuneCountInString(str) < int(rule.(float64)) {
 				return fmt.Errorf("%q is too short", str)
+			}
+		case "pattern":
+			re, err := regexp.Compile(rule.(string))
+			if err != nil {
+				return err
+			}
+			if isStr && !re.MatchString(str) {
+				return fmt.Errorf("%q does not match %s", str, rule)
 			}
 		case "maxProperties":
 			if isObj && len(obj) > int(rule.(float64)) {
@@ -85,7 +94,7 @@ func check(s map[string]any, v any) error {
 		case "properties":
 			for k, sub := range props {
 				if x, ok := obj[k]; ok {
-					if err := check(sub.(map[string]any), x); err != nil {
+					if err := check(dir, sub.(map[string]any), x); err != nil {
 						return fmt.Errorf("%s: %w", k, err)
 					}
 				}
@@ -98,19 +107,19 @@ func check(s map[string]any, v any) error {
 				if rule == false {
 					return fmt.Errorf("%s is not allowed", k)
 				}
-				if err := check(rule.(map[string]any), x); err != nil {
+				if err := check(dir, rule.(map[string]any), x); err != nil {
 					return fmt.Errorf("%s: %w", k, err)
 				}
 			}
 		case "items":
 			for i, x := range arr {
-				if err := check(rule.(map[string]any), x); err != nil {
+				if err := check(dir, rule.(map[string]any), x); err != nil {
 					return fmt.Errorf("[%d]: %w", i, err)
 				}
 			}
 		case "allOf":
 			for _, sub := range rule.([]any) {
-				if err := check(sub.(map[string]any), v); err != nil {
+				if err := check(dir, sub.(map[string]any), v); err != nil {
 					return err
 				}
 			}
@@ -118,7 +127,7 @@ func check(s map[string]any, v any) error {
 			matched := 0
 			var last error
 			for _, sub := range rule.([]any) {
-				if err := check(sub.(map[string]any), v); err == nil {
+				if err := check(dir, sub.(map[string]any), v); err == nil {
 					matched++
 				} else {
 					last = err
@@ -128,8 +137,8 @@ func check(s map[string]any, v any) error {
 				return fmt.Errorf("matches %d of the allowed forms: %v", matched, last)
 			}
 		case "if":
-			if check(rule.(map[string]any), v) == nil {
-				if err := check(s["then"].(map[string]any), v); err != nil {
+			if check(dir, rule.(map[string]any), v) == nil {
+				if err := check(dir, s["then"].(map[string]any), v); err != nil {
 					return err
 				}
 			}

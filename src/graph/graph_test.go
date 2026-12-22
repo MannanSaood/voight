@@ -10,6 +10,8 @@ import (
 	"slices"
 	"strings"
 	"testing"
+
+	"totem/src/strictjson"
 )
 
 // The paper schema, the contract files and the Go types must list the same
@@ -85,7 +87,7 @@ func TestValueKeepsDigitsAndIsACopy(t *testing.T) {
 	}
 	v, _ := f.Value()
 	v.(map[string]any)["n"] = "changed"
-	out, err := encode(f)
+	out, err := strictjson.Encode(f)
 	if want := `{"state":"known","value":{"n":9007199254740993,"s":"a<b"},"source":"s"}`; err != nil || string(out) != want {
 		t.Errorf("got %s, %v\nwant %s", out, err, want)
 	}

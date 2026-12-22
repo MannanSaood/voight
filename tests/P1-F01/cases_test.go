@@ -9,7 +9,10 @@ import (
 	"testing"
 
 	"totem/src/graph"
+	"totem/tests/contract"
 )
+
+const graphContract = "../../contracts/graph.schema.json"
 
 func TestCases(t *testing.T) {
 	t.Run("cluster-round-trip", func(t *testing.T) {
@@ -75,7 +78,7 @@ func roundTrip(t *testing.T, name string) *graph.Graph {
 	if err != nil {
 		t.Fatalf("%s: %v", name, err)
 	}
-	if err := matchesContract(in); err != nil {
+	if err := contract.Matches(graphContract, in); err != nil {
 		t.Fatalf("%s does not match the contract: %v", name, err)
 	}
 	var out bytes.Buffer
@@ -100,7 +103,7 @@ func rejected(t *testing.T, name, old, new string, want error) {
 	if _, err := graph.Read(strings.NewReader(bad)); !errors.Is(err, want) {
 		t.Errorf("after %s: got error %v, want %v", new, err, want)
 	}
-	if matchesContract([]byte(bad)) == nil {
+	if contract.Matches(graphContract, []byte(bad)) == nil {
 		t.Errorf("after %s: the contract file accepts it", new)
 	}
 }

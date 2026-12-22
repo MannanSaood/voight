@@ -6,11 +6,13 @@ import (
 	"errors"
 	"fmt"
 	"slices"
+
+	"totem/src/strictjson"
 )
 
 // The ways a graph or a Fact can be invalid. Test for them with errors.Is.
 var (
-	ErrShape     = errors.New("wrong set of fields")
+	ErrShape     = strictjson.ErrShape
 	ErrBareValue = errors.New("value is not wrapped in a Fact")
 	ErrReason    = errors.New("unknown Fact has no listed reason")
 	ErrMissing   = errors.New("unknown Fact does not say what is missing")
@@ -55,7 +57,7 @@ type Fact struct {
 // Known wraps a value and where it was read. The value must have a JSON form
 // and must not be null: write "absent" for something known not to exist.
 func Known(value any, source string) (Fact, error) {
-	raw, err := canonical(value)
+	raw, err := strictjson.Canonical(value)
 	if err != nil {
 		return Fact{}, err
 	}
@@ -78,7 +80,7 @@ func (f Fact) Value() (any, bool) {
 	if !f.IsKnown() {
 		return nil, false
 	}
-	v, err := decode(f.value)
+	v, err := strictjson.Decode(f.value)
 	return v, err == nil
 }
 
@@ -116,13 +118,13 @@ func (f Fact) MarshalJSON() ([]byte, error) {
 		return nil, err
 	}
 	if f.IsKnown() {
-		return encode(struct {
+		return strictjson.Encode(struct {
 			State  string          `json:"state"`
 			Value  json.RawMessage `json:"value"`
 			Source string          `json:"source"`
 		}{"known", f.value, f.source})
 	}
-	return encode(struct {
+	return strictjson.Encode(struct {
 		State   string `json:"state"`
 		Reason  Reason `json:"reason"`
 		Missing string `json:"missing"`
@@ -148,18 +150,18 @@ func (f *Fact) UnmarshalJSON(data []byte) error {
 	switch state {
 	case "known":
 		var value json.RawMessage
-		if err := fields(data, field{"state", &state}, field{"value", &value}, field{"source", &got.source}); err != nil {
+		if err := strictjson.Fields(data, strictjson.Field{Name: "state", Dest: &state}, strictjson.Field{Name: "value", Dest: &value}, strictjson.Field{Name: "source", Dest: &got.source}); err != nil {
 			return err
 		}
-		v, err := decode(value)
+		v, err := strictjson.Decode(value)
 		if err != nil {
 			return err
 		}
-		if got.value, err = canonical(v); err != nil {
+		if got.value, err = strictjson.Canonical(v); err != nil {
 			return err
 		}
 	case "unknown":
-		if err := fields(data, field{"state", &state}, field{"reason", &got.reason}, field{"missing", &got.missing}); err != nil {
+		if err := strictjson.Fields(data, strictjson.Field{Name: "state", Dest: &state}, strictjson.Field{Name: "reason", Dest: &got.reason}, strictjson.Field{Name: "missing", Dest: &got.missing}); err != nil {
 			return err
 		}
 	default:

@@ -8,6 +8,8 @@ import (
 	"fmt"
 	"io"
 	"slices"
+
+	"totem/src/strictjson"
 )
 
 type NodeType string
@@ -140,7 +142,7 @@ func Read(r io.Reader) (*Graph, error) {
 		return nil, err
 	}
 	var g Graph
-	if err := fields(data, field{"nodes", &g.Nodes}, field{"edges", &g.Edges}, field{"transitions", &g.Transitions}); err != nil {
+	if err := strictjson.Fields(data, strictjson.Field{Name: "nodes", Dest: &g.Nodes}, strictjson.Field{Name: "edges", Dest: &g.Edges}, strictjson.Field{Name: "transitions", Dest: &g.Transitions}); err != nil {
 		return nil, err
 	}
 	if err := g.Validate(); err != nil {
@@ -166,26 +168,26 @@ func (g Graph) MarshalJSON() ([]byte, error) {
 	g.Nodes = orEmpty(g.Nodes)
 	g.Edges = orEmpty(g.Edges)
 	g.Transitions = orEmpty(g.Transitions)
-	return encode(plain(g))
+	return strictjson.Encode(plain(g))
 }
 
 // MarshalJSON writes empty maps as {}, because the contract refuses null.
 func (n Node) MarshalJSON() ([]byte, error) {
 	type plain Node
 	n.Declared, n.Observed = orEmptyMap(n.Declared), orEmptyMap(n.Observed)
-	return encode(plain(n))
+	return strictjson.Encode(plain(n))
 }
 
 // MarshalJSON writes an empty map as {}, because the contract refuses null.
 func (e Edge) MarshalJSON() ([]byte, error) {
 	type plain Edge
 	e.Facts = orEmptyMap(e.Facts)
-	return encode(plain(e))
+	return strictjson.Encode(plain(e))
 }
 
 func (n *Node) UnmarshalJSON(data []byte) (err error) {
 	var declared, observed json.RawMessage
-	if err = fields(data, field{"id", &n.ID}, field{"type", &n.Type}, field{"declared", &declared}, field{"observed", &observed}); err != nil {
+	if err = strictjson.Fields(data, strictjson.Field{Name: "id", Dest: &n.ID}, strictjson.Field{Name: "type", Dest: &n.Type}, strictjson.Field{Name: "declared", Dest: &declared}, strictjson.Field{Name: "observed", Dest: &observed}); err != nil {
 		return err
 	}
 	if n.Declared, err = factMap(declared); err != nil {
@@ -199,7 +201,7 @@ func (n *Node) UnmarshalJSON(data []byte) (err error) {
 
 func (e *Edge) UnmarshalJSON(data []byte) (err error) {
 	var facts json.RawMessage
-	if err = fields(data, field{"id", &e.ID}, field{"type", &e.Type}, field{"from", &e.From}, field{"to", &e.To}, field{"facts", &facts}); err != nil {
+	if err = strictjson.Fields(data, strictjson.Field{Name: "id", Dest: &e.ID}, strictjson.Field{Name: "type", Dest: &e.Type}, strictjson.Field{Name: "from", Dest: &e.From}, strictjson.Field{Name: "to", Dest: &e.To}, strictjson.Field{Name: "facts", Dest: &facts}); err != nil {
 		return err
 	}
 	if e.Facts, err = factMap(facts); err != nil {
@@ -209,8 +211,8 @@ func (e *Edge) UnmarshalJSON(data []byte) (err error) {
 }
 
 func (t *Transition) UnmarshalJSON(data []byte) error {
-	return fields(data, field{"id", &t.ID}, field{"type", &t.Type}, field{"precondition", &t.Precondition},
-		field{"postcondition", &t.Postcondition}, field{"reversibility", &t.Reversibility})
+	return strictjson.Fields(data, strictjson.Field{Name: "id", Dest: &t.ID}, strictjson.Field{Name: "type", Dest: &t.Type}, strictjson.Field{Name: "precondition", Dest: &t.Precondition},
+		strictjson.Field{Name: "postcondition", Dest: &t.Postcondition}, strictjson.Field{Name: "reversibility", Dest: &t.Reversibility})
 }
 
 // Validate checks the rules of the contract, and the three that a schema
@@ -346,4 +348,22 @@ func orEmptyMap(m map[string]Fact) map[string]Fact {
 		return map[string]Fact{}
 	}
 	return m
+}
+
+// factMap reads a map of Facts. Without it, the decoder would turn a null
+// entry into an empty Fact and lose the reason for refusing it.
+func factMap(data json.RawMessage) (map[string]Fact, error) {
+	var raw map[string]json.RawMessage
+	if err := json.Unmarshal(data, &raw); err != nil || raw == nil {
+		return nil, fmt.Errorf("%w: want a map of Facts", ErrShape)
+	}
+	facts := make(map[string]Fact, len(raw))
+	for name, r := range raw {
+		var f Fact
+		if err := f.UnmarshalJSON(r); err != nil {
+			return nil, fmt.Errorf("%s: %w", name, err)
+		}
+		facts[name] = f
+	}
+	return facts, nil
 }

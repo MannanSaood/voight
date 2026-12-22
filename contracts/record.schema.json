@@ -1,0 +1,223 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Record",
+  "description": "One observation of one field of one resource. Three rules cannot be written here and are enforced by src/record only: key and state_hash are computed from the other fields, both are null exactly when difference is null, and a diverged record has two different values. key is engine|kind|namespace|name|field|side, with % written %25 and | written %7C inside a part.",
+  "type": "object",
+  "required": [
+    "engine",
+    "kind",
+    "namespace",
+    "name",
+    "generation",
+    "operation_id",
+    "difference",
+    "outcome",
+    "key",
+    "state_hash",
+    "classification",
+    "observed_at"
+  ],
+  "additionalProperties": false,
+  "properties": {
+    "engine": {
+      "type": "string",
+      "minLength": 1
+    },
+    "kind": {
+      "type": "string",
+      "minLength": 1
+    },
+    "namespace": {
+      "type": "string"
+    },
+    "name": {
+      "type": "string",
+      "minLength": 1
+    },
+    "generation": {
+      "$ref": "fact.schema.json"
+    },
+    "operation_id": {
+      "$ref": "fact.schema.json"
+    },
+    "difference": {
+      "oneOf": [
+        {
+          "const": null
+        },
+        {
+          "type": "object",
+          "required": [
+            "field",
+            "side",
+            "declared",
+            "observed"
+          ],
+          "additionalProperties": false,
+          "properties": {
+            "field": {
+              "type": "string",
+              "minLength": 1
+            },
+            "side": {
+              "type": "string",
+              "pattern": "^(application|operator|listener:.+|consumer:[^/]+/[^/]+)$"
+            },
+            "declared": {
+              "$ref": "fact.schema.json"
+            },
+            "observed": {
+              "$ref": "fact.schema.json"
+            }
+          }
+        }
+      ]
+    },
+    "outcome": {
+      "enum": [
+        "converged",
+        "diverged",
+        "failed",
+        "unverifiable"
+      ]
+    },
+    "key": {
+      "oneOf": [
+        {
+          "const": null
+        },
+        {
+          "type": "string",
+          "pattern": "^[^|]+\\|[^|]+\\|[^|]*\\|[^|]+\\|[^|]+\\|[^|]+$"
+        }
+      ]
+    },
+    "state_hash": {
+      "oneOf": [
+        {
+          "const": null
+        },
+        {
+          "type": "string",
+          "pattern": "^sha256:[0-9a-f]{64}$"
+        }
+      ]
+    },
+    "classification": {
+      "enum": [
+        null,
+        "unverifiable",
+        "in_flight",
+        "identity_gap",
+        "operator_bug",
+        "drift"
+      ]
+    },
+    "observed_at": {
+      "type": "string",
+      "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}T[0-9]{2}:[0-9]{2}:[0-9]{2}(\\.[0-9]+)?Z$"
+    }
+  },
+  "allOf": [
+    {
+      "if": {
+        "properties": {
+          "outcome": {
+            "const": "converged"
+          }
+        }
+      },
+      "then": {
+        "properties": {
+          "difference": {
+            "const": null
+          },
+          "key": {
+            "const": null
+          },
+          "state_hash": {
+            "const": null
+          }
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "outcome": {
+            "const": "diverged"
+          }
+        }
+      },
+      "then": {
+        "properties": {
+          "difference": {
+            "type": "object",
+            "properties": {
+              "declared": {
+                "properties": {
+                  "state": {
+                    "const": "known"
+                  }
+                }
+              },
+              "observed": {
+                "properties": {
+                  "state": {
+                    "const": "known"
+                  }
+                }
+              }
+            }
+          },
+          "key": {
+            "type": "string"
+          },
+          "state_hash": {
+            "type": "string"
+          }
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "outcome": {
+            "const": "unverifiable"
+          }
+        }
+      },
+      "then": {
+        "properties": {
+          "difference": {
+            "type": "object",
+            "not": {
+              "properties": {
+                "declared": {
+                  "properties": {
+                    "state": {
+                      "const": "known"
+                    }
+                  }
+                },
+                "observed": {
+                  "properties": {
+                    "state": {
+                      "const": "known"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "key": {
+            "type": "string"
+          },
+          "state_hash": {
+            "type": "string"
+          }
+        }
+      }
+    }
+  ]
+}
