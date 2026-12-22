@@ -1,0 +1,66 @@
+// Package p5f03 holds the acceptance cases for P5-F03.
+package p5f03
+
+import (
+	"bytes"
+	"io/fs"
+	"testing"
+	"testing/fstest"
+
+	"totem/contracts"
+	"totem/src/conformance"
+	"totem/tests/fixture"
+	"totem/tests/sample"
+)
+
+func TestCases(t *testing.T) {
+	fixture.Live(t, "strimzi-conforms")
+	juju := func(t *testing.T) {
+		t.Skip("NOT RUN: the adapter for the second engine is not written, see tests/P5-F02")
+	}
+	t.Run("second-engine-conforms", juju)
+
+	t.Run("extra-type-fails", func(t *testing.T) {
+		in := sample.Output(t, fixture.Healthy())
+		in.Graph = bytes.Replace(in.Graph, []byte(`"type": "instance"`), []byte(`"type": "charm"`), 1)
+		only(t, in, "types-known")
+	})
+
+	t.Run("bare-value-fails", func(t *testing.T) {
+		in := sample.Output(t, fixture.Healthy())
+		in.Graph = sample.Edit(t, in.Graph, func(facts map[string]any) { facts["kafka-version"] = "4.4.0" })
+		only(t, in, "facts-wrapped")
+	})
+
+	t.Run("changed-contract-fails", func(t *testing.T) {
+		in := sample.Output(t, fixture.Healthy())
+		changed := fstest.MapFS{}
+		for name := range conformance.Frozen {
+			b, err := fs.ReadFile(contracts.Files, name)
+			if err != nil {
+				t.Fatal(err)
+			}
+			changed[name] = &fstest.MapFile{Data: b}
+		}
+		in.Contracts = changed
+		only(t, in, "")
+		changed["graph.schema.json"].Data = bytes.Replace(changed["graph.schema.json"].Data, []byte(`"principal"`), []byte(`"principal", "charm"`), 1)
+		only(t, in, "contracts-unchanged")
+	})
+
+	t.Run("healthy-both-zero-divergence", juju)
+}
+
+// only checks that exactly this rule failed.
+func only(t *testing.T, in conformance.Input, rule string) {
+	t.Helper()
+	failed := ""
+	for _, r := range conformance.Check(in) {
+		if r.Result == conformance.Fail {
+			failed += r.Rule
+		}
+	}
+	if failed != rule {
+		t.Errorf("failed %q, want %q", failed, rule)
+	}
+}

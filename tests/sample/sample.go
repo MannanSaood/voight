@@ -1,0 +1,65 @@
+// Package sample makes the saved output of the Strimzi adapter from a snapshot,
+// and spoils it for tests.
+package sample
+
+import (
+	"bytes"
+	"encoding/json"
+	"testing"
+
+	"totem/contracts"
+	"totem/src/adapters/strimzi"
+	"totem/src/conformance"
+	"totem/src/report"
+	"totem/src/snapshot"
+)
+
+func Output(t *testing.T, s *snapshot.Snapshot) conformance.Input {
+	t.Helper()
+	g, err := strimzi.Graph(s)
+	if err != nil {
+		t.Fatal(err)
+	}
+	var saved bytes.Buffer
+	if err := g.Write(&saved); err != nil {
+		t.Fatal(err)
+	}
+	r, err := report.Build(s, report.Options{})
+	if err != nil {
+		t.Fatal(err)
+	}
+	b, err := json.Marshal(r)
+	if err != nil {
+		t.Fatal(err)
+	}
+	return conformance.Input{Graph: saved.Bytes(), Report: b, Contracts: contracts.Files}
+}
+
+func change(t *testing.T, doc []byte, f func(map[string]any)) []byte {
+	t.Helper()
+	d := json.NewDecoder(bytes.NewReader(doc))
+	d.UseNumber()
+	var v map[string]any
+	if err := d.Decode(&v); err != nil {
+		t.Fatal(err)
+	}
+	f(v)
+	b, err := json.Marshal(v)
+	if err != nil {
+		t.Fatal(err)
+	}
+	return b
+}
+
+// Edit changes the observed facts of the first node.
+func Edit(t *testing.T, doc []byte, f func(facts map[string]any)) []byte {
+	return change(t, doc, func(v map[string]any) { f(v["nodes"].([]any)[0].(map[string]any)["observed"].(map[string]any)) })
+}
+
+// CopySide gives the first divergence two sides from one source.
+func CopySide(t *testing.T, doc []byte) []byte {
+	return change(t, doc, func(v map[string]any) {
+		d := v["divergences"].([]any)[0].(map[string]any)["difference"].(map[string]any)
+		d["declared"].(map[string]any)["source"] = d["observed"].(map[string]any)["source"]
+	})
+}
