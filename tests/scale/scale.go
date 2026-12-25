@@ -59,8 +59,12 @@ func Start(s Size) []map[string]any {
 					spec["jvmOptions"] = map[string]any{"-Xms": "256m", "-Xmx": "1024m"}
 				}
 				pool := r["metadata"].(map[string]any)["name"]
-				spec["template"] = map[string]any{"pod": map[string]any{"topologySpreadConstraints": []any{map[string]any{"maxSkew": 1, "topologyKey": "kubernetes.io/hostname",
-					"whenUnsatisfiable": "ScheduleAnyway", "labelSelector": map[string]any{"matchLabels": map[string]any{"strimzi.io/pool-name": pool}}}}}}
+				pod := map[string]any{"topologySpreadConstraints": []any{map[string]any{"maxSkew": 1, "topologyKey": "kubernetes.io/hostname",
+					"whenUnsatisfiable": "ScheduleAnyway", "labelSelector": map[string]any{"matchLabels": map[string]any{"strimzi.io/pool-name": pool}}}}}
+				if ids == "[0-99]" { // one machine takes brokers only, see mesh.py
+					pod["tolerations"] = []any{map[string]any{"key": "voight/brokers", "operator": "Exists", "effect": "NoSchedule"}}
+				}
+				spec["template"] = map[string]any{"pod": pod}
 			}
 			if spec["roles"].([]any)[0] == "broker" {
 				spec["replicas"] = s.Brokers

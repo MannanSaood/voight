@@ -141,7 +141,7 @@ func (l *Lab) deploy(ctx context.Context, start []map[string]any) error {
 		return err
 	}
 	l.Say("waiting until the verifier finds nothing")
-	return l.WaitClean(ctx, 15*time.Minute)
+	return l.WaitClean(ctx, 25*time.Minute) // thousands of topics on distant machines take 14
 }
 
 // Adopt waits for a Kafka cluster that is in the resources already, and takes the

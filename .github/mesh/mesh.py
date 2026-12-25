@@ -114,8 +114,10 @@ def choose(me, total):
     role = "none" if me not in group or len(group) < 2 else "server" if me == group[0] else "agent"
     if len(group) < 2 and me == 0:
         sys.exit("no two machines reach each other")
+    # The last machine holds brokers only, so that it can be cut off.
+    taint = "--node-taint voight/brokers=only:NoSchedule" if role == "agent" and me == group[-1] else ""
     with open(os.environ["GITHUB_ENV"], "a") as f:
-        f.write(f"ROLE={role}\nMACHINES={len(group)}\nMY_IP={NET}{me + 1}\nSERVER_IP={NET}{group[0] + 1 if group else 0}\n")
+        f.write(f"ROLE={role}\nMACHINES={len(group)}\nMY_IP={NET}{me + 1}\nSERVER_IP={NET}{group[0] + 1 if group else 0}\nTAINT={taint}\n")
 
 
 me = int(sys.argv[2])

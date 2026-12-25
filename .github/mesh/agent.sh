@@ -8,7 +8,7 @@ until token=$(curl -fsS -m 5 "$signal/token" 2>/dev/null); do
   sleep 3
 done
 sudo "$(command -v k3s)" agent --server "https://$SERVER_IP:6443" --token "$token" --node-name "ci-$MACHINE" \
-  --node-ip "$MY_IP" --flannel-iface wg0 >agent.log 2>&1 &
+  --node-ip "$MY_IP" --flannel-iface wg0 $TAINT >agent.log 2>&1 &
 silent=0
 while [ $silent -lt 60 ]; do # ten minutes without an answer means that the server is gone
   sleep 10
