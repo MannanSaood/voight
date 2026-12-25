@@ -10,5 +10,5 @@ import (
 )
 
 func TestCases(t *testing.T) {
-	scale.Survey(t, scale.Size{Brokers: 3, Controllers: 3, Topics: 100, Partitions: 6, Users: 30, Heap: "384m", Each: 5}, lab.Options{K3s: true})
+	scale.Survey(t, scale.Size{Brokers: 3, Controllers: 3, Topics: 100, Partitions: 6, Users: 30, Groups: 300, Heap: "384m", Each: 5}, lab.Options{K3s: true})
 }

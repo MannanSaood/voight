@@ -32,6 +32,7 @@ type Size struct {
 	Brokers, Controllers int
 	Topics, Partitions   int // partitions of each topic
 	Users                int
+	Groups               int    // consumer groups with commits and no members
 	Heap                 string // of a broker
 	Each                 int
 }
@@ -82,7 +83,8 @@ type run struct {
 	took     time.Duration
 	report   *report.Report
 	snapshot *snapshot.Snapshot
-	printed  int // the number of divergences that the command printed
+	listed   []string // what the command could not verify
+	printed  int      // the number of divergences that the command printed
 }
 
 func (r run) keys() []string {
@@ -108,12 +110,16 @@ func verify(t *testing.T, bin live.Command, l *lab.Lab, name string) run {
 		t.Fatalf("verify gave no result: %s", tail(stderr))
 	}
 	var printed struct {
-		Divergences []json.RawMessage `json:"divergences"`
+		Divergences  []json.RawMessage      `json:"divergences"`
+		Unverifiable []struct{ Key string } `json:"unverifiable"`
 	}
 	if err := json.Unmarshal(stdout, &printed); err != nil {
 		t.Fatal(err)
 	}
 	r.printed = len(printed.Divergences)
+	for _, x := range printed.Unverifiable {
+		r.listed = append(r.listed, x.Key)
+	}
 	f, err := os.Open(file)
 	if err != nil {
 		t.Fatal(err)
@@ -133,16 +139,32 @@ func verify(t *testing.T, bin live.Command, l *lab.Lab, name string) run {
 		partitions += len(p)
 	}
 	acls, _, _ := r.snapshot.Observed.ACLs.Get()
-	fmt.Printf("%s: %d topics, %d partitions, %d ACLs, %.1f seconds, snapshot of %d KB, exit %d, %d differences\n",
-		name, len(topics), partitions, len(acls), r.took.Seconds(), info.Size()/1024, code, r.printed)
+	groups, _, _ := r.snapshot.Observed.Groups.Get()
+	brokers, _, _ := r.snapshot.Observed.Brokers.Get()
+	say("%s: %d brokers, %d topics, %d partitions, %d ACLs, %d groups, %.1f seconds, snapshot of %d KB, exit %d, %d differences",
+		name, len(brokers), len(topics), partitions, len(acls), len(groups), r.took.Seconds(), info.Size()/1024, code, r.printed)
 	return r
+}
+
+// say prints a line, and keeps it with the results. ./check prints nothing of a
+// test that passes.
+func say(format string, a ...any) {
+	line := fmt.Sprintf(format+"\n", a...)
+	fmt.Print(line)
+	if dir := os.Getenv("VOIGHT_LAB_OUT"); dir != "" {
+		os.MkdirAll(dir, 0o755)
+		if f, err := os.OpenFile(filepath.Join(dir, "numbers.txt"), os.O_APPEND|os.O_CREATE|os.O_WRONLY, 0o644); err == nil {
+			f.WriteString(line)
+			f.Close()
+		}
+	}
 }
 
 func tail(b []byte) string { return string(b[max(0, len(b)-1500):]) }
 
 // Survey makes one cluster and runs the cases on it, in this order.
 func Survey(t *testing.T, size Size, o lab.Options) {
-	names := []string{"healthy-zero", "exactly-the-made-differences", "each-joins-its-own-trace", "zero-after-repair"}
+	names := []string{"healthy-zero", "exactly-the-made-differences", "each-joins-its-own-trace", "zero-after-repair", "slow-network-reads-everything"}
 	if !live.On() {
 		for _, name := range names {
 			t.Run(name, live.Needed)
@@ -166,7 +188,10 @@ func Survey(t *testing.T, size Size, o lab.Options) {
 			t.Error(err)
 		}
 	}()
-	fmt.Printf("the cluster was ready after %.0f seconds\n", time.Since(from).Seconds())
+	say("the cluster was ready after %.0f seconds", time.Since(from).Seconds())
+	if err := groups(ctx, l, size); err != nil {
+		t.Fatal(err)
+	}
 
 	t.Run(names[0], func(t *testing.T) {
 		r := verify(t, bin, l, "healthy")
@@ -178,9 +203,7 @@ func Survey(t *testing.T, size Size, o lab.Options) {
 		if len(topics) < size.Topics || len(users) < size.Users {
 			t.Errorf("%d topics and %d users were read", len(topics), len(users))
 		}
-		if gaps := lab.Unread(r.snapshot); len(gaps) > 0 {
-			t.Errorf("not read: %v", gaps[:min(5, len(gaps))])
-		}
+		everything(t, r, size)
 	})
 
 	d := damage{Lab: l, size: size}
@@ -203,6 +226,11 @@ func Survey(t *testing.T, size Size, o lab.Options) {
 		if len(missing)+len(extra) > 0 {
 			t.Errorf("not found: %v\nnot made by the test: %v", missing, extra)
 		}
+		// A topic that nobody declares is not a difference. It is listed, because a
+		// team may make topics without the operator. See P2-F03.
+		if gone := without(d.undeclared(), found.listed); len(gone) > 0 {
+			t.Errorf("not listed: %v", gone)
+		}
 	})
 
 	t.Run(names[2], func(t *testing.T) {
@@ -222,7 +250,7 @@ func Survey(t *testing.T, size Size, o lab.Options) {
 			}
 			matched[got.Traces[0]] = true
 		}
-		fmt.Printf("%d records from a live cluster matched %d of %d traces\n", len(found.report.Divergences), len(matched), all)
+		say("%d records from a live cluster matched %d of %d traces", len(found.report.Divergences), len(matched), all)
 	})
 
 	t.Run(names[3], func(t *testing.T) {
@@ -236,6 +264,77 @@ func Survey(t *testing.T, size Size, o lab.Options) {
 			t.Errorf("exit %d, %v", r.exit, r.keys())
 		}
 	})
+
+	t.Run(names[4], func(t *testing.T) {
+		defer slowly(t)()
+		r := verify(t, bin, l, "slow-network")
+		if r.exit != 0 || r.printed != 0 {
+			t.Errorf("exit %d, %v", r.exit, r.keys())
+		}
+		everything(t, r, size)
+	})
+}
+
+// everything fails the test if a part of the cluster was not read.
+func everything(t *testing.T, r run, size Size) {
+	t.Helper()
+	if gaps := lab.Unread(r.snapshot); len(gaps) > 0 {
+		t.Errorf("%d parts were not read: %v", len(gaps), gaps[:min(5, len(gaps))])
+	}
+	all, _, _ := r.snapshot.Observed.Groups.Get()
+	if len(all) < size.Groups {
+		t.Errorf("%d groups were read", len(all))
+	}
+	for _, g := range all {
+		if !g.State.IsKnown() {
+			t.Errorf("the state of group %s was not read", g.Name)
+			break
+		}
+	}
+}
+
+// groups makes consumer groups that have committed, and have no member.
+func groups(ctx context.Context, l *lab.Lab, size Size) error {
+	a, err := l.Admin.Direct(ctx)
+	if err != nil || size.Groups == 0 {
+		return err
+	}
+	var names []string
+	for i := range size.Topics {
+		names = append(names, topic(i))
+	}
+	ends, err := a.ListEndOffsets(ctx, names...)
+	if err != nil {
+		return err
+	}
+	for i := range size.Groups {
+		one := kadm.Offsets{}
+		for p := range int32(size.Partitions) {
+			if o, ok := ends.Lookup(topic(i%size.Topics), p); ok {
+				one.AddOffset(o.Topic, o.Partition, o.Offset, -1)
+			}
+		}
+		if err := a.CommitAllOffsets(ctx, fmt.Sprintf("group-%04d", i), one); err != nil {
+			return err
+		}
+	}
+	return nil
+}
+
+// slowly delays everything that is sent to Kafka by 100 milliseconds, as if the
+// cluster were on another continent. It returns what takes the delay away.
+func slowly(t *testing.T) func() {
+	t.Helper()
+	tc := func(args ...string) {
+		t.Helper()
+		if out, err := exec.Command("sudo", append([]string{"tc"}, args...)...).CombinedOutput(); err != nil {
+			t.Fatalf("tc: %v: %s", err, out)
+		}
+	}
+	tc(strings.Fields("qdisc add dev lo root handle 1: prio bands 4")...)
+	tc(strings.Fields("qdisc add dev lo parent 1:4 handle 40: netem delay 100ms limit 100000")...)
+	tc(strings.Fields("filter add dev lo protocol ip parent 1:0 prio 1 u32 match ip dport 32200 0xfff8 flowid 1:4")...)
+	return func() { exec.Command("sudo", "tc", "qdisc", "del", "dev", "lo", "root").Run() }
 }
 
 func until(limit time.Duration, done func() bool) error {
@@ -328,10 +427,17 @@ func (d damage) keys() []string {
 		out = append(out,
 			"strimzi|KafkaTopic|kafka|"+d.config(i)+"|config.retention.ms|application",
 			"strimzi|KafkaTopic|kafka|"+d.grown(i)+"|partitions|application",
-			"strimzi|KafkaTopic|kafka|my-cluster:"+d.foreign(i)+"|exists|application",
 			"strimzi|KafkaUser|kafka|"+user(i)+"|acl.allow:write:topic:literal:"+topic(i)+":*|application")
 	}
 	slices.Sort(out)
+	return out
+}
+
+func (d damage) undeclared() []string {
+	var out []string
+	for i := range d.size.Each {
+		out = append(out, "strimzi|KafkaTopic|kafka|my-cluster:"+d.foreign(i)+"|exists|application")
+	}
 	return out
 }
 

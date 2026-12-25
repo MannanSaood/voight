@@ -9,5 +9,5 @@ import (
 )
 
 func TestCases(t *testing.T) {
-	scale.Survey(t, scale.Size{Brokers: 3, Controllers: 1, Topics: 1000, Partitions: 3, Users: 200, Heap: "768m", Each: 10}, lab.Options{})
+	scale.Survey(t, scale.Size{Brokers: 3, Controllers: 1, Topics: 3000, Partitions: 3, Users: 500, Groups: 1000, Heap: "1024m", Each: 20}, lab.Options{})
 }
