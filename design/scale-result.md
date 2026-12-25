@@ -15,7 +15,7 @@ In each of them:
 - The made differences were found, and nothing else was. They are changed settings, added partitions and foreign ACLs. Topics that no `KafkaTopic` declares were made too. They are not differences: Voight lists them as not verifiable, as P2-F03 asks.
 - Each difference joined to its own trace.
 - After the repair there was no difference.
-- With 100 ms of delay on the way to Kafka, everything was still read. S01 took 8 s, S02 4 s, and S04 13 s.
+- With 100 ms of delay on the way to Kafka, everything was still read. S01 took 8 to 10 s, S02 4 s, and S04 13 s.
 
 **A lost machine (S04, five machines).** One machine with two of the ten brokers was cut off for 150 seconds. 7,273 partitions had a replica there. Voight reported exactly those 7,273, and nothing once the machine was back.
 
