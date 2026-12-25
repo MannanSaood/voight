@@ -14,6 +14,7 @@ import (
 	"path/filepath"
 	"runtime"
 	"strings"
+	"syscall"
 	"testing"
 	"time"
 
@@ -46,10 +47,15 @@ func Build(t *testing.T, name string) Command {
 }
 
 // Run runs the command, and returns its exit code and what it printed. Progress
-// goes to the test's own output.
+// goes to the test's own output. A command that is not done after 90 minutes is
+// stopped, and prints where it was. Its cluster is then left behind.
 func (c Command) Run(t *testing.T, args ...string) (int, string) {
 	t.Helper()
-	cmd := exec.Command(c.path, args...)
+	ctx, stop := context.WithTimeout(context.Background(), 90*time.Minute)
+	defer stop()
+	cmd := exec.CommandContext(ctx, c.path, args...)
+	cmd.Cancel = func() error { return cmd.Process.Signal(syscall.SIGQUIT) }
+	cmd.WaitDelay = time.Minute
 	cmd.Dir = fixture.Path()
 	var out bytes.Buffer
 	cmd.Stdout = io.MultiWriter(&out, os.Stderr)

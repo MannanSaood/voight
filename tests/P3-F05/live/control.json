@@ -2,7 +2,7 @@
   "max_wait_seconds": 300,
   "operations": [
     {
-      "id": "fewer-replicas",
+      "id": "new-order",
       "type": "partition-reassignment",
       "target": {
         "kind": "KafkaTopic",

@@ -266,6 +266,7 @@ func (r *run) back(ctx context.Context, s build.Step, cp *checkpoint.Result) (bo
 		return true, r.save("rollback-"+s.ID+".json", res)
 	}
 	d := rollback.Data{BeforeStep: slices.Clone(r.acked)}
+	r.Say("writing messages after step " + s.ID)
 	if err := r.write(ctx, "after-"+s.ID, messages); err != nil {
 		return false, err
 	}

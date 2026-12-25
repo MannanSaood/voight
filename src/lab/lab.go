@@ -354,7 +354,10 @@ func (l *Lab) Verifier() (*access.Client, error) {
 	return access.New(Namespace, l.Path("verifier"), l.Path("kafka.json"))
 }
 
+// run runs a program. The longest wait that is asked of one is 25 minutes.
 func run(ctx context.Context, stdin []byte, name string, args ...string) ([]byte, error) {
+	ctx, stop := context.WithTimeout(ctx, 30*time.Minute)
+	defer stop()
 	cmd := exec.CommandContext(ctx, name, args...)
 	cmd.Stdin = bytes.NewReader(stdin)
 	cmd.WaitDelay = 5 * time.Second

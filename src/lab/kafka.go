@@ -68,18 +68,26 @@ func (a *Admin) Reassign(ctx context.Context, topic string, partition int32, rep
 	return res.Error()
 }
 
-// Fill writes messages to a topic, and returns the IDs that were acknowledged.
+// Fill writes messages to a topic, and returns the IDs that were acknowledged. It
+// uses a connection of its own and closes it after two minutes, because a client
+// waits without a limit for the answer to a message that it has sent.
 func (a *Admin) Fill(ctx context.Context, topic, id string, n int) ([]string, error) {
 	if err := a.lab.guard(ctx); err != nil {
 		return nil, err
 	}
+	c, err := a.lab.client(adminUser)
+	if err != nil {
+		return nil, err
+	}
+	defer c.Close()
+	defer time.AfterFunc(2*time.Minute, c.Close).Stop()
 	var out []string
 	var records []*kgo.Record
 	for i := range n {
 		records = append(records, &kgo.Record{Topic: topic, Partition: 0, Value: []byte(id + "-" + strconv.Itoa(i))})
 	}
 	var failed error
-	for _, r := range a.c.ProduceSync(ctx, records...) {
+	for _, r := range c.ProduceSync(ctx, records...) {
 		if r.Err != nil {
 			failed = r.Err
 		} else {
