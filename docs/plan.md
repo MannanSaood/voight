@@ -2,7 +2,7 @@
 
 Plan writes the steps of an upgrade in order, and says for each whether there is a way back. It never runs them, and it only reads your cluster.
 
-**The shadow run does not work yet.** This version cannot create a disposable cluster, so `bin/plan shadow` checks the plan and ends with exit code 2. A plan with steps therefore gets no further than `incomplete` in the report.
+`bin/plan shadow` runs the steps on a disposable copy that it makes on your machine and removes afterwards. It gets a saved snapshot, and no credential for your cluster.
 
 ## Build a plan
 
@@ -23,6 +23,24 @@ Instead of `--from-snapshot`, it takes the same connection options as `bin/verif
 
 - `current` is for Kubernetes and cert-manager. The verifier has no access to those versions, so you state them.
 - `rotations` names each TLS listener whose certificate comes from your own CA and that you will renew in the window.
+
+## Run it on a shadow
+
+```
+bin/plan shadow --plan plan.json --from-snapshot snapshot.json --out <empty directory> --with-rollback --max-wait 900
+```
+
+This needs Linux with Docker, kind and kubectl, and about 6 GB of free memory.
+
+- Give it the snapshot that the plan was built from.
+- After each step, Verify must find no difference, the new version must run, and every client must still trust its listener.
+- `--with-rollback` also runs each reversible step back, compares, and runs it forward again.
+- `--max-wait` is for a step whose bound is not known.
+- The shadow is smaller than your cluster. `shadow.json` lists how, and the report repeats it.
+- Steps for Kubernetes and cert-manager are not run.
+- For Strimzi it applies the released installation files on the server side, where the plan's command says `kubectl replace`.
+
+Exit code 0 means every step was done, 1 that one failed, and 2 that there was no usable shadow.
 
 ## Report
 

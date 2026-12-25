@@ -60,7 +60,7 @@ func TestCases(t *testing.T) {
 		p := sample.Plan(t, original, sample.Target("1.37.0", map[string]string{build.Strimzi: "1.4.0"}), sample.Facts(t))
 		in := sample.Save(t, map[string]any{"plan.json": p, "snapshot.json": original})
 		dir = live.Dir(t, "shadow")
-		code, printed = live.Build(t, "plan").Run(t, "shadow", "--plan", filepath.Join(in, "plan.json"), "--from-snapshot", filepath.Join(in, "snapshot.json"), "--out", dir)
+		code, printed = live.Build(t, "plan").Run(t, "shadow", "--plan", filepath.Join(in, "plan.json"), "--from-snapshot", filepath.Join(in, "snapshot.json"), "--out", dir, "--max-wait", "900")
 		if code != 0 {
 			t.Fatalf("exit %d", code)
 		}
