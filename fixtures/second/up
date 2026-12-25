@@ -1,0 +1,37 @@
+#!/usr/bin/env bash
+# Starts a disposable Juju controller on LXD, with two small applications that are
+# related. It needs juju 4.1, lxd (already set up), jq and zip. It is meant for a
+# machine in CI. See .github/workflows/live.yml.
+. "$(dirname "$0")/lib.sh"
+for tool in juju lxc jq zip; do
+  command -v "$tool" >/dev/null || { echo "up: $tool is not installed" >&2; exit 2; }
+done
+if juju controllers --format json 2>/dev/null | jq -e --arg c "$controller" '.controllers // {} | has($c)' >/dev/null; then
+  echo "up: the controller $controller already exists. Run fixtures/second/down first" >&2
+  exit 2
+fi
+mkdir -p .state
+juju bootstrap localhost "$controller"
+juju add-model -c "$controller" "$model"
+for name in sender receiver; do
+  pack "$name" 1
+  on deploy "./.state/$name.charm" "$name"
+done
+on integrate sender:link receiver:link
+until_true 900 "two idle units" idle
+
+for user in verifier writer; do
+  juju add-user -c "$controller" "$user" >/dev/null # prints a registration string, which the next step makes useless
+  head -c 24 /dev/urandom | od -An -tx1 | tr -d ' \n' > ".state/$user.password"
+  { cat ".state/$user.password"; echo; } | juju change-user-password -c "$controller" "$user" --no-prompt
+done
+juju grant -c "$controller" verifier read "$model"
+juju grant -c "$controller" writer write "$model"
+
+details=$(juju show-controller "$controller" --format json | jq --arg c "$controller" '.[$c].details')
+jq -r '."ca-cert"' <<< "$details" > .state/ca.crt
+uuid=$(juju show-model "$controller:admin/$model" --format json | jq -r '.[]."model-uuid"')
+jq --arg c "$controller" --arg m "admin/$model" --arg u "$uuid" \
+  '{address: ."api-endpoints"[0], ca_file: "ca.crt", controller: $c, model: $m, model_uuid: $u, user: "verifier", password_file: "verifier.password"}' \
+  <<< "$details" > .state/connection.json
+echo "ready: bin/verify --engine juju --connection fixtures/second/.state/connection.json"

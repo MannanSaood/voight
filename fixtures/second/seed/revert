@@ -1,0 +1,5 @@
+#!/usr/bin/env bash
+# Starts the agent again, so that the unit takes the declared revision.
+. "$(dirname "$0")/../lib.sh"
+agent start
+until_true 600 "two idle units on the declared revision" idle

@@ -1,0 +1,18 @@
+#!/bin/sh
+# Runs for every event. The sender writes one key and one secret for the relation.
+set -eu
+app=${JUJU_UNIT_NAME%%/*}
+case "$JUJU_DISPATCH_PATH" in
+hooks/link-relation-created)
+  if [ "$(is-leader)" = True ]; then
+    relation-set --app "written-by-$app=yes"
+    if [ "$app" = sender ]; then
+      id=$(secret-add --label link --expire "$(date -u -d '+30 days' +%Y-%m-%dT%H:%M:%SZ)" "token=$(head -c 16 /dev/urandom | od -An -tx1 | tr -d ' \n')")
+      secret-grant "$id" --relation "$JUJU_RELATION_ID"
+      relation-set --app "secret-id=$id"
+    fi
+  fi
+  relation-set "unit-of-$app=yes"
+  ;;
+esac
+status-set active

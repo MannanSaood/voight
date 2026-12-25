@@ -1,0 +1,9 @@
+#!/usr/bin/env bash
+# Leaves the unit of sender on an earlier charm revision than its application has.
+. "$(dirname "$0")/../lib.sh"
+before=$(declared)
+agent stop
+pack sender "after $before"
+on refresh sender --path ./.state/sender.charm
+moved() { [ "$(declared)" != "$before" ]; }
+until_true 120 "a new declared revision" moved
