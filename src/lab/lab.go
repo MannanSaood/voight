@@ -220,6 +220,7 @@ func (l *Lab) machine(i int) string {
 const (
 	firstPort = 32200 // the bootstrap address. Broker n has the port after it plus n
 	ports     = 7
+	portsK3s  = 41 // nothing has to be forwarded into a container there
 )
 
 func (l *Lab) config() []byte {

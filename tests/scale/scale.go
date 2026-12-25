@@ -12,6 +12,7 @@ import (
 	"os/exec"
 	"path/filepath"
 	"slices"
+	"strconv"
 	"strings"
 	"testing"
 	"time"
@@ -35,6 +36,7 @@ type Size struct {
 	Groups               int    // consumer groups with commits and no members
 	Heap                 string // of a broker
 	Each                 int
+	Spread               bool // the cluster has several machines
 }
 
 // Start returns the resources of a cluster of this size.
@@ -47,6 +49,19 @@ func Start(s Size) []map[string]any {
 			spec["resources"] = map[string]any{"requests": map[string]any{"memory": "400Mi", "cpu": "50m"}}
 			spec["storage"] = map[string]any{"type": "jbod", "volumes": []any{map[string]any{"id": 0, "type": "persistent-claim", "size": "5Gi", "deleteClaim": true, "kraftMetadata": "shared"}}}
 			spec["replicas"] = s.Controllers
+			ids := "[100-109]"
+			if spec["roles"].([]any)[0] == "broker" {
+				ids = "[0-99]"
+			}
+			r["metadata"].(map[string]any)["annotations"] = map[string]any{"strimzi.io/next-node-ids": ids}
+			if s.Spread { // the controllers hold the state of every partition
+				if ids != "[0-99]" {
+					spec["jvmOptions"] = map[string]any{"-Xms": "256m", "-Xmx": "1024m"}
+				}
+				pool := r["metadata"].(map[string]any)["name"]
+				spec["template"] = map[string]any{"pod": map[string]any{"topologySpreadConstraints": []any{map[string]any{"maxSkew": 1, "topologyKey": "kubernetes.io/hostname",
+					"whenUnsatisfiable": "ScheduleAnyway", "labelSelector": map[string]any{"matchLabels": map[string]any{"strimzi.io/pool-name": pool}}}}}}
+			}
 			if spec["roles"].([]any)[0] == "broker" {
 				spec["replicas"] = s.Brokers
 				spec["jvmOptions"] = map[string]any{"-Xms": "256m", "-Xmx": s.Heap}
@@ -165,6 +180,9 @@ func tail(b []byte) string { return string(b[max(0, len(b)-1500):]) }
 // Survey makes one cluster and runs the cases on it, in this order.
 func Survey(t *testing.T, size Size, o lab.Options) {
 	names := []string{"healthy-zero", "exactly-the-made-differences", "each-joins-its-own-trace", "zero-after-repair", "slow-network-reads-everything"}
+	if size.Spread {
+		names = append(names, "lost-machine-is-seen")
+	}
 	if !live.On() {
 		for _, name := range names {
 			t.Run(name, live.Needed)
@@ -193,8 +211,10 @@ func Survey(t *testing.T, size Size, o lab.Options) {
 		t.Fatal(err)
 	}
 
+	var usual time.Duration
 	t.Run(names[0], func(t *testing.T) {
 		r := verify(t, bin, l, "healthy")
+		usual = r.took
 		topics, _, _ := r.snapshot.Declared.Topics.Get()
 		users, _, _ := r.snapshot.Declared.Users.Get()
 		if r.exit != 0 || r.printed != 0 || len(r.keys()) != 0 {
@@ -266,13 +286,108 @@ func Survey(t *testing.T, size Size, o lab.Options) {
 	})
 
 	t.Run(names[4], func(t *testing.T) {
-		defer slowly(t)()
+		defer slowly(t, o.K3s)()
 		r := verify(t, bin, l, "slow-network")
+		if r.took < usual+time.Second {
+			t.Errorf("%s, and %s without the delay, so the delay had no effect", r.took, usual)
+		}
 		if r.exit != 0 || r.printed != 0 {
 			t.Errorf("exit %d, %v", r.exit, r.keys())
 		}
 		everything(t, r, size)
 	})
+
+	if size.Spread {
+		t.Run(names[5], func(t *testing.T) { lose(ctx, t, bin, l) })
+	}
+}
+
+// lose cuts one whole machine off, and expects the verifier to name exactly the
+// partitions that its brokers held, and nothing once the machine is back.
+func lose(ctx context.Context, t *testing.T, bin live.Command, l *lab.Lab) {
+	var pods struct {
+		Items []struct {
+			Metadata struct {
+				Name   string
+				Labels map[string]string
+			}
+			Spec struct{ NodeName string }
+		}
+	}
+	if err := l.Get(ctx, &pods, "pods"); err != nil {
+		t.Fatal(err)
+	}
+	brokers, other := map[string][]int32{}, map[string]bool{}
+	for _, p := range pods.Items {
+		if p.Metadata.Labels["strimzi.io/broker-role"] != "true" {
+			other[p.Spec.NodeName] = true // the operators and controllers stay
+			continue
+		}
+		id, err := strconv.Atoi(p.Metadata.Name[strings.LastIndex(p.Metadata.Name, "-")+1:])
+		if err != nil {
+			t.Fatal(err)
+		}
+		brokers[p.Spec.NodeName] = append(brokers[p.Spec.NodeName], int32(id))
+	}
+	server := os.Getenv("VOIGHT_K3S_ARGS")
+	target := ""
+	for node := range brokers {
+		if !other[node] && !strings.Contains(server+" ", " "+node+" ") && (target == "" || node < target) {
+			target = node
+		}
+	}
+	if target == "" {
+		t.Fatal("no machine holds brokers and nothing else")
+	}
+	say("machine %s with brokers %v is cut off", target, brokers[target])
+	if err := os.WriteFile(filepath.Join(os.Getenv("VOIGHT_SIGNAL"), "cut-"+target), nil, 0o644); err != nil {
+		t.Fatal(err)
+	}
+	// The brokers leave the in-sync replicas after 30 seconds without contact.
+	s, err := (*snapshot.Snapshot)(nil), error(nil)
+	var want, got []string
+	if err := until(4*time.Minute, func() bool {
+		if s, err = l.Snapshot(ctx); err != nil {
+			return false
+		}
+		want, got = nil, nil
+		all, _, _ := s.Observed.Topics.Get()
+		for _, x := range all {
+			partitions, _, _ := x.Partitions.Get()
+			for _, p := range partitions {
+				held := slices.ContainsFunc(p.Replicas, func(id int32) bool { return slices.Contains(brokers[target], id) })
+				if held {
+					want = append(want, fmt.Sprintf("%s/%d", x.Name, p.ID))
+				}
+			}
+		}
+		r, err := report.Build(s, report.Options{})
+		if err != nil {
+			return false
+		}
+		for _, d := range r.Divergences {
+			f := d.Record.Difference.Field
+			if strings.HasPrefix(f, "partition.") && strings.HasSuffix(f, ".isr") {
+				name := d.Record.Resource.Name
+				got = append(got, name[strings.LastIndex(name, ":")+1:]+"/"+strings.TrimSuffix(strings.TrimPrefix(f, "partition."), ".isr"))
+			} else {
+				got = append(got, *d.Record.Key)
+			}
+		}
+		slices.Sort(want)
+		slices.Sort(got)
+		return len(want) > 0 && slices.Equal(want, got)
+	}); err != nil {
+		missing, extra := without(want, got), without(got, want)
+		t.Errorf("%v: %d partitions were on the machine, %d were reported, missing %v, extra %v", err, len(want), len(got), missing[:min(5, len(missing))], extra[:min(5, len(extra))])
+	}
+	say("%d partitions were on the machine, and %d were reported", len(want), len(got))
+	if err := l.WaitClean(ctx, 15*time.Minute); err != nil {
+		t.Error(err)
+	}
+	if r := verify(t, bin, l, "machine-back"); r.exit != 0 || r.printed != 0 {
+		t.Errorf("exit %d, %v", r.exit, r.keys())
+	}
 }
 
 // everything fails the test if a part of the cluster was not read.
@@ -322,19 +437,31 @@ func groups(ctx context.Context, l *lab.Lab, size Size) error {
 }
 
 // slowly delays everything that is sent to Kafka by 100 milliseconds, as if the
-// cluster were on another continent. It returns what takes the delay away.
-func slowly(t *testing.T) func() {
+// cluster were on another continent. It returns what takes the delay away. With
+// kind the way leads through a port of this machine, and with k3s straight to the
+// network of the pods.
+func slowly(t *testing.T, k3s bool) func() {
 	t.Helper()
-	tc := func(args ...string) {
-		t.Helper()
-		if out, err := exec.Command("sudo", append([]string{"tc"}, args...)...).CombinedOutput(); err != nil {
-			t.Fatalf("tc: %v: %s", err, out)
+	ways := map[string]string{"lo": "32192 0xffc0"}
+	if k3s {
+		ways = map[string]string{"cni0": "9093 0xffff", "flannel.1": "9093 0xffff"}
+	}
+	for dev, port := range ways {
+		for _, args := range []string{
+			"qdisc add dev " + dev + " root handle 1: prio bands 4",
+			"qdisc add dev " + dev + " parent 1:4 handle 40: netem delay 100ms limit 100000",
+			"filter add dev " + dev + " protocol ip parent 1:0 prio 1 u32 match ip dport " + port + " flowid 1:4",
+		} {
+			if out, err := exec.Command("sudo", append([]string{"tc"}, strings.Fields(args)...)...).CombinedOutput(); err != nil {
+				t.Fatalf("tc %s: %v: %s", args, err, out)
+			}
 		}
 	}
-	tc(strings.Fields("qdisc add dev lo root handle 1: prio bands 4")...)
-	tc(strings.Fields("qdisc add dev lo parent 1:4 handle 40: netem delay 100ms limit 100000")...)
-	tc(strings.Fields("filter add dev lo protocol ip parent 1:0 prio 1 u32 match ip dport 32200 0xfff8 flowid 1:4")...)
-	return func() { exec.Command("sudo", "tc", "qdisc", "del", "dev", "lo", "root").Run() }
+	return func() {
+		for dev := range ways {
+			exec.Command("sudo", "tc", "qdisc", "del", "dev", dev, "root").Run()
+		}
+	}
 }
 
 func until(limit time.Duration, done func() bool) error {

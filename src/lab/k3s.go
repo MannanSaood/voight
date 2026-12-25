@@ -7,6 +7,7 @@ import (
 	"os"
 	"os/exec"
 	"strconv"
+	"strings"
 	"time"
 )
 
@@ -32,7 +33,14 @@ func (l *Lab) startK3s(ctx context.Context) error {
 		return err
 	}
 	defer out.Close()
-	cmd := exec.Command("sudo", path, "server", "--write-kubeconfig", l.Path("admin"), "--write-kubeconfig-mode", "644", "--disable", "traefik,servicelb,metrics-server")
+	// With these two, the cluster has more machines than this one. They join it
+	// themselves, see .github/workflows/mesh.yml.
+	machines := 1
+	if n, err := strconv.Atoi(os.Getenv("VOIGHT_K3S_MACHINES")); err == nil {
+		machines = n
+	}
+	more := strings.Fields(os.Getenv("VOIGHT_K3S_ARGS"))
+	cmd := exec.Command("sudo", append([]string{path, "server", "--write-kubeconfig", l.Path("admin"), "--write-kubeconfig-mode", "644", "--disable", "traefik,servicelb,metrics-server"}, more...)...)
 	cmd.Stdout, cmd.Stderr = out, out
 	if err := cmd.Start(); err != nil {
 		return err
@@ -41,7 +49,14 @@ func (l *Lab) startK3s(ctx context.Context) error {
 	for end := time.Now().Add(5 * time.Minute); ; time.Sleep(3 * time.Second) {
 		_, err := run(ctx, nil, "kubectl", "--kubeconfig", l.Path("admin"), "wait", "node", "--all", "--for=condition=Ready", "--timeout=10s")
 		if err == nil {
-			return nil
+			var names []byte
+			names, err = run(ctx, nil, "kubectl", "--kubeconfig", l.Path("admin"), "get", "nodes", "-o", "name")
+			n := len(strings.Fields(string(names)))
+			if err == nil && n >= machines {
+				l.Say(fmt.Sprintf("k3s runs on %d machines", n))
+				return nil
+			}
+			err = errors.Join(err, fmt.Errorf("%d of %d machines are there", n, machines))
 		}
 		if ctx.Err() != nil || time.Now().After(end) {
 			log, _ := os.ReadFile(l.Path("k3s.log"))

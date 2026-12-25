@@ -67,7 +67,11 @@ func (l *Lab) complete(start []map[string]any) ([]map[string]any, error) {
 		c := object(first, "configuration")
 		c["bootstrap"] = map[string]any{"nodePort": firstPort, "alternativeNames": []string{"localhost"}}
 		var brokers []map[string]any
-		for i := range ports - 1 {
+		n := ports
+		if l.k3s != nil {
+			n = portsK3s
+		}
+		for i := range n - 1 {
 			brokers = append(brokers, map[string]any{"broker": i, "nodePort": firstPort + 1 + i, "advertisedHost": "localhost", "advertisedPort": firstPort + 1 + i})
 		}
 		c["brokers"] = brokers
