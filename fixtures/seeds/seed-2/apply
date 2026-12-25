@@ -1,0 +1,7 @@
+#!/usr/bin/env bash
+# Seed 2: an ACL is added on the broker, and no KafkaUser declares it. The user
+# is paused, because the operator would delete the ACL. PAUSE=no leaves the
+# operator alone.
+. "$(dirname "$0")/../lib.sh"
+[ "${PAUSE:-yes}" = no ] || pause kafkauser/consumer
+again broker 'bin/kafka-acls.sh $B --add --allow-principal User:CN=consumer --operation Write --topic orders'

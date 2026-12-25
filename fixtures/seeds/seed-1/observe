@@ -1,0 +1,4 @@
+#!/usr/bin/env bash
+# Prints the settings of the topic, as the administrator sees them.
+. "$(dirname "$0")/../lib.sh"
+again broker 'bin/kafka-configs.sh $B --describe --entity-type topics --entity-name orders'

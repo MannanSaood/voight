@@ -42,7 +42,7 @@ The note says "client CA" and "truststore" together. A client's truststore holds
 | Rotation | A client that trusts only the old CA certificate | How known |
 | --- | --- | --- |
 | Renewed, same key, old certificate still valid | Connects | Local test |
-| Renewed, same key, old certificate expired | Refused: certificate has expired | Local test, OpenSSL client only |
+| Renewed, same key, old certificate expired | OpenSSL: refused, certificate has expired. **Kafka's Java client: connects** | Local test for OpenSSL. The live fixture for Java, on 24 December 2026 |
 | Key replaced | Refused as soon as the broker uses a certificate from the new key | Local test |
 
 A renewal therefore leaves time to warn, and a key replacement may leave very little. Strimzi's documentation also says clients that trust an expired CA fail [7]. A Java client was not tested, and TLS libraries can treat an expired trusted certificate differently. P2-F02 must test the consumer's own client.
@@ -77,6 +77,8 @@ Report 13286 matters most: the operator reports `Ready` and the application disa
 **Yes, by specification.** An OpenTelemetry SDK must read resource attributes from the `OTEL_RESOURCE_ATTRIBUTES` environment variable [17]. An application that uses a conforming SDK can carry the key through configuration alone. This has not been tried with a third-party application. P1-F07 does that.
 
 ## What a live cluster must still confirm
+
+**Update, 24 December 2026: points 1, 2 and 4 are confirmed, and point 3 is wrong for Kafka's Java client.** It fails when the CA's key is replaced. See `seed-findings.md` and `seed-3-evidence.md`.
 
 1. A Strimzi 1.4.0 listener presents the CA certificate, and its `notBefore` moves after a renewal.
 2. Seed 3 gives the results in the table in section 1, for each way of receiving the CA.

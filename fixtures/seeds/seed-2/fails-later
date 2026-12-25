@@ -1,0 +1,10 @@
+#!/usr/bin/env bash
+# The consumer writes to a topic that its KafkaUser only lets it read.
+. "$(dirname "$0")/../lib.sh"
+client consumer '
+  last() { bin/kafka-get-offsets.sh $C --topic orders --time latest; }
+  before=$(last)
+  echo unexpected | bin/kafka-console-producer.sh $C --topic orders
+  after=$(last)
+  echo "last offsets: $before, then $after"
+  [ "$before" != "$after" ]'

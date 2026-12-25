@@ -1,0 +1,43 @@
+#!/usr/bin/env bash
+# The stale consumer connects now, and fails later. First its own client is given
+# its own CA certificate with the dates moved into the past. If that client does
+# not mind, the CA's key is replaced, which is the next step in the CA's life.
+. "$(dirname "$0")/../lib.sh"
+# connects <client or expired> says whether the consumer can connect with that
+# file of settings. Only a TLS error counts as a refusal, and goes into why. A
+# broker that is slow or restarting is tried again.
+connects() {
+  local out n
+  for n in {1..10}; do
+    if out=$(client stale "timeout 90 bin/kafka-get-offsets.sh \${C/client/$1} --topic orders 2>&1"); then return 0; fi
+    if why=$(grep -m1 'PKIX\|SSLHandshakeException' <<<"$out"); then return 1; fi
+    sleep 5
+  done
+  echo "no clear answer: $out" >&2
+  exit 1
+}
+connects client || { echo "stale was refused right after the renewal: $why" >&2; exit 1; }
+echo "stale connects after the renewal"
+
+secret my-cluster-cluster-ca 'ca\.key' | admin exec -i deployment/stale -- bash -ec '
+  umask 077; cat >/tmp/ca.key
+  openssl x509 -in /cluster-ca/ca.crt -key /tmp/ca.key -not_before 20200101000000Z -not_after 20200102000000Z -out /tmp/expired.crt
+  rm /tmp/ca.key
+  openssl x509 -in /tmp/expired.crt -noout -enddate
+  sed "s|/cluster-ca/ca.crt|/tmp/expired.crt|" /tmp/client.properties >/tmp/expired.properties'
+if ! connects expired; then
+  echo "stale fails once its CA certificate has expired: $why"
+  exit 0
+fi
+echo "stale does not mind an expired CA certificate"
+
+start=$SECONDS next=$(($(ca_generation) + 1))
+admin annotate secret my-cluster-cluster-ca strimzi.io/force-replace=true --overwrite
+while connects client; do
+  [ $((SECONDS - start)) -lt 3600 ] || { echo "stale still connects an hour after the key was replaced" >&2; exit 1; }
+  sleep 10
+done
+echo "stale was first refused $((SECONDS - start)) seconds after the key was replaced: $why"
+rolled "$next"
+if connects client; then echo "stale recovered" >&2; exit 1; fi
+echo "stale fails once the CA's key has been replaced"

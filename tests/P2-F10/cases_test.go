@@ -6,6 +6,7 @@ import (
 	"bytes"
 	"encoding/json"
 	"errors"
+	"fmt"
 	"os"
 	"os/exec"
 	"path/filepath"
@@ -23,7 +24,46 @@ func TestCases(t *testing.T) {
 		t.Fatalf("%v: %s", err, out)
 	}
 
-	fixture.Live(t, "healthy-ten-runs-exit-0", "seed-1-exit-1", "seed-2-exit-1", "seed-3-exit-1", "seed-4-exit-1")
+	live := append([]string{"--ci"}, fixture.Options()...)
+	t.Run("healthy-ten-runs-exit-0", func(t *testing.T) {
+		fixture.NeedsCluster(t)
+		for i := range 10 {
+			code, stdout, stderr := run(t, bin, live...)
+			if n := counts(t, stdout); code != 0 || n["in_flight"]+n["drift"]+n["operator_bug"]+n["identity_gap"] != 0 {
+				t.Errorf("run %d: exit %d, %q", i+1, code, lastLine(stderr))
+			}
+		}
+	})
+
+	// Each seed is undone at once, so the run comes before the failure that its
+	// expected.json names. P2-F02 shows that the failure does come.
+	for n := 1; n <= 4; n++ {
+		seed := fmt.Sprintf("seed-%d", n)
+		t.Run(seed+"-exit-1", func(t *testing.T) {
+			fixture.NeedsCluster(t)
+			_, want := fixture.Seeded(t, seed)
+			defer fixture.Script(t, "fixtures/seeds/"+seed+"/revert")
+			fixture.Script(t, "fixtures/seeds/"+seed+"/apply")
+			code, stdout, stderr := run(t, bin, live...)
+			var doc struct {
+				Divergences []struct {
+					Kind           string
+					Difference     struct{ Field, Side string }
+					Classification string
+				}
+			}
+			if err := json.Unmarshal(stdout, &doc); err != nil {
+				t.Fatalf("%v: %s", err, stderr)
+			}
+			if code != 1 || len(doc.Divergences) != 1 {
+				t.Fatalf("exit %d, %d divergences: %s", code, len(doc.Divergences), stderr)
+			}
+			r := doc.Divergences[0]
+			if r.Kind != want.Kind || r.Difference.Field != want.Field || r.Difference.Side != want.Side || r.Classification != want.Classification {
+				t.Errorf("got %+v, want %+v", r, want)
+			}
+		})
+	}
 
 	t.Run("unreachable-exit-2", func(t *testing.T) {
 		dir := t.TempDir()

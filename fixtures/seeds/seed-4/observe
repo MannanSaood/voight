@@ -1,0 +1,5 @@
+#!/usr/bin/env bash
+# Prints the window, and the end date of the certificate that the listener presents.
+. "$(dirname "$0")/../lib.sh"
+admin get kafka my-cluster -o 'jsonpath=renewalDays={.spec.clusterCa.renewalDays} '
+client consumer 'openssl s_client -connect "$NODE_IP:32100" </dev/null 2>/dev/null | openssl x509 -noout -enddate'

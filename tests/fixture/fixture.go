@@ -7,13 +7,17 @@ package fixture
 
 import (
 	"bytes"
+	"context"
 	"encoding/json"
+	"errors"
 	"os"
+	"os/exec"
 	"path/filepath"
 	"runtime"
 	"testing"
 	"time"
 
+	"totem/src/access"
 	"totem/src/checks/finding"
 	"totem/src/graph"
 	"totem/src/record"
@@ -49,6 +53,83 @@ func NeedsCluster(t *testing.T) {
 	if os.Getenv("TOTEM_FIXTURE") == "" {
 		t.Skip("NOT RUN: this case needs the live cluster from fixtures/cluster/up")
 	}
+}
+
+// State returns the path of a file that fixtures/cluster/up wrote.
+func State(name string) string { return Path("fixtures", "cluster", ".state", name) }
+
+// Options are what bin/verify needs in order to read the live cluster.
+func Options() []string {
+	return []string{"--namespace", "kafka", "--cluster", "my-cluster", "--kube-config", State("verifier.kubeconfig"), "--kafka-config", State("kafka.json")}
+}
+
+// Take takes a snapshot of the live cluster with the verifier's own credentials.
+func Take(t *testing.T) *snapshot.Snapshot {
+	t.Helper()
+	return TakeWith(t, State("kafka.json"))
+}
+
+// TakeUntil takes snapshots until one is as the case needs it, for up to ten
+// minutes, and returns the last. A busy machine makes brokers answer too late.
+func TakeUntil(t *testing.T, ready func(*snapshot.Snapshot) bool) *snapshot.Snapshot {
+	t.Helper()
+	s := Take(t)
+	for end := time.Now().Add(10 * time.Minute); !ready(s) && time.Now().Before(end); s = Take(t) {
+		time.Sleep(5 * time.Second)
+	}
+	return s
+}
+
+// TakeWith does so with another --kafka-config file.
+func TakeWith(t *testing.T, kafkaConfig string) *snapshot.Snapshot {
+	t.Helper()
+	c, err := access.New("kafka", State("verifier.kubeconfig"), kafkaConfig)
+	if err != nil {
+		t.Fatal(err)
+	}
+	defer c.Close()
+	ctx, stop := context.WithTimeout(context.Background(), 5*time.Minute)
+	defer stop()
+	return c.Collect(ctx, "my-cluster", time.Now())
+}
+
+// Recording says whether the recorded snapshots are being made again.
+func Recording() bool { return os.Getenv("TOTEM_FIXTURE") != "" && os.Getenv("TOTEM_RECORD") != "" }
+
+// Record writes a snapshot of the live cluster into the repository, if the
+// snapshots are being made again.
+func Record(t *testing.T, s *snapshot.Snapshot, path ...string) {
+	t.Helper()
+	if !Recording() {
+		return
+	}
+	var b bytes.Buffer
+	if err := s.Write(&b); err != nil {
+		t.Fatal(err)
+	}
+	file := Path(path...)
+	if err := errors.Join(os.MkdirAll(filepath.Dir(file), 0o755), os.WriteFile(file, b.Bytes(), 0o644)); err != nil {
+		t.Fatal(err)
+	}
+}
+
+// Script runs a script of the repository as the administrator of the live cluster,
+// and returns what it prints. On Windows the cluster runs in WSL.
+func Script(t *testing.T, name string, args ...string) string {
+	t.Helper()
+	args = append([]string{"bash", "-l", name}, args...)
+	if runtime.GOOS == "windows" {
+		args = append([]string{"wsl.exe", "--"}, args...)
+	}
+	cmd := exec.Command(args[0], args[1:]...)
+	cmd.Dir = Path()
+	var stderr bytes.Buffer
+	cmd.Stderr = &stderr
+	out, err := cmd.Output()
+	if err != nil {
+		t.Fatalf("%s: %v\n%s%s", name, err, out, stderr.Bytes())
+	}
+	return string(out)
 }
 
 // Recorded loads a snapshot that was recorded on a live cluster, such as

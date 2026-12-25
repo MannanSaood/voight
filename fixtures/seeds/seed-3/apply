@@ -1,0 +1,24 @@
+#!/usr/bin/env bash
+# Seed 3: the cluster CA certificate is renewed, with its key kept, and some
+# consumers are left on the old one. It takes about 15 minutes, because Verify
+# does not judge a container that started close to the renewal.
+. "$(dirname "$0")/../lib.sh"
+# consumer <name> <extra sed command>: the fixture's consumer under another name
+consumer() {
+  sed -e "s/^  name: consumer$/  name: $1/; s/app: consumer/app: $1/g; s/- name: consumer$/- name: $1/; $2" "$cluster/consumer.yaml"
+  echo ---
+}
+whole='s|mountPath: /cluster-ca/ca.crt, subPath: ca.crt|mountPath: /cluster-ca|'
+# It starts its client again every five minutes, and so reads the file again.
+reload='s/exec bin/while :; do timeout 300 bin/; s,--command-config /tmp/client.properties,& || true; done,'
+admin delete deployment consumer --wait
+{ consumer stale ''; consumer restarted ''; consumer reloading "$whole; $reload"; consumer stale-mounted "$whole"; } | admin apply -f -
+for c in stale restarted reloading stale-mounted; do admin rollout status "deployment/$c" --timeout=10m; done
+until_past "$(date +%s)"
+
+next=$(($(ca_generation) + 1))
+admin annotate secret my-cluster-cluster-ca-cert strimzi.io/force-renew=true --overwrite
+rolled "$next"
+until_past "$(ca_start)"
+admin rollout restart deployment/restarted
+admin rollout status deployment/restarted --timeout=10m

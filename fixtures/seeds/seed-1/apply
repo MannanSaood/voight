@@ -1,0 +1,7 @@
+#!/usr/bin/env bash
+# Seed 1: a topic setting is changed on the broker, and no resource says so. The
+# topic is paused, because the operator would undo the change. PAUSE=no leaves
+# the operator alone.
+. "$(dirname "$0")/../lib.sh"
+[ "${PAUSE:-yes}" = no ] || pause kafkatopic/orders
+again broker 'bin/kafka-configs.sh $B --alter --entity-type topics --entity-name orders --add-config retention.ms=1000'

@@ -1,0 +1,22 @@
+#!/usr/bin/env bash
+# The consumer refuses a listener whose certificate has expired. The real one
+# lasts for months, so a stand-in server presents one from the same CA, first
+# valid and then expired.
+. "$(dirname "$0")/../lib.sh"
+secret my-cluster-cluster-ca 'ca\.key' | admin exec -i deployment/consumer -- env $light bash -ec '
+  umask 077; d=$(mktemp -d); trap "rm -rf $d; kill %1 2>/dev/null || true" EXIT; cat >$d/ca.key; cd /opt/kafka
+  echo "127.0.0.1 kafka.localhost" >$d/hosts
+  export KAFKA_OPTS=-Djdk.net.hosts.file=$d/hosts
+  # attempt <end date> prints what the client says
+  attempt() {
+    openssl req -x509 -newkey rsa:2048 -nodes -keyout $d/key -out $d/crt -subj /CN=stand-in -CA /cluster-ca/ca.crt -CAkey $d/ca.key \
+      -addext "subjectAltName=DNS:kafka.localhost" -addext "basicConstraints=critical,CA:FALSE" -not_before 20200101000000Z -not_after "$1" 2>/dev/null
+    openssl s_server -accept 40000 -cert $d/crt -key $d/key -quiet >/dev/null 2>&1 &
+    sleep 1
+    timeout 40 bin/kafka-get-offsets.sh --bootstrap-server kafka.localhost:40000 --command-config /tmp/client.properties --topic orders 2>&1 || true
+    kill $!; wait $! 2>/dev/null || true
+  }
+  expired="NotAfter\|CertificateExpired\|validity check failed"
+  valid=$(attempt 20991231000000Z); late=$(attempt 20200102000000Z)
+  if grep -q "$expired" <<<"$valid"; then echo "the valid certificate was refused: $valid" >&2; exit 1; fi
+  grep -m1 "$expired" <<<"$late" || { echo "the expired certificate was not refused: $late" >&2; exit 1; }'

@@ -55,7 +55,7 @@ const topicList = `{"apiVersion":"kafka.strimzi.io/v1","kind":"KafkaTopicList","
 {"apiVersion":"kafka.strimzi.io/v1","kind":"KafkaTopic","metadata":{"name":"elsewhere","namespace":"kafka","generation":1,"labels":{"strimzi.io/cluster":"other"}},"spec":{}}]}`
 
 const podList = `{"apiVersion":"v1","kind":"PodList","metadata":{"resourceVersion":"5"},"items":[{"apiVersion":"v1","kind":"Pod",
-"metadata":{"name":"app-0","namespace":"kafka","ownerReferences":[{"apiVersion":"apps/v1","kind":"StatefulSet","name":"app","uid":"u"}],"annotations":{"other/secret":"hunter2"}},
+"metadata":{"name":"app-5d9f-x","namespace":"kafka","labels":{"pod-template-hash":"5d9f"},"ownerReferences":[{"apiVersion":"apps/v1","kind":"ReplicaSet","name":"app-5d9f","uid":"u"}],"annotations":{"other/secret":"hunter2"}},
 "spec":{"terminationGracePeriodSeconds":45,"volumes":[{"name":"ca","secret":{"secretName":"my-cluster-cluster-ca-cert"}},{"name":"both","projected":{"sources":[{"secret":{"name":"mixed"}}]}}],
 "containers":[{"name":"app","volumeMounts":[{"name":"ca","mountPath":"/a","subPath":"ca.crt"},{"name":"both","mountPath":"/b"}],
 "env":[{"name":"PASSWORD","value":"hunter2"},{"name":"X","valueFrom":{"secretKeyRef":{"name":"from-env","key":"k"}}},{"name":"STRIMZI_OPERATION_TIMEOUT_MS","value":"300000"}],"envFrom":[{"secretRef":{"name":"from-all"}}]}]},

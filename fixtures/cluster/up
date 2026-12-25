@@ -1,8 +1,8 @@
 #!/usr/bin/env bash
 # Starts the disposable test cluster. It needs docker, kind and kubectl.
 #
-# NEVER RUN YET. It was written from the Strimzi 1.4.0 documentation, on a
-# machine without a container runtime. It does not start a consumer workload yet.
+# Run on 24 December 2026 with Docker 29.10.2 and kind 0.33.0, in WSL. It used
+# about 4 GB of memory, and took 50 minutes on a very busy machine.
 #
 # It writes two credentials for the verifier to fixtures/cluster/.state, which
 # Git ignores. The administrator's credential stays there too, in admin.kubeconfig.
@@ -12,6 +12,7 @@ for tool in docker kind kubectl; do
   command -v "$tool" >/dev/null || { echo "up: $tool is not installed" >&2; exit 2; }
 done
 name=totem-fixture
+image=kindest/node:v1.37.0@sha256:a1ed56cfb0e7b93589bdf97c8cd566405a265939e3620fc4f5de89adff580ae5
 umask 077
 mkdir -p .state
 if kind get clusters 2>/dev/null | grep -qx "$name"; then
@@ -19,7 +20,7 @@ if kind get clusters 2>/dev/null | grep -qx "$name"; then
   exit 2
 fi
 
-kind create cluster --name "$name" --kubeconfig .state/admin.kubeconfig --wait 3m --config - <<'KIND'
+kind create cluster --name "$name" --image "$image" --kubeconfig .state/admin.kubeconfig --wait 3m --config - <<'KIND'
 kind: Cluster
 apiVersion: kind.x-k8s.io/v1alpha4
 nodes:
@@ -32,22 +33,36 @@ nodes:
 KIND
 admin() { kubectl --kubeconfig .state/admin.kubeconfig --namespace kafka "$@"; }
 
+# An image that docker already has is handed over, so that a slow network does not
+# count against the timeouts below. The cluster pulls any other image itself.
+for i in quay.io/strimzi/operator:1.4.0 quay.io/strimzi/kafka:1.4.0-kafka-4.4.0; do
+  if docker image inspect "$i" >/dev/null 2>&1; then
+    docker save --platform linux/amd64 "$i" |
+      docker exec -i "$name-control-plane" ctr --namespace=k8s.io images import --platform linux/amd64 - >/dev/null
+  fi
+done
+
 admin create namespace kafka
-curl -fsSL https://github.com/strimzi/strimzi-kafka-operator/releases/download/1.4.0/strimzi-cluster-operator-1.4.0.yaml |
+curl -fsSL --retry 5 --retry-all-errors https://github.com/strimzi/strimzi-kafka-operator/releases/download/1.4.0/strimzi-cluster-operator-1.4.0.yaml |
   sed 's/namespace: .*/namespace: kafka/' | admin create -f -
 admin rollout status deployment/strimzi-cluster-operator --timeout=5m
 admin apply -f kafka.yaml -f ../../deploy/verifier-rbac.yaml
 admin wait kafka/my-cluster --for=condition=Ready --timeout=15m
 admin wait kafkatopic --all --for=condition=Ready --timeout=3m
 admin wait kafkauser --all --for=condition=Ready --timeout=3m
+admin apply -f consumer.yaml
+admin rollout status deployment/consumer --timeout=5m
 
 secret() { admin get secret "$1" -o "jsonpath={.data.$2}" | base64 -d >".state/$3"; }
 secret my-cluster-cluster-ca-cert 'ca\.crt' ca.crt
 secret totem-verifier 'user\.crt' verifier.crt
 secret totem-verifier 'user\.key' verifier.key
+# Under WSL the tests run on Windows, and need Windows paths.
+dir=$PWD
+if command -v wslpath >/dev/null; then dir=$(wslpath -m "$PWD"); fi
 cat >.state/kafka.json <<JSON
-{"bootstrap":["localhost:32100"],"ca_file":"$PWD/.state/ca.crt","cert_file":"$PWD/.state/verifier.crt",
- "key_file":"$PWD/.state/verifier.key","listeners":{"tls":"localhost:32100","external":"localhost:32100"}}
+{"bootstrap":["kafka.localhost:32100"],"ca_file":"$dir/.state/ca.crt","cert_file":"$dir/.state/verifier.crt",
+ "key_file":"$dir/.state/verifier.key","listeners":{"tls":"kafka.localhost:32100"}}
 JSON
 
 cp .state/admin.kubeconfig .state/verifier.kubeconfig

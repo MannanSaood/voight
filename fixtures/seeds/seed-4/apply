@@ -1,0 +1,7 @@
+#!/usr/bin/env bash
+# Seed 4: the listener's certificate expires inside the rotation window, and
+# nothing will renew it. Certificates last a year here, so the window is made
+# longer than that. The resource is paused, so that the operator does not renew.
+. "$(dirname "$0")/../lib.sh"
+pause kafka/my-cluster
+admin patch kafka my-cluster --type merge -p '{"spec":{"clusterCa":{"validityDays":730,"renewalDays":400}}}'

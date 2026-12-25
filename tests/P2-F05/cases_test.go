@@ -4,17 +4,42 @@ package p2f05
 
 import (
 	"fmt"
+	"strconv"
 	"testing"
 
 	"totem/src/checks/groups"
 	"totem/src/graph"
 	"totem/src/record"
+	"totem/src/report"
 	"totem/src/snapshot"
 	"totem/tests/fixture"
 )
 
 func TestCases(t *testing.T) {
-	fixture.Live(t, "known-lag-reported")
+	t.Run("known-lag-reported", func(t *testing.T) {
+		fixture.NeedsCluster(t)
+		defer fixture.Script(t, "tests/P2-F05/live/start")
+		fixture.Script(t, "tests/P2-F05/live/stop")
+		r, err := report.Build(fixture.TakeUntil(t, readable(0)), report.Options{Checks: []string{"groups"}})
+		if err != nil {
+			t.Fatal(err)
+		}
+		if len(r.Groups) != 1 || r.Groups[0].Group != "orders" || len(r.Groups[0].Members) != 0 || len(r.Divergences) != 0 {
+			t.Fatalf("%+v, %d divergences", r.Groups, len(r.Divergences))
+		}
+		total := int64(0)
+		for _, p := range r.Groups[0].Partitions {
+			v, _ := p.Lag.Value()
+			n, err := strconv.ParseInt(fmt.Sprint(v), 10, 64)
+			if err != nil {
+				t.Errorf("%+v", p)
+			}
+			total += n
+		}
+		if total != 100 {
+			t.Errorf("a lag of %d, want 100", total)
+		}
+	})
 
 	t.Run("no-commit-gives-unknown", func(t *testing.T) {
 		s := fixture.Healthy()
@@ -62,7 +87,39 @@ func TestCases(t *testing.T) {
 		}
 	})
 
-	fixture.Live(t, "healthy-zero-divergence")
+	t.Run("healthy-zero-divergence", func(t *testing.T) {
+		fixture.NeedsCluster(t)
+		r, err := report.Build(fixture.TakeUntil(t, readable(1)), report.Options{Checks: []string{"groups"}})
+		if err != nil || len(r.Divergences) != 0 || len(r.Groups) != 1 || len(r.Groups[0].Members) != 1 {
+			t.Errorf("%v, %+v", err, r)
+		}
+	})
+}
+
+// readable waits for the group to have so many members, and for every offset in
+// it to be read. It does not look at the numbers.
+func readable(members int) func(*snapshot.Snapshot) bool {
+	return func(s *snapshot.Snapshot) bool {
+		all, _, _ := s.Observed.Groups.Get()
+		if len(all) != 1 {
+			return false
+		}
+		m, _, ok := all[0].Members.Get()
+		commits, _, okCommits := all[0].Commits.Get()
+		if !ok || !okCommits || len(m) != members || len(commits) != 3 {
+			return false
+		}
+		topics, _, _ := s.Observed.Topics.Get()
+		for _, topic := range topics {
+			partitions, _, _ := topic.Partitions.Get()
+			for _, p := range partitions {
+				if topic.Name == "orders" && !p.End.IsKnown() {
+					return false
+				}
+			}
+		}
+		return len(topics) > 0
+	}
 }
 
 func group(s *snapshot.Snapshot) *snapshot.Group {

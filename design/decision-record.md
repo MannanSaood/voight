@@ -58,3 +58,5 @@ Notes for the first features:
 ## Open risk
 
 No cluster was available when this was written, so the seed 3 evidence comes from source, documentation and a local TLS test. P2-F02 and P2-F08 must confirm it on Strimzi 1.4.0. If they do not, Phase 2 stays open and this record is reviewed.
+
+Update, 24 December 2026: they did, on one live cluster. One assumption was wrong: a Java consumer does not fail when its old CA certificate expires, but when the CA's key is replaced. See `seed-findings.md`.

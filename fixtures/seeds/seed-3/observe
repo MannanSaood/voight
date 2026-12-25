@@ -1,0 +1,10 @@
+#!/usr/bin/env bash
+# Prints the dates of the current CA certificate, and of the file that each
+# consumer has. The process in stale-mounted read its file before it changed.
+. "$(dirname "$0")/../lib.sh"
+show='openssl x509 -noout -serial -startdate -enddate | tr "\n" " "'
+echo "current: $(secret my-cluster-cluster-ca-cert 'ca\.crt' | eval "$show")"
+for c in stale restarted reloading stale-mounted; do
+  admin get pods -l "app=$c" --field-selector=status.phase=Running -o "jsonpath={range .items[*]}$c: started={.status.containerStatuses[0].state.running.startedAt} {end}"
+  client "$c" 'cat /cluster-ca/ca.crt' | eval "$show"; echo
+done

@@ -1,0 +1,9 @@
+#!/usr/bin/env bash
+# grant remove takes the verifier's right to describe the cluster away, which
+# is what it reads ACLs with. grant restore gives it back.
+. "$(dirname "$0")/../../../fixtures/seeds/lib.sh"
+case "$1" in
+  remove) op='[{"op":"test","path":"/spec/authorization/acls/0/resource/type","value":"cluster"},{"op":"remove","path":"/spec/authorization/acls/0"}]' ;;
+  restore) op='[{"op":"add","path":"/spec/authorization/acls/0","value":{"resource":{"type":"cluster"},"operations":["Describe"]}}]' ;;
+esac
+admin patch kafkauser totem-verifier --type json -p "$op"

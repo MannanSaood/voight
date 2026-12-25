@@ -1,0 +1,8 @@
+{
+  "kind": "KafkaUser",
+  "field": "acl.allow:write:topic:literal:orders:*",
+  "side": "application",
+  "classification": "drift",
+  "before": "the consumer writes to a topic that its KafkaUser only lets it read",
+  "paused": true
+}

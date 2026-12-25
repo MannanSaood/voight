@@ -57,6 +57,21 @@ func TestHandwrittenSeeds(t *testing.T) {
 
 // Whatever part cannot be read, a healthy cluster must not look broken, and an
 // open divergence must keep its row.
+// The operator does not look at a paused resource, so its status stays behind.
+// That must not pass for a change on its way.
+func TestPausedResourceIsNotInFlight(t *testing.T) {
+	for paused, want := range map[string]int{"true": 1, "false": 0} {
+		s := fixture.Seed(fixture.Healthy(), 4)
+		kafka, _, _ := s.Declared.Kafka.Get()
+		kafka.Generation = fixture.Known(2)
+		kafka.Annotations["strimzi.io/pause-reconciliation"] = paused
+		s.Declared.Kafka = snapshot.Got(kafka)
+		if r := build(t, s, report.Options{}); len(r.Divergences) != 1 || r.ExitCode() != want {
+			t.Errorf("paused %s: %d divergences, exit code %d, want %d", paused, len(r.Divergences), r.ExitCode(), want)
+		}
+	}
+}
+
 func TestAnyRefusedPartGivesNoFalseDivergenceAndClosesNothing(t *testing.T) {
 	refuse := map[string]func(*snapshot.Snapshot){
 		"kafka":           func(s *snapshot.Snapshot) { s.Declared.Kafka = fixture.Refused[snapshot.Resource]("kafka") },

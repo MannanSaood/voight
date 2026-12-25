@@ -1,0 +1,4 @@
+#!/usr/bin/env bash
+# Stops one broker at once. Strimzi starts it again.
+. "$(dirname "$0")/../../../fixtures/seeds/lib.sh"
+admin delete pod my-cluster-dual-1 --wait=false

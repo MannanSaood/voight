@@ -16,7 +16,7 @@ if ! compgen -G "tests/$id/*_test.go" >/dev/null; then
   exit 1
 fi
 
-out="$(go test -count=1 -v "./tests/$id/" 2>&1)"
+out="$(go test -count=1 -timeout=6h -v "./tests/$id/" 2>&1)"
 status=$?
 
 cases=0 failed=0

@@ -1,0 +1,8 @@
+#!/usr/bin/env bash
+# The renewed CA stays, which is what a healthy cluster has after a renewal.
+. "$(dirname "$0")/../lib.sh"
+admin delete deployment stale restarted reloading stale-mounted --ignore-not-found --wait
+rolled "$(ca_generation)"
+until_past "$(ca_start)"
+admin apply -f "$cluster/consumer.yaml"
+admin rollout status deployment/consumer --timeout=10m

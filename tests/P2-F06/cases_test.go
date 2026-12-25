@@ -4,6 +4,7 @@ package p2f06
 
 import (
 	"testing"
+	"time"
 
 	"totem/src/checks/replication"
 	"totem/src/graph"
@@ -13,17 +14,16 @@ import (
 
 func TestCases(t *testing.T) {
 	t.Run("broker-stopped-one-record-per-partition", func(t *testing.T) {
-		s := fixture.Recorded(t, "tests", "P2-F06", "broker-stopped.json")
-		affected := 0
-		topics, _, _ := s.Observed.Topics.Get()
-		for _, topic := range topics {
-			partitions, _, _ := topic.Partitions.Get()
-			for _, p := range partitions {
-				if len(p.ISR) < len(p.Replicas) {
-					affected++
-				}
+		if fixture.Recording() {
+			fixture.Script(t, "tests/P2-F06/live/stop-broker")
+			s := fixture.Take(t)
+			for end := time.Now().Add(5 * time.Minute); behind(s) == 0 && time.Now().Before(end); s = fixture.Take(t) {
 			}
+			fixture.Record(t, s, "tests", "P2-F06", "broker-stopped.json")
+			fixture.Script(t, "tests/P2-F06/live/wait-healthy")
 		}
+		s := fixture.Recorded(t, "tests", "P2-F06", "broker-stopped.json")
+		affected := behind(s)
 		if d := fixture.Diverged(fixture.Must(t)(replication.Check(s))); affected == 0 || len(d) != affected {
 			t.Errorf("%d records for %d partitions", len(d), affected)
 		}
@@ -65,6 +65,21 @@ func TestCases(t *testing.T) {
 }
 
 // partition returns one partition of topic orders.
+// behind counts the partitions with fewer brokers in sync than assigned.
+func behind(s *snapshot.Snapshot) int {
+	n := 0
+	topics, _, _ := s.Observed.Topics.Get()
+	for _, topic := range topics {
+		partitions, _, _ := topic.Partitions.Get()
+		for _, p := range partitions {
+			if len(p.ISR) < len(p.Replicas) {
+				n++
+			}
+		}
+	}
+	return n
+}
+
 func partition(s *snapshot.Snapshot, n int) *snapshot.Partition {
 	topics, _, _ := s.Observed.Topics.Get()
 	p, _, _ := topics[2].Partitions.Get()

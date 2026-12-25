@@ -1,0 +1,4 @@
+#!/usr/bin/env bash
+. "$(dirname "$0")/../../../fixtures/seeds/lib.sh"
+admin scale deployment/consumer --replicas=1
+admin rollout status deployment/consumer --timeout=5m

@@ -1,0 +1,8 @@
+{
+  "kind": "Kafka",
+  "field": "identity.tls.consumer",
+  "side": "consumer:kafka/stale",
+  "classification": "identity_gap",
+  "before": "the stale consumer can no longer connect",
+  "paused": false
+}

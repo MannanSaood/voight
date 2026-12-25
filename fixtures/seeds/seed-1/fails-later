@@ -1,0 +1,14 @@
+#!/usr/bin/env bash
+# Kafka deletes messages that the KafkaTopic says to keep for seven days. The
+# broker looks for old messages every five minutes.
+. "$(dirname "$0")/../lib.sh"
+broker '
+  first() { bin/kafka-get-offsets.sh $B --topic orders --time earliest; }
+  seq 30 | bin/kafka-console-producer.sh $B --topic orders
+  before=$(first); echo "first offsets kept: $before"
+  end=$((SECONDS + 720))
+  while now=$(first); [ "$now" = "$before" ]; do
+    [ $SECONDS -lt $end ] || { echo "nothing was deleted in 12 minutes" >&2; exit 1; }
+    sleep 15
+  done
+  echo "messages were deleted, first offsets kept: $now"'

@@ -61,6 +61,9 @@ func ClockOf(s *snapshot.Snapshot, r record.Record) Clock {
 	if !ok {
 		return Clock{}
 	}
+	if res.Annotations["strimzi.io/pause-reconciliation"] == "true" {
+		return Clock{} // the operator was told to leave it alone, so no change is on its way
+	}
 	want, okWant := number(res.Generation)
 	got, okGot := number(res.Status.ObservedGeneration)
 	if !okWant || !okGot {

@@ -1,0 +1,8 @@
+{
+  "kind": "Kafka",
+  "field": "identity.tls.expiry",
+  "side": "listener:tls",
+  "classification": "identity_gap",
+  "before": "consumers refuse the listener because its certificate has expired",
+  "paused": true
+}

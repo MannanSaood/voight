@@ -136,6 +136,11 @@ func pod(u unstructured.Unstructured) snapshot.Pod {
 	}
 	if owners := u.GetOwnerReferences(); len(owners) > 0 {
 		p.Workload = owners[0].Name
+		// A Deployment's pods belong to a ReplicaSet, whose name is new after every
+		// rollout. Without the hash it is the name of the Deployment.
+		if hash := u.GetLabels()["pod-template-hash"]; owners[0].Kind == "ReplicaSet" && hash != "" {
+			p.Workload = strings.TrimSuffix(p.Workload, "-"+hash)
+		}
 	}
 	p.IP, _, _ = unstructured.NestedString(u.Object, "status", "podIP")
 	p.GraceSeconds, _, _ = unstructured.NestedInt64(u.Object, "spec", "terminationGracePeriodSeconds")
@@ -265,7 +270,7 @@ func (c *Client) DescribeTopics(ctx context.Context, expected []string) snapshot
 
 	var readable []string
 	for name, d := range details {
-		if d.Err == nil {
+		if d.Err == nil && !d.IsInternal { // kadm leaves internal topics out, without an error
 			readable = append(readable, name)
 		}
 	}
@@ -289,7 +294,9 @@ func (c *Client) DescribeTopics(ctx context.Context, expected []string) snapshot
 		partitions := []snapshot.Partition{}
 		for _, p := range d.Partitions.Sorted() {
 			end := unknown(graph.Unreachable, "end offset")
-			if o, ok := ends.Lookup(name, p.Partition); ok && o.Err == nil && o.Offset >= 0 {
+			if d.IsInternal {
+				end = unknown(graph.NotProbed, "end offset of an internal topic")
+			} else if o, ok := ends.Lookup(name, p.Partition); ok && o.Err == nil && o.Offset >= 0 {
 				end = known(o.Offset, "Kafka ListOffsets")
 			} else if ok && o.Err != nil {
 				end = why(o.Err, "end offset")

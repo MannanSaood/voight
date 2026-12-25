@@ -1,0 +1,45 @@
+# One consumer workload. It gets the cluster CA as a single file, so Kubernetes
+# does not update that file while the container runs.
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: consumer
+spec:
+  replicas: 1
+  selector: { matchLabels: { app: consumer } }
+  template:
+    metadata: { labels: { app: consumer } }
+    spec:
+      terminationGracePeriodSeconds: 10
+      containers:
+        - name: consumer
+          image: quay.io/strimzi/kafka:1.4.0-kafka-4.4.0
+          env:
+            - { name: KAFKA_HEAP_OPTS, value: "-Xmx64m" }
+            - { name: KAFKA_JVM_PERFORMANCE_OPTS, value: "-XX:+UseSerialGC -XX:TieredStopAtLevel=1" }
+            - { name: KAFKA_OPTS, value: "-Djdk.net.hosts.file=/tmp/hosts" }
+            - { name: NODE_IP, valueFrom: { fieldRef: { fieldPath: status.hostIP } } }
+          command: [bash, -ec]
+          args:
+            - |
+              umask 077
+              echo "$NODE_IP kafka.localhost" >/tmp/hosts
+              cat /user/user.key /user/user.crt >/tmp/user.pem
+              cat >/tmp/client.properties <<PROPERTIES
+              security.protocol=SSL
+              ssl.truststore.type=PEM
+              ssl.truststore.location=/cluster-ca/ca.crt
+              ssl.keystore.type=PEM
+              ssl.keystore.location=/tmp/user.pem
+              PROPERTIES
+              exec bin/kafka-console-consumer.sh --bootstrap-server kafka.localhost:32100 \
+                --topic orders --group orders --from-beginning --command-config /tmp/client.properties
+          resources:
+            requests: { memory: 150Mi, cpu: 50m }
+            limits: { memory: 500Mi }
+          volumeMounts:
+            - { name: cluster-ca, mountPath: /cluster-ca/ca.crt, subPath: ca.crt, readOnly: true }
+            - { name: user, mountPath: /user, readOnly: true }
+      volumes:
+        - { name: cluster-ca, secret: { secretName: my-cluster-cluster-ca-cert } }
+        - { name: user, secret: { secretName: consumer } }

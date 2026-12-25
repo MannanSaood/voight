@@ -1,5 +1,6 @@
-# Three brokers on small, temporary storage. The external listener is there so
-# that Verify can reach the brokers from outside the kind cluster.
+# Three brokers on small, temporary storage. The one listener is reached through
+# node ports, so that Verify can use it from outside the kind cluster. The name
+# kafka.localhost leads to this machine. Consumers in the cluster map it to the node.
 apiVersion: kafka.strimzi.io/v1
 kind: KafkaNodePool
 metadata:
@@ -13,7 +14,9 @@ spec:
     volumes: [{ id: 0, type: ephemeral, kraftMetadata: shared }]
   resources:
     requests: { memory: 700Mi, cpu: 100m }
-    limits: { memory: 900Mi }
+    limits: { memory: 1100Mi }
+  # Leaves room for one Kafka tool next to the broker. The seed scripts run them there.
+  jvmOptions: { "-Xms": 256m, "-Xmx": 400m }
 ---
 apiVersion: kafka.strimzi.io/v1
 kind: Kafka
@@ -25,18 +28,17 @@ spec:
     metadataVersion: 4.4-IV2
     authorization: { type: simple }
     listeners:
-      - { name: tls, port: 9093, type: internal, tls: true, authentication: { type: tls } }
-      - name: external
-        port: 9094
+      - name: tls
+        port: 9093
         type: nodeport
         tls: true
         authentication: { type: tls }
         configuration:
-          bootstrap: { nodePort: 32100, alternativeNames: [localhost] }
+          bootstrap: { nodePort: 32100, alternativeNames: [kafka.localhost, localhost] }
           brokers:
-            - { broker: 0, nodePort: 32101, advertisedHost: localhost, advertisedPort: 32101 }
-            - { broker: 1, nodePort: 32102, advertisedHost: localhost, advertisedPort: 32102 }
-            - { broker: 2, nodePort: 32103, advertisedHost: localhost, advertisedPort: 32103 }
+            - { broker: 0, nodePort: 32101, advertisedHost: kafka.localhost, advertisedPort: 32101 }
+            - { broker: 1, nodePort: 32102, advertisedHost: kafka.localhost, advertisedPort: 32102 }
+            - { broker: 2, nodePort: 32103, advertisedHost: kafka.localhost, advertisedPort: 32103 }
     config:
       offsets.topic.replication.factor: 3
       transaction.state.log.replication.factor: 3

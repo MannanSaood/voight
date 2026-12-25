@@ -1,6 +1,6 @@
 # Kafka grants for the verifier
 
-**Not tested.** These come from Kafka's documentation. No cluster has been available to try them on. P1-F05 needs that test before it passes.
+Tested on 24 December 2026 on the fixture (Kafka 4.4.0 with Strimzi 1.4.0). With these grants every read worked, and reading a message or changing a setting was refused. Without `DescribeConfigs`, only the settings were refused.
 
 | Resource | Operations | Used for |
 | --- | --- | --- |

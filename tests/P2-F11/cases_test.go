@@ -8,6 +8,8 @@ import (
 	"context"
 	"encoding/json"
 	"errors"
+	"fmt"
+	"os/exec"
 	"path/filepath"
 	"sync"
 	"testing"
@@ -21,7 +23,19 @@ import (
 )
 
 func TestCases(t *testing.T) {
-	fixture.Live(t, "seed-1-opened-then-closed")
+	t.Run("seed-1-opened-then-closed", func(t *testing.T) {
+		fixture.NeedsCluster(t)
+		out := watchLive(t, 10*time.Second, func() {
+			time.Sleep(30 * time.Second)
+			fixture.Script(t, "fixtures/seeds/seed-1/apply")
+			time.Sleep(45 * time.Second)
+			fixture.Script(t, "fixtures/seeds/seed-1/revert")
+			time.Sleep(45 * time.Second)
+		})
+		w := &watcher{}
+		w.out.Write(out)
+		wantEvents(t, w.events(t), "opened", "closed")
+	})
 
 	t.Run("quiet-when-nothing-changes", func(t *testing.T) {
 		seeded := func() *snapshot.Snapshot { return fixture.Seed(fixture.Healthy(), 1) }
@@ -93,7 +107,40 @@ func TestCases(t *testing.T) {
 		wantEvents(t, w.events(t), "opened", "escalated")
 	})
 
-	fixture.Live(t, "healthy-zero-lines")
+	t.Run("healthy-zero-lines", func(t *testing.T) {
+		fixture.NeedsCluster(t)
+		// The first run and at least three more. A run takes a few seconds.
+		if out := watchLive(t, 10*time.Second, func() { time.Sleep(90 * time.Second) }); len(out) != 0 {
+			t.Errorf("%s", out)
+		}
+	})
+}
+
+// watchLive runs bin/verify --watch on the live cluster while do runs, and
+// returns what it printed.
+func watchLive(t *testing.T, interval time.Duration, do func()) []byte {
+	t.Helper()
+	bin := filepath.Join(t.TempDir(), "verify.exe")
+	if out, err := exec.Command("go", "build", "-o", bin, "../../src/cmd/verify").CombinedOutput(); err != nil {
+		t.Fatalf("%v: %s", err, out)
+	}
+	cmd := exec.Command(bin, append(fixture.Options(), "--watch", "--interval", fmt.Sprint(int(interval.Seconds())), "--ledger", filepath.Join(t.TempDir(), "ledger.json"))...)
+	var stdout, stderr bytes.Buffer
+	cmd.Stdout, cmd.Stderr = &stdout, &stderr
+	if err := cmd.Start(); err != nil {
+		t.Fatal(err)
+	}
+	ended := make(chan error, 1)
+	go func() { ended <- cmd.Wait() }()
+	do()
+	select {
+	case err := <-ended:
+		t.Fatalf("the watch ended by itself: %v, %s", err, stderr.Bytes())
+	default:
+	}
+	_ = cmd.Process.Kill() // Windows has no signal to stop it with
+	<-ended
+	return stdout.Bytes()
 }
 
 type watcher struct {

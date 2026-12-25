@@ -1,0 +1,4 @@
+#!/usr/bin/env bash
+. "$(dirname "$0")/../lib.sh"
+admin patch kafka my-cluster --type json -p '[{"op":"remove","path":"/spec/clusterCa"}]'
+resume kafka/my-cluster

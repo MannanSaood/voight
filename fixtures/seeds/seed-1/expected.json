@@ -1,0 +1,8 @@
+{
+  "kind": "KafkaTopic",
+  "field": "config.retention.ms",
+  "side": "application",
+  "classification": "drift",
+  "before": "Kafka deletes messages that the KafkaTopic says to keep for seven days",
+  "paused": true
+}

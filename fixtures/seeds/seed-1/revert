@@ -1,0 +1,4 @@
+#!/usr/bin/env bash
+. "$(dirname "$0")/../lib.sh"
+again broker 'bin/kafka-configs.sh $B --alter --entity-type topics --entity-name orders --add-config retention.ms=604800000'
+resume kafkatopic/orders

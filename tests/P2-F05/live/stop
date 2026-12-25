@@ -1,0 +1,6 @@
+#!/usr/bin/env bash
+# Stops the fixture's consumer, and writes 100 messages that it will not read.
+. "$(dirname "$0")/../../../fixtures/seeds/lib.sh"
+admin scale deployment/consumer --replicas=0
+admin wait pod -l app=consumer --for=delete --timeout=5m
+broker 'seq 100 | bin/kafka-console-producer.sh $B --topic orders'

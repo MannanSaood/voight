@@ -1,0 +1,3 @@
+#!/usr/bin/env bash
+. "$(dirname "$0")/../../../fixtures/seeds/lib.sh"
+rolled "$(ca_generation)"

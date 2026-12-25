@@ -1,0 +1,4 @@
+#!/usr/bin/env bash
+# Prints the ACLs of the topic, as the administrator sees them.
+. "$(dirname "$0")/../lib.sh"
+again broker 'bin/kafka-acls.sh $B --list --topic orders'

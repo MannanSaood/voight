@@ -1,0 +1,4 @@
+#!/usr/bin/env bash
+. "$(dirname "$0")/../lib.sh"
+again broker 'bin/kafka-acls.sh $B --remove --force --allow-principal User:CN=consumer --operation Write --topic orders'
+resume kafkauser/consumer
