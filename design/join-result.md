@@ -9,7 +9,7 @@
 | Trace of the same topic | A constructed record, and a trace from the fixture's client | One match |
 | Trace of another topic | The same | No match |
 | Trace without the attribute | The same | No match, counted as `no key` |
-| A real divergence on a live topic | None. No cluster has been available | Not run |
+| A real divergence on a live topic | None. Clusters can be made in CI since 25 December 2026, and this was not tried on one | Not run |
 
 ## Who stamped the key
 

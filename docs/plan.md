@@ -39,6 +39,7 @@ This needs Linux with Docker, kind and kubectl, and about 6 GB of free memory.
 - `--max-wait` is for a step whose bound is not known.
 - The shadow is smaller than your cluster. `shadow.json` lists how, and the report repeats it.
 - Steps for Kubernetes and cert-manager are not run.
+- On 25 December 2026 one real run passed in CI: Strimzi 1.3.1 to 1.4.0, back, and forward again, then Kafka 4.3.2 to 4.4.0. All test messages were kept. The original was a handwritten snapshot of a small cluster, not a real one.
 - For Strimzi it applies the released installation files on the server side, where the plan's command says `kubectl replace`.
 
 Exit code 0 means every step was done, 1 that one failed, and 2 that there was no usable shadow.

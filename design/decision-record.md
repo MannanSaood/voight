@@ -36,6 +36,7 @@ On 22 December 2026 the project owner accepted the narrower seed 3. Verify must 
 | Test runner | `go test`, started by `./check` | One command for every feature |
 | Test consumers | The Apache Kafka Java client, in the fixture only | Seed 3 must show how a common client treats an expired CA. The platform itself contains no Java |
 | Repository | A new one, separate from this pack | The pack stays a specification |
+| Live tests | On disposable clusters in CI, started by hand (`.github/workflows/live.yml`). They need `VOIGHT_LAB=1` | One run takes from 5 minutes to over an hour, and needs more memory than a laptop has to spare |
 
 Notes for the first features:
 
