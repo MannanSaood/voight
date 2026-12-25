@@ -1,0 +1,44 @@
+# Cases that make disposable clusters. Started by hand, because they take long.
+name: live
+on:
+  workflow_dispatch:
+    inputs:
+      features:
+        description: The features to check, as a JSON list
+        default: '["P3-F01", "P3-F02", "P3-F03"]'
+permissions:
+  contents: read
+jobs:
+  check:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 340
+    strategy:
+      fail-fast: false
+      matrix:
+        feature: ${{ fromJSON(inputs.features) }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-go@v5
+        with: { go-version-file: go.mod }
+      - name: Install kind and kubectl
+        run: |
+          mkdir -p "$HOME/bin" && cd "$HOME/bin"
+          curl -fsSLo kind https://github.com/kubernetes-sigs/kind/releases/download/v0.33.0/kind-linux-amd64
+          echo "$(curl -fsSL https://github.com/kubernetes-sigs/kind/releases/download/v0.33.0/kind-linux-amd64.sha256sum | cut -d' ' -f1)  kind" | sha256sum --check
+          curl -fsSLO https://dl.k8s.io/release/v1.37.0/bin/linux/amd64/kubectl
+          echo "$(curl -fsSL https://dl.k8s.io/release/v1.37.0/bin/linux/amd64/kubectl.sha256)  kubectl" | sha256sum --check
+          chmod +x kind kubectl
+          echo "$HOME/bin" >> "$GITHUB_PATH"
+      - run: nproc; free -m; df -h /
+      - name: Check
+        env:
+          VOIGHT_LAB: "1"
+          VOIGHT_LAB_OUT: ${{ github.workspace }}/out
+          FEATURE: ${{ matrix.feature }}
+        run: ./check "$FEATURE"
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: ${{ matrix.feature }}
+          path: out
+          if-no-files-found: ignore
