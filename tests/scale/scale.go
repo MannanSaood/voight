@@ -214,7 +214,6 @@ func Survey(t *testing.T, size Size, o lab.Options) {
 	var usual time.Duration
 	t.Run(names[0], func(t *testing.T) {
 		r := verify(t, bin, l, "healthy")
-		usual = r.took
 		topics, _, _ := r.snapshot.Declared.Topics.Get()
 		users, _, _ := r.snapshot.Declared.Users.Get()
 		if r.exit != 0 || r.printed != 0 || len(r.keys()) != 0 {
@@ -280,7 +279,9 @@ func Survey(t *testing.T, size Size, o lab.Options) {
 		if err := l.WaitClean(ctx, 10*time.Minute); err != nil {
 			t.Error(err)
 		}
-		if r := verify(t, bin, l, "repaired"); r.exit != 0 || r.printed != 0 {
+		r := verify(t, bin, l, "repaired")
+		usual = r.took // the first read of a new cluster takes longer, so it is no measure
+		if r.exit != 0 || r.printed != 0 {
 			t.Errorf("exit %d, %v", r.exit, r.keys())
 		}
 	})
