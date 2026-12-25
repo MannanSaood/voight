@@ -1,6 +1,10 @@
 # Reproduction candidates
 
-For P3-F06. **Nothing here has been reproduced.** Gathered on 22 December 2026 from the public issue tracker of Strimzi.
+For P3-F06. **Nothing here counts as reproduced.**
+
+On 25 December 2026 the move behind [13286][13286] was run four times on Strimzi 1.4.0 and Kafka 4.4.0. One partition of three was moved to two brokers. Each time the replica counts still differed after five minutes, and Verify reported it. The report's own steps, which add a partition during a move, were not run. It does not count, because no time limit is known for a replica count, so `converges-within-bound` is `unknown`, and P3-F05 does not let an unknown result count as reproduced.
+
+Gathered on 22 December 2026 from the public issue tracker of Strimzi.
 
 Search used: issues of `strimzi/strimzi-kafka-operator` with the label `bug`, newest first, and a few searches by word. Not every result was read. The ones below were picked because the operations and faults of Phase 3 may be able to express them, or to show why they cannot. Apart from the first three, only the titles were read, so "applies to 1.4.0" is unknown for them.
 

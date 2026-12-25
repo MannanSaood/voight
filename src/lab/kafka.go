@@ -224,6 +224,28 @@ func (d *Driver) sample(ctx context.Context, admin *kadm.Client) {
 	}
 }
 
+// Sampled waits until the offset of every partition was read once more, but not
+// longer than the limit. Without this a short run has nothing to compare. If it
+// gives up, the samples show the gap.
+func (d *Driver) Sampled(ctx context.Context, limit time.Duration) {
+	from := len(d.Samples())
+	for end := time.Now().Add(limit); time.Now().Before(end) && ctx.Err() == nil; {
+		seen := map[int32]bool{}
+		for _, s := range d.Samples()[from:] {
+			if v, known := s.Offset.Value(); known && v != "absent" {
+				seen[s.Partition] = true
+			}
+		}
+		if len(seen) == 3 {
+			return
+		}
+		select {
+		case <-ctx.Done():
+		case <-time.After(200 * time.Millisecond):
+		}
+	}
+}
+
 // Begin says which operation the samples belong to from now on.
 func (d *Driver) Begin(operation string) {
 	d.mu.Lock()

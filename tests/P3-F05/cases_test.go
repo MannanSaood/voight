@@ -47,6 +47,9 @@ func TestCases(t *testing.T) {
 			t.Errorf("exit %d, and no %q", code, want)
 		}
 	}
+	// Kafka refuses a negative retention time, so the setting never arrives. The
+	// bound of a topic setting is known. Without a bound the result is unknown,
+	// and an unknown result cannot be reproduced.
 	t.Run("failing-run-reproduced", func(t *testing.T) {
 		again(t, "failing", "tests/P3-F05/live/failing.json", 1, "3")
 	})

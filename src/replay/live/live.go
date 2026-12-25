@@ -106,6 +106,7 @@ func on(ctx context.Context, l *lab.Lab, in Input, dir string) (*Output, error) 
 	}
 	stopDriver := sync.OnceFunc(c.driver.Stop)
 	defer stopDriver()
+	c.driver.Sampled(ctx, time.Minute)
 	var lines bytes.Buffer
 	stopWatch, err := watcher(ctx, l, &lines)
 	if err != nil {
@@ -144,6 +145,7 @@ func on(ctx context.Context, l *lab.Lab, in Input, dir string) (*Output, error) 
 		last = in.Sequence.Operations[n-1].ID
 	}
 	seen.Messages = append(seen.Messages, c.driver.Read(ctx, last))
+	c.driver.Sampled(ctx, 30*time.Second)
 	stopDriver()
 	stopWatch()
 	seen.Offsets, seen.Reports = c.driver.Samples(), res.Reports
