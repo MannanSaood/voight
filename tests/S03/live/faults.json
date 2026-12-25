@@ -1,0 +1,22 @@
+[
+  {
+    "id": "broker-kill",
+    "type": "broker-kill",
+    "at": {
+      "operation": "with-broker-kill",
+      "when": "during"
+    },
+    "duration_seconds": 30,
+    "arguments": {}
+  },
+  {
+    "id": "slow-isr",
+    "type": "slow-isr",
+    "at": {
+      "operation": "with-slow-isr",
+      "when": "during"
+    },
+    "duration_seconds": 90,
+    "arguments": {}
+  }
+]

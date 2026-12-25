@@ -68,6 +68,23 @@ func (c Command) Run(t *testing.T, args ...string) (int, string) {
 	return cmd.ProcessState.ExitCode(), out.String()
 }
 
+// Quiet runs the command like Run, but prints nothing, and returns its two
+// outputs apart. It is for output that is too long for a log.
+func (c Command) Quiet(t *testing.T, args ...string) (int, []byte, []byte) {
+	t.Helper()
+	ctx, stop := context.WithTimeout(context.Background(), 10*time.Minute)
+	defer stop()
+	cmd := exec.CommandContext(ctx, c.path, args...)
+	cmd.Dir = fixture.Path()
+	var out, errs bytes.Buffer
+	cmd.Stdout, cmd.Stderr = &out, &errs
+	var exit *exec.ExitError
+	if err := cmd.Run(); err != nil && !errors.As(err, &exit) {
+		t.Fatal(err)
+	}
+	return cmd.ProcessState.ExitCode(), out.Bytes(), errs.Bytes()
+}
+
 // Dir returns a new output directory. CI keeps what is written to it.
 func Dir(t *testing.T, name string) string {
 	t.Helper()
