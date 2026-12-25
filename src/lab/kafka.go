@@ -90,10 +90,10 @@ func (a *Admin) Fill(ctx context.Context, topic, id string, n int) ([]string, er
 }
 
 // ReadAll returns the value of every message in a topic.
-func (l *Lab) ReadAll(ctx context.Context, user, topic string) snapshot.Maybe[[]string] {
+func (l *Lab) ReadAll(ctx context.Context, topic string) snapshot.Maybe[[]string] {
 	ctx, stop := context.WithTimeout(ctx, 2*time.Minute)
 	defer stop()
-	out, err := l.readAll(ctx, user, topic)
+	out, err := l.readAll(ctx, topic)
 	if err != nil {
 		l.Say("messages of " + topic + " not read: " + err.Error())
 		return snapshot.Not[[]string](finding.Unknown(graph.Unreachable, "messages of "+topic))
@@ -101,8 +101,8 @@ func (l *Lab) ReadAll(ctx context.Context, user, topic string) snapshot.Maybe[[]
 	return snapshot.Got(out)
 }
 
-func (l *Lab) readAll(ctx context.Context, user, topic string) ([]string, error) {
-	c, err := l.client(user, kgo.ConsumeTopics(topic), kgo.ConsumeResetOffset(kgo.NewOffset().AtStart()))
+func (l *Lab) readAll(ctx context.Context, topic string) ([]string, error) {
+	c, err := l.client(adminUser, kgo.ConsumeTopics(topic), kgo.ConsumeResetOffset(kgo.NewOffset().AtStart()))
 	if err != nil {
 		return nil, err
 	}
@@ -245,7 +245,7 @@ func (d *Driver) Read(ctx context.Context, operation string) invariants.Messages
 	d.mu.Lock()
 	acked := slices.Clone(d.acked)
 	d.mu.Unlock()
-	read := d.lab.ReadAll(ctx, driverUser, DriverTopic)
+	read := d.lab.ReadAll(ctx, DriverTopic)
 	return invariants.Messages{Operation: operation, At: time.Now().UTC(), Acknowledged: acked, Read: read}
 }
 
@@ -294,17 +294,14 @@ func note[T any](out *[]string, m snapshot.Maybe[T]) T {
 	return v
 }
 
-// Commit commits the end of the driver's topic for its group.
-func (l *Lab) Commit(ctx context.Context) error {
-	c, err := l.client(driverUser)
-	if err != nil {
+// Commit commits the end of these topics for a group.
+func (a *Admin) Commit(ctx context.Context, group string, topics ...string) error {
+	if err := a.lab.guard(ctx); err != nil {
 		return err
 	}
-	defer c.Close()
-	admin := kadm.NewClient(c)
-	ends, err := admin.ListEndOffsets(ctx, DriverTopic)
+	ends, err := a.ListEndOffsets(ctx, topics...)
 	if err = errors.Join(err, ends.Error()); err != nil {
 		return err
 	}
-	return admin.CommitAllOffsets(ctx, driverUser, ends.Offsets())
+	return a.CommitAllOffsets(ctx, group, ends.Offsets())
 }

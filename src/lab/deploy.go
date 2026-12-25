@@ -133,6 +133,17 @@ func (l *Lab) deploy(ctx context.Context, start []map[string]any) error {
 	if err := l.Apply(ctx, resources...); err != nil {
 		return err
 	}
+	if err := l.Adopt(ctx, l.Name); err != nil {
+		return err
+	}
+	l.Say("waiting until the verifier finds nothing")
+	return l.WaitClean(ctx, 15*time.Minute)
+}
+
+// Adopt waits for a Kafka cluster that is in the resources already, and takes the
+// credentials of the lab's own users.
+func (l *Lab) Adopt(ctx context.Context, name string) error {
+	l.Name = name
 	if _, err := l.Kubectl(ctx, nil, "wait", "kafka/"+l.Name, "--for=condition=Ready", "--timeout=25m"); err != nil {
 		return err
 	}
@@ -140,11 +151,7 @@ func (l *Lab) deploy(ctx context.Context, start []map[string]any) error {
 	if _, err := l.Kubectl(ctx, nil, append(append([]string{"wait"}, users...), "--for=condition=Ready", "--timeout=10m")...); err != nil {
 		return err
 	}
-	if err := l.connect(ctx); err != nil {
-		return err
-	}
-	l.Say("waiting until the verifier finds nothing")
-	return l.WaitClean(ctx, 15*time.Minute)
+	return l.connect(ctx)
 }
 
 // Apply writes resources.

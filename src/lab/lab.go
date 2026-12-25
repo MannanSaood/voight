@@ -61,7 +61,7 @@ type Options struct {
 	Nodes   int  // Kubernetes nodes. 0 means 1
 	Proxy   bool // put a proxy between the operators and the API server
 	Log     io.Writer
-	Prepare func(context.Context, *Lab) error // called before the Kafka resources are made
+	Empty   bool // install the operator only, and no Kafka cluster
 }
 
 // Lab is one disposable cluster.
@@ -143,10 +143,8 @@ func New(ctx context.Context, o Options) (_ *Lab, err error) {
 	if _, err := l.Kubectl(ctx, []byte(deploy.VerifierRBAC), "apply", "-f", "-"); err != nil {
 		return nil, err
 	}
-	if o.Prepare != nil {
-		if err := o.Prepare(ctx, l); err != nil {
-			return nil, err
-		}
+	if o.Empty {
+		return l, nil
 	}
 	if err := l.deploy(ctx, o.Start); err != nil {
 		return nil, err

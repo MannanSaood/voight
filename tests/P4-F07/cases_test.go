@@ -1,5 +1,6 @@
 // Package p4f07 holds the acceptance cases for P4-F07. They use the files of a
-// handwritten shadow run and the real command. No upgrade has been run.
+// handwritten shadow run and the real command. One runs an upgrade on a
+// disposable cluster.
 package p4f07
 
 import (
@@ -20,6 +21,7 @@ import (
 	"voight/src/plan/shadow"
 	"voight/tests/contract"
 	"voight/tests/fixture"
+	"voight/tests/live"
 	"voight/tests/sample"
 )
 
@@ -31,7 +33,33 @@ func TestCases(t *testing.T) {
 		}
 		return exe
 	})
-	fixture.Live(t, "real-upgrade-complete-bundle")
+	t.Run("real-upgrade-complete-bundle", func(t *testing.T) {
+		live.Needed(t)
+		plan := live.Build(t, "plan")
+		original := sample.At("1.3.1", "4.3.2")
+		p := sample.Plan(t, original, sample.Target("1.37.0", map[string]string{build.Strimzi: "1.4.0", build.Kafka: "4.4.0"}), sample.Facts(t))
+		in, dir, out := sample.Save(t, map[string]any{"plan.json": p, "snapshot.json": original}), live.Dir(t, "shadow"), live.Dir(t, "report")
+		if code, _ := plan.Run(t, "shadow", "--plan", filepath.Join(in, "plan.json"), "--from-snapshot", filepath.Join(in, "snapshot.json"), "--out", dir, "--with-rollback", "--max-wait", "900"); code != 0 {
+			t.Errorf("shadow: exit %d", code)
+		}
+		code, page := plan.Run(t, "report", "--run", dir, "--out", out)
+		if code != 0 {
+			t.Fatalf("report: exit %d", code)
+		}
+		contains(t, page, ": go", "has no way back")
+		for _, s := range p.Steps {
+			var cp checkpoint.Result
+			live.Load(t, &cp, out, "checkpoint-"+s.ID+".json")
+			if cp.Result != checkpoint.Met {
+				t.Errorf("%s: %+v", s.ID, cp)
+			}
+		}
+		var rb rollback.Result
+		live.Load(t, &rb, out, "rollback-"+p.Steps[0].ID+".json")
+		if rb.Result != rollback.Restored || rb.Data != rollback.Intact {
+			t.Errorf("%+v", rb)
+		}
+	})
 
 	// good is a run in which everything went well.
 	p := sample.Upgrade(t)

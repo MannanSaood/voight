@@ -79,7 +79,7 @@ func Run(ctx context.Context, in Input, dir string, log io.Writer) (code int, er
 	if err := r.write(ctx, "before", messages); err != nil {
 		return 2, err
 	}
-	if err := l.Commit(ctx); err != nil {
+	if err := l.Admin.Commit(ctx, "voight-driver", lab.DriverTopic); err != nil {
 		return 2, err
 	}
 	if r.first, err = r.state(ctx); err != nil {
@@ -276,7 +276,7 @@ func (r *run) back(ctx context.Context, s build.Step, cp *checkpoint.Result) (bo
 	for {
 		now, err := r.state(ctx)
 		if err == nil {
-			d.Found = r.ReadAll(ctx, "voight-driver", lab.DriverTopic)
+			d.Found = r.ReadAll(ctx, lab.DriverTopic)
 			if res, err = rollback.Judge(s, cp, r.first, now, d); err != nil {
 				return false, err
 			}
