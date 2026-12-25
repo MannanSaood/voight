@@ -1,6 +1,6 @@
 # Operations and faults on Strimzi 1.4.0
 
-For P3-F01 and P3-F02. Read on 22 December 2026 from the documentation in the Strimzi 1.4.0 source. **None of this has been run on a cluster.**
+For P3-F01 and P3-F02. Read on 22 December 2026 from the documentation in the Strimzi 1.4.0 source. On 25 December 2026 all eight operations and all ten faults worked on disposable clusters in CI, with Strimzi 1.4.0, Kafka 4.4.0 and Kubernetes 1.37.0. See the cases of P3-F01 and P3-F02.
 
 ## Operations
 

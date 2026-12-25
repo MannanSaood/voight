@@ -1,6 +1,6 @@
 # Backup method for the drill's own test
 
-For P6-F01. Read on 22 December 2026 in the documentation of Strimzi 1.4.0. **This method has not been tried.**
+For P6-F01. Read on 22 December 2026 in the documentation of Strimzi 1.4.0. On 25 December 2026 it restored a disposable cluster completely in three of six drills in CI: once with the first version of the commands, and in both drills with the present one. The three that failed led to the changes at the end of this page. The clusters were small, with one machine disk and 350 messages.
 
 ## Method
 
