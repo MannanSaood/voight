@@ -16,6 +16,7 @@ import (
 	"sync"
 	"time"
 
+	"voight/src/bound"
 	"voight/src/checks/finding"
 	"voight/src/graph"
 	"voight/src/lab"
@@ -37,6 +38,7 @@ type Input struct {
 	RunSeed  int64
 	Start    []map[string]any // nil means the default
 	Strimzi  string           // empty means the default
+	Bounds   []bound.Override // limits where the engine gives none, as for bin/verify
 }
 
 // Output is what a run showed.
@@ -108,14 +110,14 @@ func on(ctx context.Context, l *lab.Lab, in Input, dir string) (*Output, error) 
 	defer stopDriver()
 	c.driver.Sampled(ctx, time.Minute)
 	var lines bytes.Buffer
-	stopWatch, err := watcher(ctx, l, &lines)
+	stopWatch, err := watcher(ctx, l, in.Bounds, &lines)
 	if err != nil {
 		return nil, err
 	}
 	defer stopWatch()
 
 	seen := invariants.Observed{}
-	r := &replay.Runner{Cluster: c, Sequence: in.Sequence, Faults: in.Faults, RunSeed: in.RunSeed, Poll: 3 * time.Second, Ledger: l.Path("ledger.json"), Now: time.Now,
+	r := &replay.Runner{Cluster: c, Sequence: in.Sequence, Faults: in.Faults, RunSeed: in.RunSeed, Poll: 3 * time.Second, Ledger: l.Path("ledger.json"), Bounds: in.Bounds, Now: time.Now,
 		Wait: func(ctx context.Context, d time.Duration) error {
 			select {
 			case <-ctx.Done():
@@ -255,7 +257,7 @@ func Versions(ctx context.Context, l *lab.Lab, s *snapshot.Snapshot) (replay.Ver
 
 // watcher runs what bin/verify --watch runs, beside the sequence. The function it
 // returns stops it, and can be called twice.
-func watcher(ctx context.Context, l *lab.Lab, out *bytes.Buffer) (func(), error) {
+func watcher(ctx context.Context, l *lab.Lab, bounds []bound.Override, out *bytes.Buffer) (func(), error) {
 	client, err := l.Verifier()
 	if err != nil {
 		return nil, err
@@ -266,7 +268,7 @@ func watcher(ctx context.Context, l *lab.Lab, out *bytes.Buffer) (func(), error)
 		if side := report.SideUnread(s); side != "" {
 			return nil, nil, fmt.Errorf("the %s side of the cluster could not be read at all", side)
 		}
-		r, err := report.Build(s, report.Options{Ledger: l.Path("watch-ledger.json")})
+		r, err := report.Build(s, report.Options{Ledger: l.Path("watch-ledger.json"), Overrides: bounds})
 		return s, r, err
 	}}
 	done := make(chan struct{})

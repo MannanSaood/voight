@@ -1,0 +1,22 @@
+{
+  "max_wait_seconds": 60,
+  "operations": [
+    {
+      "id": "fewer-replicas",
+      "type": "partition-reassignment",
+      "target": {
+        "kind": "KafkaTopic",
+        "name": "orders"
+      },
+      "arguments": {
+        "partition": 1,
+        "replicas": [
+          0,
+          1
+        ]
+      },
+      "precondition": "partition 1 has three replicas, as the KafkaTopic asks",
+      "postcondition": "partition 1 is on two brokers"
+    }
+  ]
+}

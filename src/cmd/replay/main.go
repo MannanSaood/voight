@@ -13,6 +13,7 @@ import (
 	"path/filepath"
 	"syscall"
 
+	"voight/src/bound"
 	"voight/src/lab"
 	"voight/src/replay"
 	"voight/src/replay/live"
@@ -21,9 +22,9 @@ import (
 const (
 	noResult = 2
 	usage    = `usage:
-  replay run  --sequence <file> [--faults <file>] [--run-seed <number>] [--start <file>] --out <directory>
+  replay run  --sequence <file> [--faults <file>] [--run-seed <number>] [--start <file>] [--bounds <file>] --out <directory>
   replay save --run <directory> --out <file>
-  replay file <file> [--times <n>] [--out <directory>]`
+  replay file <file> [--times <n>] [--bounds <file>] [--out <directory>]`
 )
 
 func main() {
@@ -43,6 +44,17 @@ func run(ctx context.Context, args []string, stdout, stderr io.Writer) (int, err
 	fs := flag.NewFlagSet("replay "+args[0], flag.ContinueOnError)
 	fs.SetOutput(stderr)
 	out := fs.String("out", "", "where to write the result")
+	bounds := fs.String("bounds", "", "a file of bound overrides, as for bin/verify")
+	overrides := func() ([]bound.Override, error) {
+		if *bounds == "" {
+			return nil, nil
+		}
+		b, err := os.ReadFile(*bounds)
+		if err != nil {
+			return nil, err
+		}
+		return bound.ReadOverrides(b)
+	}
 	switch args[0] {
 	case "run":
 		sequence := fs.String("sequence", "", "a file with the operations")
@@ -79,6 +91,9 @@ func run(ctx context.Context, args []string, stdout, stderr io.Writer) (int, err
 			if in.Start, err = replay.ReadStart(b); err != nil {
 				return noResult, err
 			}
+		}
+		if in.Bounds, err = overrides(); err != nil {
+			return noResult, err
 		}
 		res, err := live.Run(ctx, in, *out, stderr)
 		if err != nil {
@@ -129,13 +144,17 @@ func run(ctx context.Context, args []string, stdout, stderr io.Writer) (int, err
 		if err := f.Versions.Check(); err != nil {
 			return noResult, err
 		}
-		return repeat(ctx, f, *times, *out, stdout, stderr)
+		limits, err := overrides()
+		if err != nil {
+			return noResult, err
+		}
+		return repeat(ctx, f, limits, *times, *out, stdout, stderr)
 	}
 	return noResult, errors.New(usage)
 }
 
 // repeat runs a file on a new cluster each time.
-func repeat(ctx context.Context, f replay.File, times int, dir string, stdout, stderr io.Writer) (int, error) {
+func repeat(ctx context.Context, f replay.File, bounds []bound.Override, times int, dir string, stdout, stderr io.Writer) (int, error) {
 	if dir == "" {
 		var err error
 		if dir, err = os.MkdirTemp("", "voight-replay-"); err != nil {
@@ -147,7 +166,7 @@ func repeat(ctx context.Context, f replay.File, times int, dir string, stdout, s
 	}
 	version, _ := f.Versions.Strimzi.Value()
 	in := live.Input{Sequence: replay.Sequence{MaxWaitSeconds: f.MaxWaitSeconds, Operations: f.Operations}, Faults: f.Faults, RunSeed: f.RunSeed,
-		Start: f.Resources, Strimzi: fmt.Sprint(version)}
+		Start: f.Resources, Strimzi: fmt.Sprint(version), Bounds: bounds}
 	var runs [][]replay.Outcome
 	for i := range times {
 		res, err := live.Run(ctx, in, filepath.Join(dir, fmt.Sprintf("run-%d", i+1)), stderr)

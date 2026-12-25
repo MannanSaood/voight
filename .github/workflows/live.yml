@@ -4,7 +4,7 @@ on:
   workflow_dispatch:
     inputs:
       features:
-        description: The features to check, as a JSON list
+        description: The features to check, as a JSON list. "P3-F06 mixed" runs only the cases that begin with "mixed"
         default: '["P3-F01", "P3-F02", "P3-F03"]'
 permissions:
   contents: read
@@ -43,7 +43,7 @@ jobs:
           VOIGHT_LAB: "1"
           VOIGHT_LAB_OUT: ${{ github.workspace }}/out
           FEATURE: ${{ matrix.feature }}
-        run: ./check "$FEATURE"
+        run: ./check $FEATURE
       - uses: actions/upload-artifact@v4
         if: always()
         with:

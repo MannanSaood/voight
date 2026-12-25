@@ -1,0 +1,10 @@
+[
+  {
+    "cluster": "kafka/my-cluster",
+    "kind": "Kafka",
+    "operation": "certificate-rotation",
+    "seconds": 900,
+    "owner": "the reproductions of Voight",
+    "reason": "Strimzi gives no limit, because a renewal may wait for a maintenance window. The control run renews the same certificate within this time"
+  }
+]

@@ -39,6 +39,7 @@ type Runner struct {
 	Wait     func(context.Context, time.Duration) error
 
 	Ledger string // a file, so that the age of a difference is known. May be empty
+	Bounds []bound.Override
 	// Began and Ended are called around each operation. Both may be nil.
 	Began, Ended func(context.Context, Operation)
 }
@@ -88,15 +89,16 @@ func (r *Runner) Run(ctx context.Context) *Result {
 	x := &running{Runner: r, out: &Result{}}
 	complete := x.operations(ctx)
 	x.finish(ctx, complete)
-	if len(x.Faults) > 0 && len(x.out.Records) > 0 {
+	if (len(x.Faults) > 0 || x.out.Exit == 1) && len(x.out.Records) > 0 {
 		x.recover(ctx)
 	}
 	return x.out
 }
 
-// recover gives the cluster time to settle after the last fault, also if an
-// operation failed. What is still
-// open then is in the last report, and the invariants judge it.
+// recover gives the cluster time to settle after the last fault or after an
+// operation that failed. A difference can also pass its bound in that time, and
+// the watcher can say so. What is still open then is in the last report, and the
+// invariants judge it.
 func (x *running) recover(ctx context.Context) {
 	last := x.Sequence.Operations[len(x.out.Records)-1]
 	end := x.Now().Add(time.Duration(x.Sequence.MaxWaitSeconds) * time.Second)
@@ -158,7 +160,7 @@ func (x *running) operation(ctx context.Context, op Operation) (verdict, error) 
 		return failed(fmt.Errorf("the precondition does not hold: %s", v.why))
 	}
 
-	b := bound.Resolve(report.ClusterID(before.Cluster), op.Target.Kind, rule.bound, report.Timings(before), nil)
+	b := bound.Resolve(report.ClusterID(before.Cluster), op.Target.Kind, rule.bound, report.Timings(before), x.Bounds)
 	how := b.Derivation
 	v, known := b.Seconds.Value()
 	limit, _ := integer(v)
@@ -214,7 +216,7 @@ func (x *running) read(ctx context.Context, op Operation) (*snapshot.Snapshot, i
 	at := invariants.ReportAt{Operation: op.ID, At: x.Now().UTC()}
 	s, err := x.Cluster.Snapshot(ctx)
 	if err == nil {
-		at.Report, err = report.Build(s, report.Options{Ledger: x.Ledger})
+		at.Report, err = report.Build(s, report.Options{Ledger: x.Ledger, Overrides: x.Bounds})
 	}
 	x.out.Reports = append(x.out.Reports, at)
 	return s, at, err
