@@ -66,7 +66,7 @@ func changes(kind string, b bound.Operation, state func(Operation, *snapshot.Sna
 const noTarget = "the target does not exist"
 
 var rules = map[string]rule{
-	"scale":                  changes("KafkaNodePool", bound.RollingRestart, brokerCount, "brokers"),
+	"scale":                  scale(),
 	"config-change":          changes("KafkaTopic", bound.ConfigChange, setting, "name", "value"),
 	"partition-reassignment": changes("KafkaTopic", bound.Reassignment, placement, "partition", "replicas"),
 	"acl-change":             changes("KafkaUser", bound.ACLChange, rights, "principal", "operation", "resource_type", "pattern_type", "resource_name", "present"),
@@ -173,6 +173,19 @@ func restarted(s *snapshot.Snapshot, acted time.Time, wanted func(snapshot.Pod) 
 		}
 	}
 	return met(found, noTarget)
+}
+
+// scale is done when every broker is there and ready. Kafka lists a new broker
+// before its pod is ready.
+func scale() rule {
+	r := changes("KafkaNodePool", bound.RollingRestart, brokerCount, "brokers")
+	r.post = func(op Operation, _, s *snapshot.Snapshot, _ time.Time) verdict {
+		if v := brokerCount(op, s); v.state != Met {
+			return v
+		}
+		return brokersReady(s)
+	}
+	return r
 }
 
 func brokerCount(op Operation, s *snapshot.Snapshot) verdict {
