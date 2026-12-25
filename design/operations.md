@@ -57,4 +57,4 @@ The operators reach the proxy through `KUBERNETES_MASTER`. The proxy hands on ea
 
 It adds what it needs to the start resources: addresses on this machine, an administrator, the verifier, and a producer and consumer with their own topic. A replay file keeps the resources without these.
 
-The live cases run in CI, see `.github/workflows/live.yml`. To run one on Linux: `VOIGHT_LAB=1 ./check P3-F01`.
+The live cases run in CI, see `.github/workflows/live.yml`. To run one on Linux: `VOIGHT_LAB=1 ./check P3-F01`. The tests on larger clusters are S01 to S04, see `scale-result.md`.

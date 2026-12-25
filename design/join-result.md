@@ -2,14 +2,14 @@
 
 ## Result
 
-**The join works on constructed input. It has not been shown for a real divergence, so Phase 1's exit criterion is not met.** One attribute, `orchestration.resource.key`, was enough. No second attribute and no schema for traces were needed.
+**The join works for a real divergence.** The record comes from `fixtures/seeds/seed-1/snapshot.json`, which was read from the live fixture on 25 December 2026 after a setting was changed on the broker. The trace is from our own client and was made afterwards. Earlier versions of this document said that no real divergence had been tried. That was out of date. One attribute, `orchestration.resource.key`, was enough. No second attribute and no schema for traces were needed.
 
 | Case | Input | Result |
 | --- | --- | --- |
 | Trace of the same topic | A constructed record, and a trace from the fixture's client | One match |
 | Trace of another topic | The same | No match |
 | Trace without the attribute | The same | No match, counted as `no key` |
-| A real divergence on a live topic | None. Clusters can be made in CI since 25 December 2026, and this was not tried on one | Not run |
+| A real divergence on a live topic | The record of seed 1, and traces from the fixture's client | One match, and none for the other topic |
 
 ## Who stamped the key
 

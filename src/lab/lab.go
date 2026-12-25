@@ -62,6 +62,7 @@ type Options struct {
 	Proxy   bool // put a proxy between the operators and the API server
 	Log     io.Writer
 	Empty   bool // install the operator only, and no Kafka cluster
+	K3s     bool // use k3s on this machine, and not kind. Only in CI
 }
 
 // Lab is one disposable cluster.
@@ -71,6 +72,7 @@ type Lab struct {
 	dir   string
 	log   io.Writer
 	nodes int
+	k3s   *exec.Cmd
 
 	Proxy    *Proxy
 	verifier *access.Client
@@ -95,7 +97,11 @@ func At(kubeconfig, runID string) (*Lab, error) {
 // New makes a cluster, and waits until the verifier finds nothing on it. After
 // an error nothing is left.
 func New(ctx context.Context, o Options) (_ *Lab, err error) {
-	for _, tool := range []string{"docker", "kind", "kubectl"} {
+	tools := []string{"docker", "kind", "kubectl"}
+	if o.K3s {
+		tools = []string{"k3s", "kubectl"}
+	}
+	for _, tool := range tools {
 		if _, err := exec.LookPath(tool); err != nil {
 			return nil, fmt.Errorf("%s: %w", tool, ErrTool)
 		}
@@ -120,7 +126,12 @@ func New(ctx context.Context, o Options) (_ *Lab, err error) {
 	}()
 
 	l.Say("making the cluster")
-	if _, err := run(ctx, l.config(), "kind", "create", "cluster", "--name", prefix+l.ID, "--image", nodeImage, "--kubeconfig", l.Path("admin"), "--wait", "5m", "--config", "-"); err != nil {
+	if o.K3s {
+		l.nodes = 0
+		if err := l.startK3s(ctx); err != nil {
+			return nil, err
+		}
+	} else if _, err := run(ctx, l.config(), "kind", "create", "cluster", "--name", prefix+l.ID, "--image", nodeImage, "--kubeconfig", l.Path("admin"), "--wait", "5m", "--config", "-"); err != nil {
 		return nil, err
 	}
 	// The mark goes on before anything else. This is the one write that cannot
@@ -176,6 +187,9 @@ func (l *Lab) Close() error {
 		_, err = run(ctx, nil, "kind", "delete", "cluster", "--name", prefix+l.ID, "--kubeconfig", l.Path("admin"))
 		l.Say("removed")
 	}
+	if l.k3s != nil {
+		l.stopK3s()
+	}
 	return errors.Join(err, os.RemoveAll(l.dir))
 }
 
@@ -206,6 +220,7 @@ func (l *Lab) machine(i int) string {
 const (
 	firstPort = 32200 // the bootstrap address. Broker n has the port after it plus n
 	ports     = 7
+	portsK3s  = 41 // nothing has to be forwarded into a container there
 )
 
 func (l *Lab) config() []byte {

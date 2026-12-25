@@ -1,0 +1,83 @@
+# One Kubernetes cluster over many machines of one run. See .github/mesh/mesh.py.
+# Every machine counts towards the free minutes for as long as the run lasts.
+name: mesh
+on:
+  push:
+    branches: ["mesh/*"] # the name says how many machines, such as mesh/5
+permissions:
+  contents: read
+  actions: read
+jobs:
+  size:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 2
+    outputs:
+      machines: ${{ steps.n.outputs.machines }}
+      total: ${{ steps.n.outputs.total }}
+    steps:
+      - id: n
+        run: |
+          n=${GITHUB_REF_NAME#mesh/}
+          [[ $n =~ ^[0-9]+$ ]] && [ "$n" -ge 2 ] && [ "$n" -le 19 ]
+          echo "total=$n" >>"$GITHUB_OUTPUT"
+          echo "machines=[$(seq -s, 0 $((n - 1)))]" >>"$GITHUB_OUTPUT"
+  machine:
+    needs: size
+    runs-on: ubuntu-24.04
+    timeout-minutes: 75
+    strategy:
+      fail-fast: false
+      matrix:
+        machine: ${{ fromJSON(needs.size.outputs.machines) }}
+    env:
+      MACHINE: ${{ matrix.machine }}
+      TOTAL: ${{ needs.size.outputs.total }}
+      GH_TOKEN: ${{ github.token }}
+    steps:
+      - uses: actions/checkout@v4
+      - name: Install WireGuard, k3s and kubectl
+        run: |
+          sudo apt-get -qq update && sudo apt-get -qq install -y wireguard-tools >/dev/null
+          mkdir -p "$HOME/bin" && cd "$HOME/bin"
+          base=https://github.com/k3s-io/k3s/releases/download/v1.37.4%2Bk3s1
+          curl -fsSLO "$base/k3s"
+          curl -fsSL "$base/sha256sum-amd64.txt" | grep ' k3s$' | sha256sum --check
+          curl -fsSLO https://dl.k8s.io/release/v1.37.0/bin/linux/amd64/kubectl
+          echo "$(curl -fsSL https://dl.k8s.io/release/v1.37.0/bin/linux/amd64/kubectl.sha256)  kubectl" | sha256sum --check
+          chmod +x k3s kubectl
+          echo "$HOME/bin" >>"$GITHUB_PATH"
+      - run: python3 .github/mesh/mesh.py address "$MACHINE"
+      - uses: actions/upload-artifact@v4
+        with: { name: "address-${{ matrix.machine }}", path: address.json, retention-days: 1 }
+      - run: python3 .github/mesh/mesh.py link "$MACHINE" "$TOTAL"
+      - uses: actions/upload-artifact@v4
+        with: { name: "links-${{ matrix.machine }}", path: links.json, retention-days: 1 }
+      - run: python3 .github/mesh/mesh.py choose "$MACHINE" "$TOTAL"
+      - if: env.ROLE == 'agent'
+        run: bash .github/mesh/agent.sh
+      - if: env.ROLE == 'server'
+        uses: actions/setup-go@v5
+        with: { go-version-file: go.mod }
+      - name: Check
+        if: env.ROLE == 'server'
+        env:
+          VOIGHT_LAB: "1"
+          VOIGHT_LAB_OUT: ${{ github.workspace }}/out
+        run: |
+          export VOIGHT_SIGNAL="$HOME/signal"
+          mkdir -p "$VOIGHT_SIGNAL"
+          (umask 077; openssl rand -hex 32 >"$HOME/token")
+          cp "$HOME/token" "$VOIGHT_SIGNAL/token"
+          # Only machines inside the private network can reach this.
+          python3 -m http.server 8000 --bind "$MY_IP" --directory "$VOIGHT_SIGNAL" >/dev/null 2>&1 &
+          export VOIGHT_K3S_MACHINES="$MACHINES"
+          export VOIGHT_K3S_ARGS="--token-file $HOME/token --node-name ci-$MACHINE --node-ip $MY_IP --advertise-address $MY_IP --flannel-iface wg0"
+          code=0
+          ./check S04 || code=$?
+          cat out/numbers.txt || true
+          touch "$VOIGHT_SIGNAL/done"
+          sleep 25
+          exit $code
+      - uses: actions/upload-artifact@v4
+        if: always() && env.ROLE == 'server'
+        with: { name: S04, path: out, if-no-files-found: ignore }

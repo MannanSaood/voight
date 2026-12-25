@@ -1,0 +1,44 @@
+{
+  "max_wait_seconds": 1800,
+  "operations": [
+    {
+      "id": "with-broker-kill",
+      "type": "config-change",
+      "target": {
+        "kind": "KafkaTopic",
+        "name": "topic-0000"
+      },
+      "arguments": {
+        "name": "retention.ms",
+        "value": "86406000"
+      },
+      "precondition": "retention.ms has another value",
+      "postcondition": "retention.ms has the new value on the brokers"
+    },
+    {
+      "id": "with-slow-isr",
+      "type": "config-change",
+      "target": {
+        "kind": "KafkaTopic",
+        "name": "topic-0000"
+      },
+      "arguments": {
+        "name": "retention.ms",
+        "value": "86407000"
+      },
+      "precondition": "retention.ms has another value",
+      "postcondition": "retention.ms has the new value on the brokers"
+    },
+    {
+      "id": "all-brokers",
+      "type": "rolling-restart",
+      "target": {
+        "kind": "Kafka",
+        "name": "my-cluster"
+      },
+      "arguments": {},
+      "precondition": "every broker is ready",
+      "postcondition": "every broker has restarted and is ready"
+    }
+  ]
+}

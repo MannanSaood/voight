@@ -396,13 +396,32 @@ func (c *Client) DescribeGroups(ctx context.Context) snapshot.Maybe[[]snapshot.G
 	classic, _ := c.kafka.DescribeGroups(ctx, names...) // each group carries its own error
 	offsets := c.kafka.FetchManyOffsets(ctx, names...)
 
+	// The rest are asked for in one request. One at a time, many groups on a distant
+	// cluster would not fit in the time limit.
+	isClassic := func(name string) bool { d, ok := classic[name]; return ok && d.Err == nil && d.State != "Dead" }
+	isRefused := func(name string) bool {
+		d, ok := classic[name]
+		return ok && d.Err != nil && why(d.Err, "x").Reason() == graph.Permission
+	}
+	var rest []string
+	for _, name := range names {
+		if !isClassic(name) && !isRefused(name) {
+			rest = append(rest, name)
+		}
+	}
+	newer := kadm.DescribedConsumerGroups{}
+	var newerErr error
+	if len(rest) > 0 { // an empty request would mean every group
+		newer, newerErr = c.kafka.DescribeConsumerGroups(ctx, rest...)
+	}
+
 	slices.Sort(names)
 	for _, name := range names {
 		g := snapshot.Group{Name: name, State: unknown(graph.Unreachable, "state of group "+name), Members: snapshot.Not[[]snapshot.Member](unknown(graph.Unreachable, "members of group "+name))}
 		assigned := kadm.TopicsSet{}
-		d, ok := classic[name]
+		d := classic[name]
 		switch {
-		case ok && d.Err == nil && d.State != "Dead":
+		case isClassic(name):
 			g.State = known(d.State, "Kafka DescribeGroups")
 			members := []snapshot.Member{}
 			for _, m := range d.Members {
@@ -410,11 +429,18 @@ func (c *Client) DescribeGroups(ctx context.Context) snapshot.Maybe[[]snapshot.G
 			}
 			g.Members = snapshot.Got(members)
 			assigned = d.AssignedPartitions()
-		case ok && d.Err != nil && why(d.Err, "x").Reason() == graph.Permission:
+		case isRefused(name):
 			g.State, g.Members = why(d.Err, "state of group "+name), snapshot.Not[[]snapshot.Member](why(d.Err, "members of group "+name))
 		default:
-			newer, err := c.kafka.DescribeConsumerGroups(ctx, name)
 			n, ok := newer[name]
+			err := newerErr
+			if ok {
+				err = nil
+			} else if err != nil { // one refused group can hide the others of its broker
+				var one kadm.DescribedConsumerGroups
+				one, err = c.kafka.DescribeConsumerGroups(ctx, name)
+				n, ok = one[name]
+			}
 			if ok && n.Err != nil {
 				err = n.Err
 			}

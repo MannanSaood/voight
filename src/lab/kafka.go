@@ -54,6 +54,12 @@ func (l *Lab) newAdmin() (*Admin, error) {
 
 func (a *Admin) close() { a.c.Close() }
 
+// Direct returns the connection itself, for changes that no resource declares. The
+// mark is looked for now, and not again for each write.
+func (a *Admin) Direct(ctx context.Context) (*kadm.Client, error) {
+	return a.Client, a.lab.guard(ctx)
+}
+
 // Reassign moves one partition.
 func (a *Admin) Reassign(ctx context.Context, topic string, partition int32, replicas []int32) error {
 	if err := a.lab.guard(ctx); err != nil {
