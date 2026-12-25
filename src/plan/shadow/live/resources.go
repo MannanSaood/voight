@@ -92,6 +92,8 @@ func Resources(p *build.Plan, s *snapshot.Snapshot) ([]map[string]any, []shadow.
 		if roles, _ := pool["roles"].([]any); len(roles) > 0 && roles[0] == "broker" {
 			pool["replicas"] = brokers
 		}
+		// An upgrade restarts every pod, and temporary storage is then empty.
+		pool["storage"] = map[string]any{"type": "jbod", "volumes": []any{map[string]any{"id": 0, "type": "persistent-claim", "size": "1Gi", "deleteClaim": true, "kraftMetadata": "shared"}}}
 		out = append(out, r)
 	}
 	out = append(out, resource("Kafka", name, spec))

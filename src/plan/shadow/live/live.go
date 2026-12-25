@@ -221,8 +221,12 @@ func (r *run) judge(ctx context.Context, s build.Step) (*checkpoint.Result, erro
 		}
 		return x, err
 	}, limit, 5*time.Second, time.Now)
-	if err != nil || last == nil {
+	if err != nil {
 		return cp, err
+	}
+	cp.Messages(r.acked, r.ReadAll(ctx, lab.DriverTopic))
+	if last == nil {
+		return cp, nil
 	}
 	return cp, r.records(last)
 }

@@ -62,6 +62,34 @@ func Read(b []byte) (*Result, error) {
 	return &r, contract.Decode("checkpoint.schema.json", b, &r)
 }
 
+// Messages looks for the test messages, which Verify does not read. A cluster that
+// lost everything can look right, because the Topic Operator makes the topics again.
+// This never makes a result better.
+func (r *Result) Messages(written []string, found snapshot.Maybe[[]string]) {
+	got, _, ok := found.Get()
+	if !ok {
+		if r.Result == Met {
+			r.Result = Unknown
+		}
+		r.Reasons = append(r.Reasons, "the test messages could not be read")
+		return
+	}
+	there := map[string]bool{}
+	for _, id := range got {
+		there[id] = true
+	}
+	gone := 0
+	for _, id := range written {
+		if !there[id] {
+			gone++
+		}
+	}
+	if gone > 0 {
+		r.Result = NotMet
+		r.Reasons = append(r.Reasons, fmt.Sprintf("%d of %d test messages are gone", gone, len(written)))
+	}
+}
+
 // State is the shadow at one moment. Versions holds what the shadow runner saw
 // itself, because a snapshot has no running version of Kafka or Kubernetes.
 type State struct {

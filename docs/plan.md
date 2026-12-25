@@ -33,7 +33,8 @@ bin/plan shadow --plan plan.json --from-snapshot snapshot.json --out <empty dire
 This needs Linux with Docker, kind and kubectl, and about 6 GB of free memory.
 
 - Give it the snapshot that the plan was built from.
-- After each step, Verify must find no difference, the new version must run, and every client must still trust its listener.
+- After each step, Verify must find no difference, the new version must run, and every client must still trust its listener. The test messages must also still be there.
+- The shadow keeps its data when a pod restarts. If your cluster uses `ephemeral` storage, the shadow does not show what you would lose: an upgrade of Strimzi restarts every pod. The snapshot has no storage type, so Plan cannot warn you.
 - `--with-rollback` also runs each reversible step back, compares, and runs it forward again.
 - `--max-wait` is for a step whose bound is not known.
 - The shadow is smaller than your cluster. `shadow.json` lists how, and the report repeats it.
