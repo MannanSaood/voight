@@ -7,10 +7,10 @@ import (
 	"strconv"
 	"strings"
 
-	"totem/src/checks/identity"
-	"totem/src/graph"
-	"totem/src/plan/facts"
-	"totem/src/plan/refuse"
+	"voight/src/checks/identity"
+	"voight/src/graph"
+	"voight/src/plan/facts"
+	"voight/src/plan/refuse"
 )
 
 type edge = identity.Edge

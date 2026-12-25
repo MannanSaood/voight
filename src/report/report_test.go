@@ -7,10 +7,10 @@ import (
 	"testing"
 	"time"
 
-	"totem/src/graph"
-	"totem/src/report"
-	"totem/src/snapshot"
-	"totem/tests/fixture"
+	"voight/src/graph"
+	"voight/src/report"
+	"voight/src/snapshot"
+	"voight/tests/fixture"
 )
 
 func build(t *testing.T, s *snapshot.Snapshot, o report.Options) *report.Report {

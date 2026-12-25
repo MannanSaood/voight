@@ -1,0 +1,62 @@
+[
+  {
+    "id": "api-conflict",
+    "type": "api-conflict",
+    "at": {
+      "operation": "with-api-conflict",
+      "when": "before"
+    },
+    "duration_seconds": 40,
+    "arguments": {}
+  },
+  {
+    "id": "api-throttle",
+    "type": "api-throttle",
+    "at": {
+      "operation": "with-api-throttle",
+      "when": "before"
+    },
+    "duration_seconds": 40,
+    "arguments": {}
+  },
+  {
+    "id": "api-timeout",
+    "type": "api-timeout",
+    "at": {
+      "operation": "with-api-timeout",
+      "when": "before"
+    },
+    "duration_seconds": 60,
+    "arguments": {}
+  },
+  {
+    "id": "watch-drop",
+    "type": "watch-drop",
+    "at": {
+      "operation": "with-watch-drop",
+      "when": "before"
+    },
+    "duration_seconds": 40,
+    "arguments": {}
+  },
+  {
+    "id": "webhook-fail",
+    "type": "webhook-fail",
+    "at": {
+      "operation": "with-webhook-fail",
+      "when": "before"
+    },
+    "duration_seconds": 60,
+    "arguments": {}
+  },
+  {
+    "id": "lease-expire",
+    "type": "lease-expire",
+    "at": {
+      "operation": "with-lease-expire",
+      "when": "before"
+    },
+    "duration_seconds": 60,
+    "arguments": {}
+  }
+]

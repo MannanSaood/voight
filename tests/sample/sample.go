@@ -7,11 +7,11 @@ import (
 	"encoding/json"
 	"testing"
 
-	"totem/contracts"
-	"totem/src/adapters/strimzi"
-	"totem/src/conformance"
-	"totem/src/report"
-	"totem/src/snapshot"
+	"voight/contracts"
+	"voight/src/adapters/strimzi"
+	"voight/src/conformance"
+	"voight/src/report"
+	"voight/src/snapshot"
 )
 
 func Output(t *testing.T, s *snapshot.Snapshot) conformance.Input {

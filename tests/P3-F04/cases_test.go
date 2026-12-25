@@ -11,14 +11,14 @@ import (
 	"testing"
 	"time"
 
-	"totem/src/bound"
-	"totem/src/replay/detectability"
-	"totem/src/replay/invariants"
-	"totem/src/report"
-	"totem/src/snapshot"
-	"totem/src/watch"
-	"totem/tests/contract"
-	"totem/tests/fixture"
+	"voight/src/bound"
+	"voight/src/replay/detectability"
+	"voight/src/replay/invariants"
+	"voight/src/report"
+	"voight/src/snapshot"
+	"voight/src/watch"
+	"voight/tests/contract"
+	"voight/tests/fixture"
 )
 
 const interval = 10 * time.Second

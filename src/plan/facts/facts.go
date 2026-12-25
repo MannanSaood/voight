@@ -10,9 +10,9 @@ import (
 	"strconv"
 	"strings"
 
-	"totem/src/checks/finding"
-	"totem/src/contract"
-	"totem/src/graph"
+	"voight/src/checks/finding"
+	"voight/src/contract"
+	"voight/src/graph"
 )
 
 const (

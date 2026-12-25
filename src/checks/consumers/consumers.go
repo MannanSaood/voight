@@ -12,11 +12,11 @@ import (
 	"strings"
 	"time"
 
-	"totem/src/checks/finding"
-	"totem/src/checks/identity"
-	"totem/src/graph"
-	"totem/src/record"
-	"totem/src/snapshot"
+	"voight/src/checks/finding"
+	"voight/src/checks/identity"
+	"voight/src/graph"
+	"voight/src/record"
+	"voight/src/snapshot"
 )
 
 // Within this time of a rotation, a start time proves nothing: clocks differ,

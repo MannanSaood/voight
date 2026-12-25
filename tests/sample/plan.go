@@ -5,13 +5,13 @@ import (
 	"testing"
 	"time"
 
-	corpus "totem/facts"
-	"totem/src/graph"
-	"totem/src/plan/build"
-	"totem/src/plan/facts"
-	"totem/src/snapshot"
-	"totem/tests/contract"
-	"totem/tests/fixture"
+	corpus "voight/facts"
+	"voight/src/graph"
+	"voight/src/plan/build"
+	"voight/src/plan/facts"
+	"voight/src/snapshot"
+	"voight/tests/contract"
+	"voight/tests/fixture"
 )
 
 // Facts is the real corpus, without the facts that are named.

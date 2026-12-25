@@ -1,0 +1,47 @@
+{
+  "max_wait_seconds": 1200,
+  "operations": [
+    {
+      "id": "with-api-conflict",
+      "type": "config-change",
+      "target": {
+        "kind": "KafkaTopic",
+        "name": "orders"
+      },
+      "arguments": {
+        "name": "retention.ms",
+        "value": "86400000"
+      },
+      "precondition": "retention.ms has another value",
+      "postcondition": "retention.ms has the new value on the brokers"
+    },
+    {
+      "id": "with-api-throttle",
+      "type": "config-change",
+      "target": {
+        "kind": "KafkaTopic",
+        "name": "orders"
+      },
+      "arguments": {
+        "name": "retention.ms",
+        "value": "86401000"
+      },
+      "precondition": "retention.ms has another value",
+      "postcondition": "retention.ms has the new value on the brokers"
+    },
+    {
+      "id": "with-api-timeout",
+      "type": "config-change",
+      "target": {
+        "kind": "KafkaTopic",
+        "name": "orders"
+      },
+      "arguments": {
+        "name": "retention.ms",
+        "value": "86402000"
+      },
+      "precondition": "retention.ms has another value",
+      "postcondition": "retention.ms has the new value on the brokers"
+    }
+  ]
+}

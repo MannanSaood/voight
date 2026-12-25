@@ -10,15 +10,15 @@ import (
 	"slices"
 	"time"
 
-	"totem/src/checks/finding"
-	"totem/src/checks/identity"
-	"totem/src/contract"
-	"totem/src/graph"
-	"totem/src/plan/build"
-	"totem/src/plan/facts"
-	"totem/src/report"
-	"totem/src/snapshot"
-	"totem/src/unverifiable"
+	"voight/src/checks/finding"
+	"voight/src/checks/identity"
+	"voight/src/contract"
+	"voight/src/graph"
+	"voight/src/plan/build"
+	"voight/src/plan/facts"
+	"voight/src/report"
+	"voight/src/snapshot"
+	"voight/src/unverifiable"
 )
 
 const (
@@ -60,6 +60,34 @@ type Result struct {
 func Read(b []byte) (*Result, error) {
 	var r Result
 	return &r, contract.Decode("checkpoint.schema.json", b, &r)
+}
+
+// Messages looks for the test messages, which Verify does not read. A cluster that
+// lost everything can look right, because the Topic Operator makes the topics again.
+// This never makes a result better.
+func (r *Result) Messages(written []string, found snapshot.Maybe[[]string]) {
+	got, _, ok := found.Get()
+	if !ok {
+		if r.Result == Met {
+			r.Result = Unknown
+		}
+		r.Reasons = append(r.Reasons, "the test messages could not be read")
+		return
+	}
+	there := map[string]bool{}
+	for _, id := range got {
+		there[id] = true
+	}
+	gone := 0
+	for _, id := range written {
+		if !there[id] {
+			gone++
+		}
+	}
+	if gone > 0 {
+		r.Result = NotMet
+		r.Reasons = append(r.Reasons, fmt.Sprintf("%d of %d test messages are gone", gone, len(written)))
+	}
 }
 
 // State is the shadow at one moment. Versions holds what the shadow runner saw

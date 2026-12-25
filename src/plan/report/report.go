@@ -13,14 +13,14 @@ import (
 	"slices"
 	"strings"
 
-	"totem/src/graph"
-	"totem/src/plan/build"
-	"totem/src/plan/checkpoint"
-	"totem/src/plan/facts"
-	"totem/src/plan/rollback"
-	"totem/src/plan/shadow"
-	"totem/src/strictjson"
-	"totem/src/unverifiable"
+	"voight/src/graph"
+	"voight/src/plan/build"
+	"voight/src/plan/checkpoint"
+	"voight/src/plan/facts"
+	"voight/src/plan/rollback"
+	"voight/src/plan/shadow"
+	"voight/src/strictjson"
+	"voight/src/unverifiable"
 )
 
 const missing = "missing"

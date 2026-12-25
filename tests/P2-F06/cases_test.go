@@ -6,10 +6,10 @@ import (
 	"testing"
 	"time"
 
-	"totem/src/checks/replication"
-	"totem/src/graph"
-	"totem/src/snapshot"
-	"totem/tests/fixture"
+	"voight/src/checks/replication"
+	"voight/src/graph"
+	"voight/src/snapshot"
+	"voight/tests/fixture"
 )
 
 func TestCases(t *testing.T) {

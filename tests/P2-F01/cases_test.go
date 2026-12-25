@@ -11,10 +11,10 @@ import (
 	"testing"
 	"time"
 
-	"totem/src/graph"
-	"totem/src/snapshot"
-	"totem/tests/contract"
-	"totem/tests/fixture"
+	"voight/src/graph"
+	"voight/src/snapshot"
+	"voight/tests/contract"
+	"voight/tests/fixture"
 )
 
 func TestCases(t *testing.T) {

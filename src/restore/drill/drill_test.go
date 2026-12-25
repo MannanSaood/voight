@@ -7,7 +7,7 @@ import (
 	"testing"
 	"time"
 
-	"totem/src/restore/drill"
+	"voight/src/restore/drill"
 )
 
 type lab struct {

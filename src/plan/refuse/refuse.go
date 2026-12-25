@@ -3,8 +3,8 @@
 package refuse
 
 import (
-	"totem/src/graph"
-	"totem/src/plan/facts"
+	"voight/src/graph"
+	"voight/src/plan/facts"
 )
 
 // Reason is one entry of a plan's reasons. A refusal always names its fact.

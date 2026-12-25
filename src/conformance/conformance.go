@@ -12,8 +12,8 @@ import (
 	"slices"
 	"strings"
 
-	"totem/src/graph"
-	"totem/src/record"
+	"voight/src/graph"
+	"voight/src/record"
 )
 
 const (

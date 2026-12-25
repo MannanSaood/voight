@@ -6,7 +6,7 @@ import (
 	"os"
 	"path/filepath"
 
-	"totem/src/contract"
+	"voight/src/contract"
 )
 
 // Matches checks a document against a contract file.

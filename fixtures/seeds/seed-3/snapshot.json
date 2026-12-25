@@ -215,7 +215,7 @@
         }
       },
       {
-        "name": "totem-verifier",
+        "name": "voight-verifier",
         "generation": {
           "state": "known",
           "value": 5,
@@ -2013,7 +2013,7 @@
         "host": "*"
       },
       {
-        "principal": "User:CN=totem-verifier",
+        "principal": "User:CN=voight-verifier",
         "permission": "ALLOW",
         "operation": "DESCRIBE",
         "resource_type": "CLUSTER",
@@ -2040,7 +2040,7 @@
         "host": "*"
       },
       {
-        "principal": "User:CN=totem-verifier",
+        "principal": "User:CN=voight-verifier",
         "permission": "ALLOW",
         "operation": "DESCRIBE",
         "resource_type": "GROUP",
@@ -2049,7 +2049,7 @@
         "host": "*"
       },
       {
-        "principal": "User:CN=totem-verifier",
+        "principal": "User:CN=voight-verifier",
         "permission": "ALLOW",
         "operation": "DESCRIBE_CONFIGS",
         "resource_type": "TOPIC",
@@ -2058,7 +2058,7 @@
         "host": "*"
       },
       {
-        "principal": "User:CN=totem-verifier",
+        "principal": "User:CN=voight-verifier",
         "permission": "ALLOW",
         "operation": "DESCRIBE",
         "resource_type": "TOPIC",

@@ -1,6 +1,6 @@
 // Package p2f02 holds the acceptance cases for P2-F02. Each seed is created on
 // the live cluster, taken as far as its failure, and undone. It takes hours.
-// With TOTEM_RECORD set, the snapshots in fixtures/ are written as well.
+// With VOIGHT_RECORD set, the snapshots in fixtures/ are written as well.
 package p2f02
 
 import (
@@ -14,13 +14,13 @@ import (
 	"testing"
 	"time"
 
-	"totem/src/snapshot"
-	"totem/tests/fixture"
+	"voight/src/snapshot"
+	"voight/tests/fixture"
 )
 
 func TestCases(t *testing.T) {
 	var healthy *snapshot.Snapshot
-	if os.Getenv("TOTEM_FIXTURE") != "" {
+	if os.Getenv("VOIGHT_FIXTURE") != "" {
 		healthy = fixture.Take(t)
 		for _, x := range shape(t, healthy) {
 			if strings.HasPrefix(x, unread) {

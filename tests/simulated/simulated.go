@@ -11,10 +11,10 @@ import (
 	"testing"
 	"time"
 
-	"totem/src/graph"
-	"totem/src/replay"
-	"totem/src/snapshot"
-	"totem/tests/fixture"
+	"voight/src/graph"
+	"voight/src/replay"
+	"voight/src/snapshot"
+	"voight/tests/fixture"
 )
 
 type Cluster struct {
@@ -85,6 +85,10 @@ func (c *Cluster) StartFault(_ context.Context, f replay.Fault, target string) e
 		return c.Start(f)
 	}
 	return nil
+}
+
+func (c *Cluster) Candidates(_ context.Context, _ replay.Fault, brokers []string) ([]string, error) {
+	return brokers, nil
 }
 
 func (c *Cluster) StopFault(ctx context.Context, f replay.Fault) (graph.Fact, error) {

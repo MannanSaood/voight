@@ -9,11 +9,11 @@ import (
 	"fmt"
 	"time"
 
-	"totem/src/checks/finding"
-	"totem/src/contract"
-	"totem/src/graph"
-	"totem/src/plan/build"
-	"totem/src/snapshot"
+	"voight/src/checks/finding"
+	"voight/src/contract"
+	"voight/src/graph"
+	"voight/src/plan/build"
+	"voight/src/snapshot"
 )
 
 const (
@@ -98,7 +98,7 @@ func Differences(s *snapshot.Snapshot) []Difference {
 	return []Difference{
 		{"machines", unread("number of nodes"), here("one machine"), "whether brokers survive the loss of a node, and how long a rolling restart takes"},
 		{"brokers", brokers, unread("number of brokers in the shadow"), "how long a rolling restart takes"},
-		{"storage", unread("storage class"), here("local disk"), "how volumes are attached again, and how fast"},
+		{"storage", unread("storage class"), here("local disk, kept when a pod restarts"), "whether messages survive a restart of every pod, which temporary storage does not give, and how volumes are attached again"},
 		{"load", unread("load"), here("almost none"), "whether clients notice a restart, and how long replicas take to catch up"},
 		{"network policy", unread("network policies"), here("none"), "whether a component can still reach another after the upgrade"},
 		{"data volume", unread("data volume"), here("a small test set"), "how long replicas take to catch up"},

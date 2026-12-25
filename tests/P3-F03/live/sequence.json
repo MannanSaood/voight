@@ -1,0 +1,16 @@
+{
+  "max_wait_seconds": 1200,
+  "operations": [
+    {
+      "id": "all-brokers",
+      "type": "rolling-restart",
+      "target": {
+        "kind": "Kafka",
+        "name": "my-cluster"
+      },
+      "arguments": {},
+      "precondition": "every broker is ready",
+      "postcondition": "every broker has restarted and is ready"
+    }
+  ]
+}

@@ -11,10 +11,10 @@ import (
 	"testing"
 	"time"
 
-	"totem/src/graph"
-	"totem/src/ledger"
-	"totem/src/record"
-	"totem/tests/contract"
+	"voight/src/graph"
+	"voight/src/ledger"
+	"voight/src/record"
+	"voight/tests/contract"
 )
 
 const ledgerContract = "../../contracts/ledger.schema.json"

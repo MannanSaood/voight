@@ -7,8 +7,8 @@ import (
 	"fmt"
 	"time"
 
-	"totem/src/contract"
-	"totem/src/replay"
+	"voight/src/contract"
+	"voight/src/replay"
 )
 
 const (

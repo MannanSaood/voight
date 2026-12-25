@@ -1,0 +1,19 @@
+{
+  "max_wait_seconds": 300,
+  "operations": [
+    {
+      "id": "bad-setting",
+      "type": "config-change",
+      "target": {
+        "kind": "KafkaTopic",
+        "name": "orders"
+      },
+      "arguments": {
+        "name": "retention.ms",
+        "value": "-5"
+      },
+      "precondition": "retention.ms has another value",
+      "postcondition": "retention.ms is -5 on the brokers, which Kafka refuses"
+    }
+  ]
+}

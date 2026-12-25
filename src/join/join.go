@@ -11,7 +11,7 @@ import (
 	"maps"
 	"slices"
 
-	"totem/src/record"
+	"voight/src/record"
 )
 
 // ErrTraces means that the input is not OTLP JSON, with one object on each line.

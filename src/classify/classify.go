@@ -8,12 +8,12 @@ import (
 	"strings"
 	"time"
 
-	"totem/src/bound"
-	"totem/src/checks/finding"
-	"totem/src/graph"
-	"totem/src/ledger"
-	"totem/src/record"
-	"totem/src/snapshot"
+	"voight/src/bound"
+	"voight/src/checks/finding"
+	"voight/src/graph"
+	"voight/src/ledger"
+	"voight/src/record"
+	"voight/src/snapshot"
 )
 
 // ErrField means that a check wrote a field that has no operation.

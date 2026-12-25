@@ -13,15 +13,15 @@ import (
 	"strings"
 	"time"
 
-	"totem/src/checks/finding"
-	"totem/src/graph"
-	"totem/src/record"
-	"totem/src/replay"
-	"totem/src/restore/drill"
-	"totem/src/restore/equivalence"
-	"totem/src/snapshot"
-	"totem/src/strictjson"
-	"totem/src/unverifiable"
+	"voight/src/checks/finding"
+	"voight/src/graph"
+	"voight/src/record"
+	"voight/src/replay"
+	"voight/src/restore/drill"
+	"voight/src/restore/equivalence"
+	"voight/src/snapshot"
+	"voight/src/strictjson"
+	"voight/src/unverifiable"
 )
 
 const (

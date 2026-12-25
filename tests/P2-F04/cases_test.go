@@ -5,11 +5,11 @@ package p2f04
 import (
 	"testing"
 
-	"totem/src/checks/acls"
-	"totem/src/checks/finding"
-	"totem/src/graph"
-	"totem/src/snapshot"
-	"totem/tests/fixture"
+	"voight/src/checks/acls"
+	"voight/src/checks/finding"
+	"voight/src/graph"
+	"voight/src/snapshot"
+	"voight/tests/fixture"
 )
 
 func TestCases(t *testing.T) {

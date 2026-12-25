@@ -9,11 +9,11 @@ import (
 	"slices"
 	"strings"
 
-	"totem/contracts"
-	"totem/src/checks/finding"
-	"totem/src/graph"
-	"totem/src/record"
-	"totem/src/snapshot"
+	"voight/contracts"
+	"voight/src/checks/finding"
+	"voight/src/graph"
+	"voight/src/record"
+	"voight/src/snapshot"
 )
 
 // Entry is one row of contracts/coverage.json. A path that ends in .* stands

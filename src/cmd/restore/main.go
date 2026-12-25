@@ -1,17 +1,21 @@
-// Command restore compares and reports on a drill. It cannot create a cluster
-// yet, so drill and run check their input and end with exit code 2.
+// Command restore runs a restore drill on disposable clusters that it makes
+// itself, compares and reports. See docs/restore.md.
 package main
 
 import (
+	"context"
 	"errors"
 	"flag"
 	"fmt"
 	"io"
 	"os"
+	"os/signal"
+	"syscall"
 
-	"totem/src/restore/drill"
-	"totem/src/restore/equivalence"
-	"totem/src/restore/report"
+	"voight/src/restore/drill"
+	"voight/src/restore/drill/live"
+	"voight/src/restore/equivalence"
+	"voight/src/restore/report"
 )
 
 const (
@@ -23,17 +27,17 @@ const (
   restore report  --run <directory>`
 )
 
-var errNoCluster = errors.New("the input is valid, but this version cannot create a disposable cluster. Nothing was run, and no other cluster was used")
-
 func main() {
-	code, err := run(os.Args[1:], os.Stdout, os.Stderr)
+	ctx, stop := signal.NotifyContext(context.Background(), os.Interrupt, syscall.SIGTERM)
+	code, err := run(ctx, os.Args[1:], os.Stdout, os.Stderr)
+	stop()
 	if err != nil {
 		fmt.Fprintln(os.Stderr, "restore:", err)
 	}
 	os.Exit(code)
 }
 
-func run(args []string, stdout, stderr io.Writer) (int, error) {
+func run(ctx context.Context, args []string, stdout, stderr io.Writer) (int, error) {
 	if len(args) == 0 {
 		return noResult, errors.New(usage)
 	}
@@ -53,10 +57,20 @@ func run(args []string, stdout, stderr io.Writer) (int, error) {
 		if err != nil {
 			return noResult, err
 		}
-		if _, err := drill.Read(b); err != nil {
+		f, err := drill.Read(b)
+		if err != nil {
 			return noResult, err
 		}
-		return noResult, errNoCluster
+		code, err := live.Run(ctx, f, *out, stderr)
+		if err != nil || args[0] == "drill" {
+			return code, err
+		}
+		r, err := report.Write(*out)
+		if err != nil {
+			return noResult, err
+		}
+		fmt.Fprint(stdout, r.Page())
+		return r.ExitCode(), nil
 
 	case "compare", "report":
 		dir := fs.String("run", "", "the output directory of a drill")

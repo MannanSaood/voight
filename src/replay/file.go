@@ -11,10 +11,10 @@ import (
 	"slices"
 	"strings"
 
-	"totem/src/contract"
-	"totem/src/graph"
-	"totem/src/replay/detectability"
-	"totem/src/replay/invariants"
+	"voight/src/contract"
+	"voight/src/graph"
+	"voight/src/replay/detectability"
+	"voight/src/replay/invariants"
 )
 
 var (
@@ -52,6 +52,29 @@ func (v Versions) Check() error {
 		if value, _ := v.Images[name].Value(); !digest.MatchString(fmt.Sprint(value)) {
 			bad = append(bad, "digest of image "+name)
 		}
+	}
+	if len(bad) > 0 {
+		return fmt.Errorf("%w: %s", ErrVersion, strings.Join(bad, ", "))
+	}
+	return nil
+}
+
+// Same says whether another run used the same versions. An image that the
+// platform chose by a tag can change behind it, and then the run is another one.
+func (v Versions) Same(got Versions) error {
+	var bad []string
+	differs := func(name string, a, b graph.Fact) {
+		x, _ := a.Value()
+		y, _ := b.Value()
+		if x != y {
+			bad = append(bad, fmt.Sprintf("%s was %v and is %v", name, x, y))
+		}
+	}
+	differs("kubernetes", v.Kubernetes, got.Kubernetes)
+	differs("strimzi", v.Strimzi, got.Strimzi)
+	differs("kafka", v.Kafka, got.Kafka)
+	for _, name := range slices.Sorted(maps.Keys(v.Images)) {
+		differs("image "+name, v.Images[name], got.Images[name])
 	}
 	if len(bad) > 0 {
 		return fmt.Errorf("%w: %s", ErrVersion, strings.Join(bad, ", "))
@@ -200,6 +223,31 @@ func noSecret(path string, v any) error {
 		}
 	}
 	return nil
+}
+
+// ReadStart reads the resources that a run begins with, and refuses the same
+// things as Read.
+func ReadStart(data []byte) ([]map[string]any, error) {
+	var resources []any
+	if err := json.Unmarshal(data, &resources); err != nil {
+		return nil, err
+	}
+	unread := graph.Fact{}
+	if f, err := graph.Unknown(graph.NotProbed, "version"); err != nil {
+		return nil, err
+	} else {
+		unread = f
+	}
+	b, err := json.Marshal(map[string]any{"run_seed": 0, "start": resources,
+		"versions": Versions{Kubernetes: unread, Strimzi: unread, Kafka: unread, Images: map[string]graph.Fact{}}})
+	if err != nil {
+		return nil, err
+	}
+	var s Start
+	if err := contract.Decode("run.schema.json", b, &s); err != nil {
+		return nil, err
+	}
+	return s.Resources, noSecret("start", resources)
 }
 
 // Reproduced says whether a repeated run gave the expected outcome. An outcome

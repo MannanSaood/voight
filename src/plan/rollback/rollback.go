@@ -6,15 +6,15 @@ import (
 	"fmt"
 	"slices"
 
-	"totem/src/contract"
-	"totem/src/graph"
-	"totem/src/plan/build"
-	"totem/src/plan/checkpoint"
-	"totem/src/plan/facts"
-	"totem/src/record"
-	"totem/src/restore/equivalence"
-	"totem/src/snapshot"
-	"totem/src/unverifiable"
+	"voight/src/contract"
+	"voight/src/graph"
+	"voight/src/plan/build"
+	"voight/src/plan/checkpoint"
+	"voight/src/plan/facts"
+	"voight/src/record"
+	"voight/src/restore/equivalence"
+	"voight/src/snapshot"
+	"voight/src/unverifiable"
 )
 
 const (

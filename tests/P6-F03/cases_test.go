@@ -1,5 +1,6 @@
 // Package p6f03 holds the acceptance cases for P6-F03. They use the files of a
-// handwritten drill and the real command. No drill has been run on a cluster.
+// handwritten drill and the real command. One runs a drill on disposable
+// clusters.
 package p6f03
 
 import (
@@ -10,13 +11,14 @@ import (
 	"strings"
 	"testing"
 
-	"totem/src/graph"
-	"totem/src/replay"
-	"totem/src/restore/drill"
-	"totem/src/snapshot"
-	"totem/tests/contract"
-	"totem/tests/fixture"
-	"totem/tests/sample"
+	"voight/src/graph"
+	"voight/src/replay"
+	"voight/src/restore/drill"
+	"voight/src/snapshot"
+	"voight/tests/contract"
+	"voight/tests/fixture"
+	"voight/tests/live"
+	"voight/tests/sample"
 )
 
 func TestCases(t *testing.T) {
@@ -24,7 +26,15 @@ func TestCases(t *testing.T) {
 	if out, err := exec.Command("go", "build", "-o", bin, "../../src/cmd/restore").CombinedOutput(); err != nil {
 		t.Fatalf("%v: %s", err, out)
 	}
-	fixture.Live(t, "end-to-end-restored")
+	t.Run("end-to-end-restored", func(t *testing.T) {
+		live.Needed(t)
+		dir := live.Dir(t, "drill")
+		code, page := live.Build(t, "restore").Run(t, "run", "--file", "tests/P6-F01/live/drill.json", "--out", dir)
+		if code != 0 {
+			t.Fatalf("exit %d", code)
+		}
+		contains(t, page, "# Restore drill: restored", "Differences: 0", "10 messages that were written after the backup are gone")
+	})
 
 	t.Run("missing-acl-not-restored", func(t *testing.T) {
 		after := sample.Restored()

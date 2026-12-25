@@ -11,7 +11,7 @@ cd "$(dirname "$0")"
 for tool in docker kind kubectl; do
   command -v "$tool" >/dev/null || { echo "up: $tool is not installed" >&2; exit 2; }
 done
-name=totem-fixture
+name=voight-fixture
 image=kindest/node:v1.37.0@sha256:a1ed56cfb0e7b93589bdf97c8cd566405a265939e3620fc4f5de89adff580ae5
 umask 077
 mkdir -p .state
@@ -55,8 +55,8 @@ admin rollout status deployment/consumer --timeout=5m
 
 secret() { admin get secret "$1" -o "jsonpath={.data.$2}" | base64 -d >".state/$3"; }
 secret my-cluster-cluster-ca-cert 'ca\.crt' ca.crt
-secret totem-verifier 'user\.crt' verifier.crt
-secret totem-verifier 'user\.key' verifier.key
+secret voight-verifier 'user\.crt' verifier.crt
+secret voight-verifier 'user\.key' verifier.key
 # Under WSL the tests run on Windows, and need Windows paths.
 dir=$PWD
 if command -v wslpath >/dev/null; then dir=$(wslpath -m "$PWD"); fi
@@ -68,6 +68,6 @@ JSON
 cp .state/admin.kubeconfig .state/verifier.kubeconfig
 v() { kubectl --kubeconfig .state/verifier.kubeconfig config "$@" >/dev/null; }
 v unset users
-v set-credentials verifier --token="$(admin create token totem-verifier --duration=24h)"
+v set-credentials verifier --token="$(admin create token voight-verifier --duration=24h)"
 v set-context "kind-$name" --user=verifier --namespace=kafka
 echo "The cluster is ready."

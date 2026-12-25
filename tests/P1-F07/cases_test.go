@@ -9,11 +9,11 @@ import (
 	"strings"
 	"testing"
 
-	"totem/src/join"
-	"totem/src/record"
-	"totem/src/report"
-	"totem/tests/contract"
-	"totem/tests/fixture"
+	"voight/src/join"
+	"voight/src/record"
+	"voight/src/report"
+	"voight/tests/contract"
+	"voight/tests/fixture"
 )
 
 func TestCases(t *testing.T) {

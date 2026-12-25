@@ -1,5 +1,6 @@
 // Package p3f05 holds the acceptance cases for P3-F05. They save and read real
-// files, with handwritten content. No file has been replayed on a cluster.
+// files, with handwritten content. Two are saved from runs on a
+// disposable cluster and replayed.
 package p3f05
 
 import (
@@ -12,11 +13,12 @@ import (
 	"strings"
 	"testing"
 
-	"totem/src/graph"
-	"totem/src/replay"
-	"totem/tests/contract"
-	"totem/tests/fixture"
-	"totem/tests/simulated"
+	"voight/src/graph"
+	"voight/src/replay"
+	"voight/tests/contract"
+	"voight/tests/fixture"
+	"voight/tests/live"
+	"voight/tests/simulated"
 )
 
 const key = "strimzi|KafkaTopic|kafka|orders|config.retention.ms|application"
@@ -27,7 +29,30 @@ func TestCases(t *testing.T) {
 		t.Fatalf("%v: %s", err, out)
 	}
 
-	fixture.Live(t, "failing-run-reproduced")
+	// Saves a run, and runs the file again on new clusters.
+	again := func(t *testing.T, name, sequence string, exit int, times string) {
+		t.Helper()
+		live.Needed(t)
+		replay := live.Build(t, "replay")
+		first := live.Sequence(t, replay, "first", "--sequence", sequence)
+		if first.Exit != exit {
+			t.Fatalf("exit %d, want %d: %v", first.Exit, exit, first.Summary.Reasons)
+		}
+		file := live.Dir(t, name+".json")
+		if code, _ := replay.Run(t, "save", "--run", first.Dir, "--out", file); code != 0 {
+			t.Fatalf("save: exit %d", code)
+		}
+		code, out := replay.Run(t, "file", file, "--times", times, "--out", live.Dir(t, "again"))
+		if want := "reproduced " + times + " of " + times; code != 0 || !strings.Contains(out, want) {
+			t.Errorf("exit %d, and no %q", code, want)
+		}
+	}
+	// Kafka refuses a negative retention time, so the setting never arrives. The
+	// bound of a topic setting is known. Without a bound the result is unknown,
+	// and an unknown result cannot be reproduced.
+	t.Run("failing-run-reproduced", func(t *testing.T) {
+		again(t, "failing", "tests/P3-F05/live/failing.json", 1, "3")
+	})
 
 	t.Run("different-outcome-exits-1", func(t *testing.T) {
 		op, k, other := "one", key, "two"
@@ -74,8 +99,8 @@ func TestCases(t *testing.T) {
 				t.Errorf("%s: exit %d, %q", name, code, stderr)
 			}
 		}
-		// With every version known, it gets as far as the missing cluster.
-		if code, stderr := run(t, bin, "file", save(t, bin, func(*replay.Start) {})); code != 2 || !strings.Contains(stderr, "cannot create a disposable cluster") {
+		// Every version is known, and this program cannot make a cluster with one of them.
+		if code, stderr := run(t, bin, "file", save(t, bin, func(*replay.Start) {})); code != 2 || !strings.Contains(stderr, "kubernetes 1.34.0 cannot be obtained") {
 			t.Errorf("exit %d, %q", code, stderr)
 		}
 	})
@@ -111,7 +136,9 @@ func TestCases(t *testing.T) {
 		}
 	})
 
-	fixture.Live(t, "healthy-run-reproduced-as-held")
+	t.Run("healthy-run-reproduced-as-held", func(t *testing.T) {
+		again(t, "healthy", "tests/P3-F05/live/control.json", 0, "1")
+	})
 }
 
 // runDir writes the output directory of a run, by hand.

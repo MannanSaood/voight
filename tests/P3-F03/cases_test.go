@@ -1,5 +1,6 @@
 // Package p3f03 holds the acceptance cases for P3-F03. The inputs are written by
-// hand, and test how a run is judged. No producer or consumer has run.
+// hand, and test how a run is judged. One runs on a disposable
+// cluster.
 package p3f03
 
 import (
@@ -8,13 +9,14 @@ import (
 	"testing"
 	"time"
 
-	"totem/src/bound"
-	"totem/src/graph"
-	"totem/src/replay/invariants"
-	"totem/src/report"
-	"totem/src/snapshot"
-	"totem/tests/contract"
-	"totem/tests/fixture"
+	"voight/src/bound"
+	"voight/src/graph"
+	"voight/src/replay/invariants"
+	"voight/src/report"
+	"voight/src/snapshot"
+	"voight/tests/contract"
+	"voight/tests/fixture"
+	"voight/tests/live"
 )
 
 func TestCases(t *testing.T) {
@@ -119,7 +121,10 @@ func TestCases(t *testing.T) {
 		}
 	})
 
-	fixture.Live(t, "healthy-rolling-restart-all-held")
+	t.Run("healthy-rolling-restart-all-held", func(t *testing.T) {
+		live.Needed(t)
+		live.Sequence(t, live.Build(t, "replay"), "run", "--sequence", "tests/P3-F03/live/sequence.json").Healthy(t)
+	})
 }
 
 func at(t *testing.T, op string, s *snapshot.Snapshot) invariants.ReportAt {

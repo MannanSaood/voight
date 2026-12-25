@@ -7,14 +7,24 @@ import (
 	"testing"
 	"testing/fstest"
 
-	"totem/contracts"
-	"totem/src/conformance"
-	"totem/tests/fixture"
-	"totem/tests/sample"
+	"voight/contracts"
+	"voight/src/conformance"
+	"voight/tests/fixture"
+	"voight/tests/sample"
 )
 
 func TestCases(t *testing.T) {
-	fixture.Live(t, "strimzi-conforms")
+	// On the snapshot of a live cluster. It does not pass until two people have read the
+	// table of meanings in design/conformance-result.md.
+	t.Run("strimzi-conforms", func(t *testing.T) {
+		for _, r := range conformance.Check(sample.Output(t, fixture.Recorded(t, "fixtures", "healthy", "snapshot.json"))) {
+			if r.Result == conformance.Fail {
+				t.Errorf("%s: %s, %s", r.Rule, r.Result, r.Why)
+			} else if r.Result == conformance.Unknown {
+				defer t.Skipf("NOT RUN: %s, %s", r.Rule, r.Why)
+			}
+		}
+	})
 	juju := func(t *testing.T) {
 		t.Skip("NOT RUN: the adapter for the second engine is not written, see tests/P5-F02")
 	}

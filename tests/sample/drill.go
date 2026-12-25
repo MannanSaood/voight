@@ -7,10 +7,10 @@ import (
 	"testing"
 	"time"
 
-	"totem/src/restore/drill"
-	"totem/src/restore/equivalence"
-	"totem/src/snapshot"
-	"totem/tests/fixture"
+	"voight/src/restore/drill"
+	"voight/src/restore/equivalence"
+	"voight/src/snapshot"
+	"voight/tests/fixture"
 )
 
 // Restored is the healthy cluster after a restore that worked: a new CA, new

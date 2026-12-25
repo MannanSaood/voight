@@ -1,6 +1,6 @@
 # Backup method for the drill's own test
 
-For P6-F01. Read on 22 December 2026 in the documentation of Strimzi 1.4.0. **This method has not been tried.**
+For P6-F01. Read on 22 December 2026 in the documentation of Strimzi 1.4.0. On 25 December 2026 it restored a disposable cluster completely in three of six drills in CI: once with the first version of the commands, and in both drills with the present one. The three that failed led to the changes at the end of this page. The clusters were small, with one machine disk and 350 messages.
 
 ## Method
 
@@ -30,6 +30,6 @@ Copying a stopped cluster is simple and gives one consistent state. A live syste
 
 1. [Recovering a deleted Kafka cluster](https://github.com/strimzi/strimzi-kafka-operator/blob/1.4.0/documentation/modules/managing/proc-cluster-recovery-volume.adoc)
 
-## What is missing
+The commands are in `fixtures/drill/`. Two more things turned out to be needed: the cluster ID must be put back into the status of the `Kafka` resource before it is reconciled [1], and the annotations with the node IDs must be saved, because the volumes belong to them.
 
-`src/lab/` is not written, for the reason in `operations.md`. So `bin/restore drill` and `bin/restore run` check their input and end with exit code 2. The order of the stages, the comparison and the report are written, and tested on handwritten data.
+The ID is put back only after the operator has confirmed the pause. The operator writes the status from the copy that it read before, so an ID that is written too early can be lost. The Strimzi 1.4.0 source shows this. It is the likely cause of a drill that did not settle on 25 December 2026, but that run kept no log that proves it.

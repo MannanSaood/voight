@@ -8,9 +8,9 @@ import (
 	"testing"
 	"time"
 
-	"totem/src/graph"
-	"totem/src/record"
-	"totem/tests/contract"
+	"voight/src/graph"
+	"voight/src/record"
+	"voight/tests/contract"
 )
 
 const recordContract = "../../contracts/record.schema.json"

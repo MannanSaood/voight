@@ -8,14 +8,14 @@ import (
 	"testing"
 	"time"
 
-	"totem/src/graph"
-	"totem/src/plan/build"
-	"totem/src/plan/checkpoint"
-	"totem/src/plan/rollback"
-	"totem/src/snapshot"
-	"totem/tests/contract"
-	"totem/tests/fixture"
-	"totem/tests/sample"
+	"voight/src/graph"
+	"voight/src/plan/build"
+	"voight/src/plan/checkpoint"
+	"voight/src/plan/rollback"
+	"voight/src/snapshot"
+	"voight/tests/contract"
+	"voight/tests/fixture"
+	"voight/tests/sample"
 )
 
 func TestCases(t *testing.T) {

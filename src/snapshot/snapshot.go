@@ -14,7 +14,7 @@ import (
 	"strings"
 	"time"
 
-	"totem/src/graph"
+	"voight/src/graph"
 )
 
 // ErrSnapshot means that a file is not a snapshot.

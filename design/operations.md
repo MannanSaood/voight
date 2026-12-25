@@ -1,6 +1,6 @@
 # Operations and faults on Strimzi 1.4.0
 
-For P3-F01 and P3-F02. Read on 22 December 2026 from the documentation in the Strimzi 1.4.0 source. **None of this has been run on a cluster.**
+For P3-F01 and P3-F02. Read on 22 December 2026 from the documentation in the Strimzi 1.4.0 source. On 25 December 2026 all eight operations and all ten faults worked on disposable clusters in CI, with Strimzi 1.4.0, Kafka 4.4.0 and Kubernetes 1.37.0. See the cases of P3-F01 and P3-F02.
 
 ## Operations
 
@@ -39,15 +39,22 @@ Two choices follow from these pages:
 
 ## Faults
 
-No fault has been shown to work yet. Whether the operator can be pointed at a proxy in front of the API server has not been tried, and the six API faults depend on it.
+| Type | How it is made | What proves an effect |
+| --- | --- | --- |
+| `api-conflict`, `api-throttle`, `api-timeout`, `watch-drop` | A proxy between the operators and the API server answers 409, 429, late, or closes the watches | Requests that were refused |
+| `lease-expire` | The proxy refuses writes to leases | The operator's lease ran out |
+| `webhook-fail` | A real webhook that never answers, for writes by the operators only | Writes that the API server refused because of it |
+| `broker-kill` | The pod is deleted without a grace period | The pod has another ID |
+| `slow-isr` | 20 seconds of delay on everything that the broker sends | Partitions whose in-sync replicas lost the broker |
+| `network-partition` | Packets to and from the pod are dropped | Packets that were counted |
+| `node-loss` | The machine is paused. It is never the one with the API server | The node stopped answering |
 
-## What is missing
+The operators reach the proxy through `KUBERNETES_MASTER`. The proxy hands on each operator's own credential and has none itself. It leaves leases alone, except for `lease-expire`. One fault at a time is active, so that each effect has one cause.
 
-| Part | State |
-| --- | --- |
-| `src/lab/`, which creates, marks and removes the cluster | Not written. Its guard is what keeps every write away from a real cluster, so it is not written until it can be tested |
-| An implementation of `replay.Cluster` for a real cluster | Not written, for the same reason |
-| The test producer and consumer | Not written |
-| The order of steps, waiting, exit codes, records, choice of targets, removal of faults | Written, and tested on a simulated cluster in `tests/simulated` |
+## The disposable cluster
 
-Until then `bin/replay run` and `bin/replay file` check their input and end with exit code 2.
+`src/lab/` makes a kind cluster, puts the run's mark on it, and removes it at the end. It looks for the mark before every write, and refuses a cluster without it. No command takes a credential for a cluster to write to.
+
+It adds what it needs to the start resources: addresses on this machine, an administrator, the verifier, and a producer and consumer with their own topic. A replay file keeps the resources without these.
+
+The live cases run in CI, see `.github/workflows/live.yml`. To run one on Linux: `VOIGHT_LAB=1 ./check P3-F01`.

@@ -9,12 +9,12 @@ import (
 	"testing"
 	"time"
 
-	"totem/src/graph"
-	"totem/src/record"
-	"totem/src/replay"
-	"totem/src/snapshot"
-	"totem/tests/fixture"
-	"totem/tests/simulated"
+	"voight/src/graph"
+	"voight/src/record"
+	"voight/src/replay"
+	"voight/src/snapshot"
+	"voight/tests/fixture"
+	"voight/tests/simulated"
 )
 
 // These tests use a simulated cluster, so they test the runner and nothing else.
@@ -94,6 +94,7 @@ func TestUnknownBoundUsesTheLimitOfTheSequence(t *testing.T) {
 	}
 }
 
+// One fault ends before the next one starts, so that each effect has one cause.
 func TestFaultsFollowTheSequence(t *testing.T) {
 	fault := func(id, op, when string, seconds int64) replay.Fault {
 		return replay.Fault{ID: id, Type: "api-timeout", At: replay.At{Operation: op, When: when}, DurationSeconds: seconds}
@@ -102,7 +103,7 @@ func TestFaultsFollowTheSequence(t *testing.T) {
 	c.Delay = 30 * time.Second
 	r := c.Runner(t, []replay.Fault{fault("b", "one", "before", 0), fault("d", "one", "during", 20), fault("a", "two", "after", 15)},
 		simulated.Op("one", "config-change"), simulated.Op("two", "broker-restart")).Run(context.Background())
-	want := []string{"start b", "act one", "start d", "stop b", "stop d", "act two", "start a", "stop a"}
+	want := []string{"start b", "act one", "stop b", "start d", "stop d", "act two", "start a", "stop a"}
 	if r.Exit != 0 || !slices.Equal(c.Log, want) {
 		t.Errorf("exit %d %s\ngot  %v\nwant %v", r.Exit, r.Reason, c.Log, want)
 	}

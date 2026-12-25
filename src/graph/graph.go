@@ -9,7 +9,7 @@ import (
 	"io"
 	"slices"
 
-	"totem/src/strictjson"
+	"voight/src/strictjson"
 )
 
 type NodeType string

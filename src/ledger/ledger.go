@@ -17,9 +17,9 @@ import (
 	"strings"
 	"time"
 
-	"totem/src/graph"
-	"totem/src/record"
-	"totem/src/strictjson"
+	"voight/src/graph"
+	"voight/src/record"
+	"voight/src/strictjson"
 )
 
 var (

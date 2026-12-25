@@ -17,11 +17,11 @@ import (
 	"testing"
 	"time"
 
-	"totem/src/access"
-	"totem/src/checks/finding"
-	"totem/src/graph"
-	"totem/src/record"
-	"totem/src/snapshot"
+	"voight/src/access"
+	"voight/src/checks/finding"
+	"voight/src/graph"
+	"voight/src/record"
+	"voight/src/snapshot"
 )
 
 // At is when the handwritten snapshot was "taken".
@@ -50,7 +50,7 @@ func Path(parts ...string) string { return filepath.Join(append([]string{root()}
 // NeedsCluster skips a case that can only be shown on the live fixture.
 func NeedsCluster(t *testing.T) {
 	t.Helper()
-	if os.Getenv("TOTEM_FIXTURE") == "" {
+	if os.Getenv("VOIGHT_FIXTURE") == "" {
 		t.Skip("NOT RUN: this case needs the live cluster from fixtures/cluster/up")
 	}
 }
@@ -94,7 +94,7 @@ func TakeWith(t *testing.T, kafkaConfig string) *snapshot.Snapshot {
 }
 
 // Recording says whether the recorded snapshots are being made again.
-func Recording() bool { return os.Getenv("TOTEM_FIXTURE") != "" && os.Getenv("TOTEM_RECORD") != "" }
+func Recording() bool { return os.Getenv("VOIGHT_FIXTURE") != "" && os.Getenv("VOIGHT_RECORD") != "" }
 
 // Record writes a snapshot of the live cluster into the repository, if the
 // snapshots are being made again.

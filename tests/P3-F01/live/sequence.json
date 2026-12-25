@@ -1,0 +1,112 @@
+{
+  "max_wait_seconds": 1200,
+  "operations": [
+    {
+      "id": "config",
+      "type": "config-change",
+      "target": {
+        "kind": "KafkaTopic",
+        "name": "orders"
+      },
+      "arguments": {
+        "name": "retention.ms",
+        "value": "86400000"
+      },
+      "precondition": "retention.ms has another value",
+      "postcondition": "retention.ms is one day on the brokers"
+    },
+    {
+      "id": "acl",
+      "type": "acl-change",
+      "target": {
+        "kind": "KafkaUser",
+        "name": "consumer"
+      },
+      "arguments": {
+        "principal": "User:CN=consumer",
+        "operation": "Write",
+        "resource_type": "topic",
+        "pattern_type": "literal",
+        "resource_name": "payments",
+        "present": true
+      },
+      "precondition": "the user may not write to payments",
+      "postcondition": "Kafka holds the ACL"
+    },
+    {
+      "id": "move",
+      "type": "partition-reassignment",
+      "target": {
+        "kind": "KafkaTopic",
+        "name": "payments"
+      },
+      "arguments": {
+        "partition": 0,
+        "replicas": [
+          2,
+          1,
+          0
+        ]
+      },
+      "precondition": "the partition has another order of replicas",
+      "postcondition": "the partition is on brokers 2, 1 and 0"
+    },
+    {
+      "id": "one-broker",
+      "type": "broker-restart",
+      "target": {
+        "kind": "Pod",
+        "name": "my-cluster-broker-1"
+      },
+      "arguments": {},
+      "precondition": "every broker is ready",
+      "postcondition": "broker 1 has restarted and is ready"
+    },
+    {
+      "id": "new-topic",
+      "type": "topic-recreate",
+      "target": {
+        "kind": "KafkaTopic",
+        "name": "orders"
+      },
+      "arguments": {},
+      "precondition": "the topic holds messages",
+      "postcondition": "the topic's offsets start again"
+    },
+    {
+      "id": "more-brokers",
+      "type": "scale",
+      "target": {
+        "kind": "KafkaNodePool",
+        "name": "broker"
+      },
+      "arguments": {
+        "brokers": 4
+      },
+      "precondition": "there are three brokers",
+      "postcondition": "there are four brokers"
+    },
+    {
+      "id": "all-brokers",
+      "type": "rolling-restart",
+      "target": {
+        "kind": "Kafka",
+        "name": "my-cluster"
+      },
+      "arguments": {},
+      "precondition": "every broker is ready",
+      "postcondition": "every broker has restarted and is ready"
+    },
+    {
+      "id": "renew",
+      "type": "certificate-rotation",
+      "target": {
+        "kind": "Kafka",
+        "name": "my-cluster"
+      },
+      "arguments": {},
+      "precondition": "the listener presents a certificate",
+      "postcondition": "the listener presents another certificate"
+    }
+  ]
+}

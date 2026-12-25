@@ -10,11 +10,11 @@ import (
 	"slices"
 	"time"
 
-	"totem/src/graph"
-	"totem/src/ledger"
-	"totem/src/record"
-	"totem/src/report"
-	"totem/src/snapshot"
+	"voight/src/graph"
+	"voight/src/ledger"
+	"voight/src/record"
+	"voight/src/report"
+	"voight/src/snapshot"
 )
 
 // Loop is one watch on one cluster.

@@ -2,7 +2,11 @@
 
 A drill fills a disposable cluster, backs it up, destroys it, restores it on a new one, and says whether the application is the same as before. Run one before any step that has no way back.
 
-**The drill itself does not run yet.** This version cannot create a disposable cluster, so `bin/restore drill` and `bin/restore run` check the input file and end with exit code 2. They never use an existing cluster. `compare` and `report` work on the files of a drill.
+```
+bin/restore run --file drill.json --out <empty directory>
+```
+
+`run` does the drill, compares and reports. `drill` only does the first part. Both need Linux with Docker, kind and kubectl, and about 6 GB of free memory. They make their own clusters, and never use an existing one.
 
 ## Your two commands
 
@@ -20,7 +24,18 @@ You supply the backup and the restore. Each is a program with its arguments, in 
 
 `start` holds the custom resources to begin with, and `limits` is in seconds. The form is in `contracts/drill.schema.json`.
 
-How the commands receive the cluster's credential and the backup directory is not decided yet, because nothing runs them.
+Each command gets these environment variables:
+
+| Variable | Content |
+| --- | --- |
+| `KUBECONFIG` | An administrator's credential for the disposable cluster of that moment. The restore command gets the new cluster only |
+| `VOIGHT_BACKUP_DIR` | An empty directory for the backup. The restore command gets the same one. It is deleted after the drill, and the drill never reads it |
+| `VOIGHT_NAMESPACE`, `VOIGHT_CLUSTER` | Where Kafka is, and its name |
+
+- The restore command finds the operator installed, and no Kafka. It must bring back the `Kafka`, `KafkaNodePool`, `KafkaTopic` and `KafkaUser` resources, also the users that the drill added.
+- What the commands print goes to your terminal, and is not kept.
+- The drill needs one listener of type `nodeport` with TLS in `start`.
+- `fixtures/drill/` has a pair of commands that you can start from.
 
 ## Compare and report
 

@@ -10,9 +10,9 @@ import (
 	"strings"
 	"testing"
 
-	"totem/src/plan/build"
-	"totem/src/snapshot"
-	"totem/tests/sample"
+	"voight/src/plan/build"
+	"voight/src/snapshot"
+	"voight/tests/sample"
 )
 
 type given struct {

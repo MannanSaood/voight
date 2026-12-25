@@ -25,10 +25,10 @@ import (
 	"k8s.io/client-go/rest"
 	"k8s.io/client-go/tools/clientcmd"
 
-	"totem/src/access"
-	"totem/src/graph"
-	"totem/src/snapshot"
-	"totem/tests/fixture"
+	"voight/src/access"
+	"voight/src/graph"
+	"voight/src/snapshot"
+	"voight/tests/fixture"
 )
 
 const (
@@ -69,7 +69,7 @@ func TestCases(t *testing.T) {
 		if err != nil {
 			t.Fatal(err)
 		}
-		mark := fmt.Sprintf(`{"metadata":{"annotations":{"totem.test/touched":"%d"}}}`, time.Now().UnixNano())
+		mark := fmt.Sprintf(`{"metadata":{"annotations":{"voight.test/touched":"%d"}}}`, time.Now().UnixNano())
 		if code, body := call(t, state("admin.kubeconfig"), http.MethodPatch, strimzi+"kafkatopics/payments", mark); code != 200 {
 			t.Fatalf("the fixture could not be changed: %d %s", code, body)
 		}
@@ -167,7 +167,7 @@ func TestCases(t *testing.T) {
 	for name, r := range map[string]struct{ method, path, body string }{
 		"secret-get-refused":      {http.MethodGet, core + "secrets/my-cluster-cluster-ca-cert", ""},
 		"secret-list-refused":     {http.MethodGet, core + "secrets", ""},
-		"strimzi-patch-refused":   {http.MethodPatch, strimzi + "kafkatopics/orders", `{"metadata":{"annotations":{"totem.test/refused":"no"}}}`},
+		"strimzi-patch-refused":   {http.MethodPatch, strimzi + "kafkatopics/orders", `{"metadata":{"annotations":{"voight.test/refused":"no"}}}`},
 		"other-namespace-refused": {http.MethodGet, "/api/v1/namespaces/kube-system/pods", ""},
 	} {
 		live(name, func(t *testing.T, _ *access.Client) {
@@ -214,7 +214,7 @@ func TestCases(t *testing.T) {
 	})
 
 	live("removed-grant-gives-permission-unknown", func(t *testing.T, c *access.Client) {
-		admin, path := state("admin.kubeconfig"), strimzi+"kafkausers/totem-verifier"
+		admin, path := state("admin.kubeconfig"), strimzi+"kafkausers/voight-verifier"
 		_, before := call(t, admin, http.MethodGet, path, "")
 		var user struct {
 			Spec struct {

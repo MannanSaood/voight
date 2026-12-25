@@ -7,12 +7,12 @@ import (
 	"strconv"
 	"testing"
 
-	"totem/src/checks/groups"
-	"totem/src/graph"
-	"totem/src/record"
-	"totem/src/report"
-	"totem/src/snapshot"
-	"totem/tests/fixture"
+	"voight/src/checks/groups"
+	"voight/src/graph"
+	"voight/src/record"
+	"voight/src/report"
+	"voight/src/snapshot"
+	"voight/tests/fixture"
 )
 
 func TestCases(t *testing.T) {

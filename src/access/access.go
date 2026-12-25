@@ -23,7 +23,7 @@ import (
 	"k8s.io/client-go/dynamic"
 	"k8s.io/client-go/tools/clientcmd"
 
-	"totem/src/graph"
+	"voight/src/graph"
 )
 
 // ErrOptions means that a credential file or an option is not usable.
@@ -99,7 +99,7 @@ func (c KafkaConfig) options() ([]kgo.Opt, error) {
 		return nil, fmt.Errorf("%w: kafka config: no bootstrap address", ErrOptions)
 	}
 	opts := []kgo.Opt{
-		kgo.SeedBrokers(c.Bootstrap...), kgo.ClientID("totem-verify"),
+		kgo.SeedBrokers(c.Bootstrap...), kgo.ClientID("voight-verify"),
 		kgo.RequestRetries(2), kgo.RetryTimeout(callTimeout), kgo.DialTimeout(5 * time.Second),
 	}
 	if c.CAFile != "" || c.CertFile != "" {
