@@ -8,8 +8,8 @@ import (
 	"testing"
 	"time"
 
-	"totem/src/restore/drill"
-	"totem/tests/fixture"
+	"voight/src/restore/drill"
+	"voight/tests/fixture"
 )
 
 type lab struct{ did []string }

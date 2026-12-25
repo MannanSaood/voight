@@ -5,10 +5,10 @@ package groups
 import (
 	"encoding/json"
 
-	"totem/src/checks/finding"
-	"totem/src/graph"
-	"totem/src/record"
-	"totem/src/snapshot"
+	"voight/src/checks/finding"
+	"voight/src/graph"
+	"voight/src/record"
+	"voight/src/snapshot"
 )
 
 type Observation struct {

@@ -8,12 +8,12 @@ import (
 
 	"k8s.io/apimachinery/pkg/util/yaml"
 
-	"totem/src/checks/finding"
-	"totem/src/graph"
-	"totem/src/record"
-	"totem/src/report"
-	"totem/src/unverifiable"
-	"totem/tests/fixture"
+	"voight/src/checks/finding"
+	"voight/src/graph"
+	"voight/src/record"
+	"voight/src/report"
+	"voight/src/unverifiable"
+	"voight/tests/fixture"
 )
 
 // The definitions are the files of the Strimzi 1.4.0 release, which are what an

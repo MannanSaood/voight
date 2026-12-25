@@ -14,12 +14,12 @@ import (
 	"syscall"
 	"time"
 
-	"totem/src/access"
-	"totem/src/bound"
-	"totem/src/report"
-	"totem/src/snapshot"
-	"totem/src/strictjson"
-	"totem/src/watch"
+	"voight/src/access"
+	"voight/src/bound"
+	"voight/src/report"
+	"voight/src/snapshot"
+	"voight/src/strictjson"
+	"voight/src/watch"
 )
 
 const noResult = 2

@@ -3,9 +3,9 @@
 package finding
 
 import (
-	"totem/src/graph"
-	"totem/src/record"
-	"totem/src/snapshot"
+	"voight/src/graph"
+	"voight/src/record"
+	"voight/src/snapshot"
 )
 
 // Engine is the engine part of every key that these checks write.

@@ -1,19 +1,45 @@
 // Package p3f01 holds the acceptance cases for P3-F01. Three of them test the
-// runner on a simulated cluster. The rest need a real one, and have not run.
+// runner on a simulated cluster. The rest run on a disposable one.
 package p3f01
 
 import (
 	"context"
 	"testing"
 
-	"totem/src/record"
-	"totem/tests/fixture"
-	"totem/tests/simulated"
+	"voight/src/record"
+	"voight/src/replay"
+	"voight/tests/live"
+	"voight/tests/simulated"
 )
 
 func TestCases(t *testing.T) {
-	fixture.Live(t, simulated.Types()...)
-	fixture.Live(t, "foreign-cluster-refused")
+	var run *live.Replay // one sequence with every type of operation
+	t.Run("healthy-sequence-zero-divergence", func(t *testing.T) {
+		live.Needed(t)
+		run = live.Sequence(t, live.Build(t, "replay"), "run", "--sequence", "tests/P3-F01/live/sequence.json")
+		run.Healthy(t)
+	})
+	var sequence replay.Sequence
+	live.Load(t, &sequence, "live", "sequence.json")
+	for _, name := range simulated.Types() {
+		t.Run(name, func(t *testing.T) {
+			live.Needed(t)
+			if run == nil {
+				t.Fatal("the sequence did not run")
+			}
+			for i, op := range sequence.Operations {
+				if op.Type != name {
+					continue
+				}
+				if i >= len(run.Steps) || run.Steps[i].Operation != op.ID || run.Steps[i].Result != replay.Met {
+					t.Errorf("%s: %+v", op.ID, run.Steps)
+				}
+				return
+			}
+			t.Error("the sequence has no such operation")
+		})
+	}
+	t.Run("foreign-cluster-refused", live.ForeignRefused)
 
 	t.Run("failed-precondition-stops", func(t *testing.T) {
 		c := simulated.New()
@@ -46,6 +72,4 @@ func TestCases(t *testing.T) {
 			}
 		}
 	})
-
-	fixture.Live(t, "healthy-sequence-zero-divergence")
 }

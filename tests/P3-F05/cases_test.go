@@ -12,11 +12,11 @@ import (
 	"strings"
 	"testing"
 
-	"totem/src/graph"
-	"totem/src/replay"
-	"totem/tests/contract"
-	"totem/tests/fixture"
-	"totem/tests/simulated"
+	"voight/src/graph"
+	"voight/src/replay"
+	"voight/tests/contract"
+	"voight/tests/fixture"
+	"voight/tests/simulated"
 )
 
 const key = "strimzi|KafkaTopic|kafka|orders|config.retention.ms|application"
@@ -74,8 +74,8 @@ func TestCases(t *testing.T) {
 				t.Errorf("%s: exit %d, %q", name, code, stderr)
 			}
 		}
-		// With every version known, it gets as far as the missing cluster.
-		if code, stderr := run(t, bin, "file", save(t, bin, func(*replay.Start) {})); code != 2 || !strings.Contains(stderr, "cannot create a disposable cluster") {
+		// Every version is known, and this program cannot make a cluster with one of them.
+		if code, stderr := run(t, bin, "file", save(t, bin, func(*replay.Start) {})); code != 2 || !strings.Contains(stderr, "kubernetes 1.34.0 cannot be obtained") {
 			t.Errorf("exit %d, %q", code, stderr)
 		}
 	})

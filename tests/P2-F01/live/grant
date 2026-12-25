@@ -6,4 +6,4 @@ case "$1" in
   remove) op='[{"op":"test","path":"/spec/authorization/acls/0/resource/type","value":"cluster"},{"op":"remove","path":"/spec/authorization/acls/0"}]' ;;
   restore) op='[{"op":"add","path":"/spec/authorization/acls/0","value":{"resource":{"type":"cluster"},"operations":["Describe"]}}]' ;;
 esac
-admin patch kafkauser totem-verifier --type json -p "$op"
+admin patch kafkauser voight-verifier --type json -p "$op"

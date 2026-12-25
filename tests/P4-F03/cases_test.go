@@ -8,10 +8,10 @@ import (
 	"testing"
 	"time"
 
-	"totem/src/plan/build"
-	"totem/src/plan/shadow"
-	"totem/tests/fixture"
-	"totem/tests/sample"
+	"voight/src/plan/build"
+	"voight/src/plan/shadow"
+	"voight/tests/fixture"
+	"voight/tests/sample"
 )
 
 type lab struct {

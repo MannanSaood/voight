@@ -5,12 +5,12 @@ import (
 	"strings"
 	"testing"
 
-	"totem/src/graph"
-	"totem/src/plan/build"
-	"totem/src/plan/facts"
-	"totem/src/snapshot"
-	"totem/tests/fixture"
-	"totem/tests/sample"
+	"voight/src/graph"
+	"voight/src/plan/build"
+	"voight/src/plan/facts"
+	"voight/src/snapshot"
+	"voight/tests/fixture"
+	"voight/tests/sample"
 )
 
 func order(p *build.Plan) string {

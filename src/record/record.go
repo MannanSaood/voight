@@ -12,8 +12,8 @@ import (
 	"slices"
 	"time"
 
-	"totem/src/graph"
-	"totem/src/strictjson"
+	"voight/src/graph"
+	"voight/src/strictjson"
 )
 
 // ErrRecord means that the fields of a record contradict each other.

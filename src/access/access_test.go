@@ -28,10 +28,10 @@ import (
 	"k8s.io/client-go/dynamic"
 	"k8s.io/client-go/rest"
 
-	"totem/src/access"
-	"totem/src/graph"
-	"totem/src/report"
-	"totem/src/snapshot"
+	"voight/src/access"
+	"voight/src/graph"
+	"voight/src/report"
+	"voight/src/snapshot"
 )
 
 // These tests use a fake broker and a fake Kubernetes API, over real network

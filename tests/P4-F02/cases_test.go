@@ -11,11 +11,11 @@ import (
 	"strings"
 	"testing"
 
-	"totem/src/graph"
-	"totem/src/plan/build"
-	"totem/src/snapshot"
-	"totem/tests/fixture"
-	"totem/tests/sample"
+	"voight/src/graph"
+	"voight/src/plan/build"
+	"voight/src/snapshot"
+	"voight/tests/fixture"
+	"voight/tests/sample"
 )
 
 func steps(p *build.Plan) string {

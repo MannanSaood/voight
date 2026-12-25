@@ -9,13 +9,13 @@ import (
 	"testing"
 	"time"
 
-	"totem/src/graph"
-	"totem/src/record"
-	"totem/src/restore/equivalence"
-	"totem/src/snapshot"
-	"totem/tests/contract"
-	"totem/tests/fixture"
-	"totem/tests/sample"
+	"voight/src/graph"
+	"voight/src/record"
+	"voight/src/restore/equivalence"
+	"voight/src/snapshot"
+	"voight/tests/contract"
+	"voight/tests/fixture"
+	"voight/tests/sample"
 )
 
 func TestCases(t *testing.T) {

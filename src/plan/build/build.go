@@ -11,16 +11,16 @@ import (
 	"strings"
 	"time"
 
-	"totem/src/checks/finding"
-	"totem/src/classify"
-	"totem/src/contract"
-	"totem/src/graph"
-	"totem/src/plan/facts"
-	"totem/src/plan/refuse"
-	"totem/src/record"
-	"totem/src/report"
-	"totem/src/snapshot"
-	"totem/src/unverifiable"
+	"voight/src/checks/finding"
+	"voight/src/classify"
+	"voight/src/contract"
+	"voight/src/graph"
+	"voight/src/plan/facts"
+	"voight/src/plan/refuse"
+	"voight/src/record"
+	"voight/src/report"
+	"voight/src/snapshot"
+	"voight/src/unverifiable"
 )
 
 const (

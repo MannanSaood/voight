@@ -6,9 +6,9 @@ import (
 	"strings"
 	"time"
 
-	"totem/src/checks/topics"
-	"totem/src/graph"
-	"totem/src/snapshot"
+	"voight/src/checks/topics"
+	"voight/src/graph"
+	"voight/src/snapshot"
 )
 
 // Collect takes a snapshot of one cluster. Whatever could not be read is marked

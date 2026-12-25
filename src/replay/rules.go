@@ -6,10 +6,10 @@ import (
 	"strings"
 	"time"
 
-	"totem/src/bound"
-	"totem/src/checks/topics"
-	"totem/src/graph"
-	"totem/src/snapshot"
+	"voight/src/bound"
+	"voight/src/checks/topics"
+	"voight/src/graph"
+	"voight/src/snapshot"
 )
 
 // State says whether a condition holds.

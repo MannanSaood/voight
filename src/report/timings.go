@@ -4,10 +4,10 @@ import (
 	"encoding/json"
 	"strconv"
 
-	"totem/src/bound"
-	"totem/src/checks/finding"
-	"totem/src/graph"
-	"totem/src/snapshot"
+	"voight/src/bound"
+	"voight/src/checks/finding"
+	"voight/src/graph"
+	"voight/src/snapshot"
 )
 
 // The documented defaults in design/bound-derivations.md hold for this version.

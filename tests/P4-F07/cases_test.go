@@ -12,15 +12,15 @@ import (
 	"sync"
 	"testing"
 
-	"totem/src/graph"
-	"totem/src/plan/build"
-	"totem/src/plan/checkpoint"
-	"totem/src/plan/report"
-	"totem/src/plan/rollback"
-	"totem/src/plan/shadow"
-	"totem/tests/contract"
-	"totem/tests/fixture"
-	"totem/tests/sample"
+	"voight/src/graph"
+	"voight/src/plan/build"
+	"voight/src/plan/checkpoint"
+	"voight/src/plan/report"
+	"voight/src/plan/rollback"
+	"voight/src/plan/shadow"
+	"voight/tests/contract"
+	"voight/tests/fixture"
+	"voight/tests/sample"
 )
 
 func TestCases(t *testing.T) {

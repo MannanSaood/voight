@@ -7,7 +7,7 @@ import (
 	"fmt"
 	"slices"
 
-	"totem/src/strictjson"
+	"voight/src/strictjson"
 )
 
 // The ways a graph or a Fact can be invalid. Test for them with errors.Is.

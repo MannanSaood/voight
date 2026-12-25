@@ -11,17 +11,17 @@ import (
 	"slices"
 	"strings"
 
-	"totem/src/checks/acls"
-	"totem/src/checks/consumers"
-	"totem/src/checks/finding"
-	"totem/src/checks/identity"
-	"totem/src/checks/replication"
-	"totem/src/checks/topics"
-	"totem/src/contract"
-	"totem/src/graph"
-	"totem/src/record"
-	"totem/src/report"
-	"totem/src/snapshot"
+	"voight/src/checks/acls"
+	"voight/src/checks/consumers"
+	"voight/src/checks/finding"
+	"voight/src/checks/identity"
+	"voight/src/checks/replication"
+	"voight/src/checks/topics"
+	"voight/src/contract"
+	"voight/src/graph"
+	"voight/src/record"
+	"voight/src/report"
+	"voight/src/snapshot"
 )
 
 const (

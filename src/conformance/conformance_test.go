@@ -8,14 +8,14 @@ import (
 	"testing"
 	"testing/fstest"
 
-	"totem/contracts"
-	"totem/src/adapters/strimzi"
-	"totem/src/conformance"
-	"totem/src/graph"
-	"totem/src/snapshot"
-	"totem/tests/contract"
-	"totem/tests/fixture"
-	"totem/tests/sample"
+	"voight/contracts"
+	"voight/src/adapters/strimzi"
+	"voight/src/conformance"
+	"voight/src/graph"
+	"voight/src/snapshot"
+	"voight/tests/contract"
+	"voight/tests/fixture"
+	"voight/tests/sample"
 )
 
 // The input is handwritten, so this shows that the rules can pass. It does not

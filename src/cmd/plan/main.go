@@ -1,6 +1,5 @@
-// Command plan writes an upgrade plan and its report. It only reads the cluster.
-// It cannot create a disposable cluster yet, so shadow checks its input and ends
-// with exit code 2. See docs/plan.md.
+// Command plan writes an upgrade plan, runs it on a disposable cluster that it
+// makes itself, and reports. It only reads your cluster. See docs/plan.md.
 package main
 
 import (
@@ -14,19 +13,20 @@ import (
 	"os/signal"
 	"time"
 
-	corpus "totem/facts"
-	"totem/src/access"
-	"totem/src/plan/build"
-	"totem/src/plan/facts"
-	"totem/src/plan/report"
-	"totem/src/snapshot"
+	corpus "voight/facts"
+	"voight/src/access"
+	"voight/src/plan/build"
+	"voight/src/plan/facts"
+	"voight/src/plan/report"
+	"voight/src/plan/shadow/live"
+	"voight/src/snapshot"
 )
 
 const (
 	noResult = 2
 	usage    = `usage:
   plan build  --target <file> --out <file> (--from-snapshot <file> | --namespace <name> --cluster <name> --kube-config <file> --kafka-config <file>)
-  plan shadow --plan <file> --out <directory> [--with-rollback] [--max-wait <seconds>]
+  plan shadow --plan <file> --from-snapshot <file> --out <directory> [--with-rollback] [--max-wait <seconds>]
   plan report --run <directory> --out <directory>`
 )
 
@@ -99,12 +99,13 @@ func run(ctx context.Context, args []string, stdout, stderr io.Writer) (int, err
 
 	case "shadow":
 		file := flags.String("plan", "", "a plan that says go")
-		flags.Bool("with-rollback", false, "also run every reversible step back")
-		flags.Int64("max-wait", 0, "seconds to wait for a checkpoint whose bound is not known")
+		from := flags.String("from-snapshot", "", "the snapshot that the plan was built from")
+		back := flags.Bool("with-rollback", false, "also run every reversible step back")
+		maxWait := flags.Int64("max-wait", 0, "seconds to wait for a checkpoint whose bound is not known")
 		if err := flags.Parse(args[1:]); err != nil {
 			return noResult, nil
 		}
-		if *file == "" || *out == "" || flags.NArg() > 0 {
+		if *file == "" || *from == "" || *out == "" || flags.NArg() > 0 {
 			return noResult, errors.New(usage)
 		}
 		b, err := os.ReadFile(*file)
@@ -118,7 +119,15 @@ func run(ctx context.Context, args []string, stdout, stderr io.Writer) (int, err
 		if p.Verdict != build.Go {
 			return noResult, fmt.Errorf("the plan says %s, and only a plan that says %s is run", p.Verdict, build.Go)
 		}
-		return noResult, errors.New("the plan is valid, but this version cannot create a disposable cluster. Nothing was run, and no other cluster was used")
+		original, err := take(ctx, *from, "", "", "", "")
+		if err != nil {
+			return noResult, err
+		}
+		code, err := live.Run(ctx, live.Input{Plan: p, Original: original, Rollback: *back, MaxWait: *maxWait}, *out, stderr)
+		if err == nil {
+			fmt.Fprintf(stdout, "wrote %s, exit %d\n", *out, code)
+		}
+		return code, err
 
 	case "report":
 		dir := flags.String("run", "", "the output directory of a shadow run")

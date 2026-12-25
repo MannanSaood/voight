@@ -11,7 +11,7 @@ import (
 	"strings"
 	"testing"
 
-	"totem/src/strictjson"
+	"voight/src/strictjson"
 )
 
 // The paper schema, the contract files and the Go types must list the same

@@ -18,7 +18,7 @@ As a KafkaUser:
 apiVersion: kafka.strimzi.io/v1
 kind: KafkaUser
 metadata:
-  name: totem-verifier
+  name: voight-verifier
   labels:
     strimzi.io/cluster: my-cluster
 spec:

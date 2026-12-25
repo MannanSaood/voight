@@ -1,0 +1,61 @@
+{
+  "max_wait_seconds": 1200,
+  "operations": [
+    {
+      "id": "with-broker-kill",
+      "type": "config-change",
+      "target": {
+        "kind": "KafkaTopic",
+        "name": "orders"
+      },
+      "arguments": {
+        "name": "retention.ms",
+        "value": "86406000"
+      },
+      "precondition": "retention.ms has another value",
+      "postcondition": "retention.ms has the new value on the brokers"
+    },
+    {
+      "id": "with-slow-isr",
+      "type": "config-change",
+      "target": {
+        "kind": "KafkaTopic",
+        "name": "orders"
+      },
+      "arguments": {
+        "name": "retention.ms",
+        "value": "86407000"
+      },
+      "precondition": "retention.ms has another value",
+      "postcondition": "retention.ms has the new value on the brokers"
+    },
+    {
+      "id": "with-network-partition",
+      "type": "config-change",
+      "target": {
+        "kind": "KafkaTopic",
+        "name": "orders"
+      },
+      "arguments": {
+        "name": "retention.ms",
+        "value": "86408000"
+      },
+      "precondition": "retention.ms has another value",
+      "postcondition": "retention.ms has the new value on the brokers"
+    },
+    {
+      "id": "with-node-loss",
+      "type": "config-change",
+      "target": {
+        "kind": "KafkaTopic",
+        "name": "orders"
+      },
+      "arguments": {
+        "name": "retention.ms",
+        "value": "86409000"
+      },
+      "precondition": "retention.ms has another value",
+      "postcondition": "retention.ms has the new value on the brokers"
+    }
+  ]
+}

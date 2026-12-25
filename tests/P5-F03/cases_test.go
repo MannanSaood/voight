@@ -7,10 +7,10 @@ import (
 	"testing"
 	"testing/fstest"
 
-	"totem/contracts"
-	"totem/src/conformance"
-	"totem/tests/fixture"
-	"totem/tests/sample"
+	"voight/contracts"
+	"voight/src/conformance"
+	"voight/tests/fixture"
+	"voight/tests/sample"
 )
 
 func TestCases(t *testing.T) {

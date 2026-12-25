@@ -9,11 +9,11 @@ import (
 	"fmt"
 	"time"
 
-	"totem/src/checks/finding"
-	"totem/src/contract"
-	"totem/src/graph"
-	"totem/src/plan/build"
-	"totem/src/snapshot"
+	"voight/src/checks/finding"
+	"voight/src/contract"
+	"voight/src/graph"
+	"voight/src/plan/build"
+	"voight/src/snapshot"
 )
 
 const (

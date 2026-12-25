@@ -1,4 +1,4 @@
-module totem
+module voight
 
 go 1.25.0
 

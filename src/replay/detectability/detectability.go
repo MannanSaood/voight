@@ -11,12 +11,12 @@ import (
 	"strings"
 	"time"
 
-	"totem/conditions"
-	"totem/src/checks/finding"
-	"totem/src/contract"
-	"totem/src/graph"
-	"totem/src/record"
-	"totem/src/replay/invariants"
+	"voight/conditions"
+	"voight/src/checks/finding"
+	"voight/src/contract"
+	"voight/src/graph"
+	"voight/src/record"
+	"voight/src/replay/invariants"
 )
 
 const (

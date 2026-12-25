@@ -9,9 +9,9 @@ import (
 	"io"
 	"os"
 
-	"totem/src/restore/drill"
-	"totem/src/restore/equivalence"
-	"totem/src/restore/report"
+	"voight/src/restore/drill"
+	"voight/src/restore/equivalence"
+	"voight/src/restore/report"
 )
 
 const (

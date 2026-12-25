@@ -4,11 +4,11 @@ import (
 	"strings"
 	"testing"
 
-	"totem/src/restore/drill"
-	"totem/src/restore/equivalence"
-	"totem/src/restore/report"
-	"totem/tests/fixture"
-	"totem/tests/sample"
+	"voight/src/restore/drill"
+	"voight/src/restore/equivalence"
+	"voight/src/restore/report"
+	"voight/tests/fixture"
+	"voight/tests/sample"
 )
 
 func result(t *testing.T) *equivalence.Result {

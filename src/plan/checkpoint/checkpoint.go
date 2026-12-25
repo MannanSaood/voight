@@ -10,15 +10,15 @@ import (
 	"slices"
 	"time"
 
-	"totem/src/checks/finding"
-	"totem/src/checks/identity"
-	"totem/src/contract"
-	"totem/src/graph"
-	"totem/src/plan/build"
-	"totem/src/plan/facts"
-	"totem/src/report"
-	"totem/src/snapshot"
-	"totem/src/unverifiable"
+	"voight/src/checks/finding"
+	"voight/src/checks/identity"
+	"voight/src/contract"
+	"voight/src/graph"
+	"voight/src/plan/build"
+	"voight/src/plan/facts"
+	"voight/src/report"
+	"voight/src/snapshot"
+	"voight/src/unverifiable"
 )
 
 const (

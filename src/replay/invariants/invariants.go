@@ -9,12 +9,12 @@ import (
 	"strings"
 	"time"
 
-	"totem/src/checks/finding"
-	"totem/src/classify"
-	"totem/src/graph"
-	"totem/src/record"
-	"totem/src/report"
-	"totem/src/snapshot"
+	"voight/src/checks/finding"
+	"voight/src/classify"
+	"voight/src/graph"
+	"voight/src/record"
+	"voight/src/report"
+	"voight/src/snapshot"
 )
 
 const (

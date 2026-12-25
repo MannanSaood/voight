@@ -4,12 +4,12 @@ package strimzi
 import (
 	"fmt"
 
-	"totem/src/checks/finding"
-	"totem/src/checks/identity"
-	"totem/src/checks/topics"
-	"totem/src/graph"
-	"totem/src/record"
-	"totem/src/snapshot"
+	"voight/src/checks/finding"
+	"voight/src/checks/identity"
+	"voight/src/checks/topics"
+	"voight/src/graph"
+	"voight/src/record"
+	"voight/src/snapshot"
 )
 
 type builder struct {

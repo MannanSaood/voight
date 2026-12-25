@@ -2,5 +2,5 @@
 # Removes the disposable test cluster and its credentials.
 set -euo pipefail
 cd "$(dirname "$0")"
-kind delete cluster --name totem-fixture --kubeconfig .state/admin.kubeconfig
+kind delete cluster --name voight-fixture --kubeconfig .state/admin.kubeconfig
 rm -rf .state

@@ -9,10 +9,10 @@ import (
 	"slices"
 	"time"
 
-	"totem/src/checks/finding"
-	"totem/src/graph"
-	"totem/src/record"
-	"totem/src/snapshot"
+	"voight/src/checks/finding"
+	"voight/src/graph"
+	"voight/src/record"
+	"voight/src/snapshot"
 )
 
 // Edge is the identity edge of one endpoint. Facts has the five facts of the

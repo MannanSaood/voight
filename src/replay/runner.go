@@ -6,13 +6,13 @@ import (
 	"fmt"
 	"time"
 
-	"totem/src/bound"
-	"totem/src/checks/finding"
-	"totem/src/graph"
-	"totem/src/record"
-	"totem/src/replay/invariants"
-	"totem/src/report"
-	"totem/src/snapshot"
+	"voight/src/bound"
+	"voight/src/checks/finding"
+	"voight/src/graph"
+	"voight/src/record"
+	"voight/src/replay/invariants"
+	"voight/src/report"
+	"voight/src/snapshot"
 )
 
 // Cluster is the disposable cluster of one run. Snapshot uses the verifier's
@@ -24,6 +24,8 @@ type Cluster interface {
 	// StopFault removes a fault, and returns how many requests, pods or
 	// connections it affected.
 	StopFault(context.Context, Fault) (graph.Fact, error)
+	// Candidates narrows the brokers down to those that a fault can act on.
+	Candidates(ctx context.Context, f Fault, brokers []string) ([]string, error)
 }
 
 // Runner performs a sequence, one operation at a time.
@@ -35,6 +37,10 @@ type Runner struct {
 	Poll     time.Duration
 	Now      func() time.Time
 	Wait     func(context.Context, time.Duration) error
+
+	Ledger string // a file, so that the age of a difference is known. May be empty
+	// Began and Ended are called around each operation. Both may be nil.
+	Began, Ended func(context.Context, Operation)
 }
 
 // Step is what happened to one operation.
@@ -52,6 +58,7 @@ type Effect struct {
 	Fault    string     `json:"fault"`
 	Target   string     `json:"target"`
 	Affected graph.Fact `json:"affected"`
+	Removed  bool       `json:"removed"` // the cluster was looked at afterwards
 }
 
 type Result struct {
@@ -81,7 +88,23 @@ func (r *Runner) Run(ctx context.Context) *Result {
 	x := &running{Runner: r, out: &Result{}}
 	complete := x.operations(ctx)
 	x.finish(ctx, complete)
+	if complete && len(x.Faults) > 0 {
+		x.recover(ctx)
+	}
 	return x.out
+}
+
+// recover gives the cluster time to settle after the last fault. What is still
+// open then is in the last report, and the invariants judge it.
+func (x *running) recover(ctx context.Context) {
+	last := x.Sequence.Operations[len(x.Sequence.Operations)-1]
+	end := x.Now().Add(time.Duration(x.Sequence.MaxWaitSeconds) * time.Second)
+	for {
+		at := x.report(ctx, last)
+		if at.Report != nil && len(at.Report.Divergences) == 0 || !x.Now().Before(end) || x.Wait(ctx, x.Poll) != nil {
+			return
+		}
+	}
 }
 
 func (x *running) operations(ctx context.Context) bool {
@@ -110,6 +133,12 @@ func (x *running) stop(exit int, reason string) {
 }
 
 func (x *running) operation(ctx context.Context, op Operation) (verdict, error) {
+	if x.Began != nil {
+		x.Began(ctx, op)
+	}
+	if x.Ended != nil {
+		defer x.Ended(ctx, op)
+	}
 	rule := rules[op.Type]
 	var before *snapshot.Snapshot
 	// Every operation leaves one record, also if it was never tried.
@@ -169,12 +198,7 @@ func (x *running) settle(ctx context.Context, op Operation, before *snapshot.Sna
 }
 
 func (x *running) look(ctx context.Context, op Operation, before *snapshot.Snapshot, acted time.Time) verdict {
-	at := invariants.ReportAt{Operation: op.ID, At: x.Now().UTC()}
-	s, err := x.Cluster.Snapshot(ctx)
-	if err == nil {
-		at.Report, err = report.Build(s, report.Options{})
-	}
-	x.out.Reports = append(x.out.Reports, at)
+	s, at, err := x.read(ctx, op)
 	if err != nil {
 		return verdict{state: Open, why: "not known: " + err.Error(), reason: graph.Unreachable}
 	}
@@ -183,6 +207,21 @@ func (x *running) look(ctx context.Context, op Operation, before *snapshot.Snaps
 		return met(false, "the verifier still finds %d differences, the first is %s", n, *at.Report.Divergences[0].Record.Key)
 	}
 	return v
+}
+
+func (x *running) read(ctx context.Context, op Operation) (*snapshot.Snapshot, invariants.ReportAt, error) {
+	at := invariants.ReportAt{Operation: op.ID, At: x.Now().UTC()}
+	s, err := x.Cluster.Snapshot(ctx)
+	if err == nil {
+		at.Report, err = report.Build(s, report.Options{Ledger: x.Ledger})
+	}
+	x.out.Reports = append(x.out.Reports, at)
+	return s, at, err
+}
+
+func (x *running) report(ctx context.Context, op Operation) invariants.ReportAt {
+	_, at, _ := x.read(ctx, op)
+	return at
 }
 
 func (x *running) record(op Operation, s *snapshot.Snapshot, outcome record.Outcome, v verdict) error {
@@ -212,6 +251,13 @@ func (x *running) start(ctx context.Context, op Operation, when string) error {
 		if f.At.Operation != op.ID || f.At.When != when {
 			continue
 		}
+		// One fault at a time, so that each effect has one cause.
+		for len(x.active) > 0 {
+			if err := x.Wait(ctx, x.Poll); err != nil {
+				return err
+			}
+			x.expire(ctx)
+		}
 		target := ""
 		switch f.Type {
 		case "broker-kill", "slow-isr", "network-partition", "node-loss":
@@ -222,6 +268,9 @@ func (x *running) start(ctx context.Context, op Operation, when string) error {
 			var names []string
 			for _, p := range brokerPods(s) {
 				names = append(names, p.Name)
+			}
+			if names, err = x.Cluster.Candidates(ctx, f, names); err != nil {
+				return err
 			}
 			var ok bool
 			if target, ok = Choose(x.RunSeed, f.ID, names); !ok {
@@ -272,7 +321,7 @@ func (x *running) remove(ctx context.Context, a active) {
 		affected = finding.Unknown(graph.Unreachable, "effect of "+a.fault.ID)
 		x.stop(2, fmt.Sprintf("fault %s could not be removed: %v", a.fault.ID, err))
 	}
-	x.out.Effects = append(x.out.Effects, Effect{a.fault.ID, a.target, affected})
+	x.out.Effects = append(x.out.Effects, Effect{a.fault.ID, a.target, affected, err == nil})
 	v, known := affected.Value()
 	if n, isNumber := integer(v); !known || !isNumber {
 		x.stop(2, fmt.Sprintf("the effect of fault %s is not known", a.fault.ID))

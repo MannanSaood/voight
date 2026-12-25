@@ -10,13 +10,13 @@ import (
 	"strings"
 	"testing"
 
-	"totem/src/graph"
-	"totem/src/replay"
-	"totem/src/restore/drill"
-	"totem/src/snapshot"
-	"totem/tests/contract"
-	"totem/tests/fixture"
-	"totem/tests/sample"
+	"voight/src/graph"
+	"voight/src/replay"
+	"voight/src/restore/drill"
+	"voight/src/snapshot"
+	"voight/tests/contract"
+	"voight/tests/fixture"
+	"voight/tests/sample"
 )
 
 func TestCases(t *testing.T) {

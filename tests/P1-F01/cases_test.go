@@ -8,8 +8,8 @@ import (
 	"strings"
 	"testing"
 
-	"totem/src/graph"
-	"totem/tests/contract"
+	"voight/src/graph"
+	"voight/tests/contract"
 )
 
 const graphContract = "../../contracts/graph.schema.json"

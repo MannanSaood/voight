@@ -1,0 +1,42 @@
+[
+  {
+    "id": "broker-kill",
+    "type": "broker-kill",
+    "at": {
+      "operation": "with-broker-kill",
+      "when": "during"
+    },
+    "duration_seconds": 30,
+    "arguments": {}
+  },
+  {
+    "id": "slow-isr",
+    "type": "slow-isr",
+    "at": {
+      "operation": "with-slow-isr",
+      "when": "during"
+    },
+    "duration_seconds": 90,
+    "arguments": {}
+  },
+  {
+    "id": "network-partition",
+    "type": "network-partition",
+    "at": {
+      "operation": "with-network-partition",
+      "when": "during"
+    },
+    "duration_seconds": 60,
+    "arguments": {}
+  },
+  {
+    "id": "node-loss",
+    "type": "node-loss",
+    "at": {
+      "operation": "with-node-loss",
+      "when": "during"
+    },
+    "duration_seconds": 120,
+    "arguments": {}
+  }
+]

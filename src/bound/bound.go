@@ -11,8 +11,8 @@ import (
 	"slices"
 	"strings"
 
-	"totem/src/graph"
-	"totem/src/strictjson"
+	"voight/src/graph"
+	"voight/src/strictjson"
 )
 
 // ErrOverrides means that the overrides file is not valid.

@@ -6,7 +6,7 @@ package p3f06
 import (
 	"testing"
 
-	"totem/tests/fixture"
+	"voight/tests/fixture"
 )
 
 func TestCases(t *testing.T) {

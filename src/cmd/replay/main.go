@@ -1,36 +1,42 @@
-// Command replay saves a run and checks the input of a new one. It cannot start
-// a cluster yet, so run and file end with exit code 2. See design/operations.md.
+// Command replay runs operations and faults on a cluster that it makes itself,
+// and saves a run so that it can be repeated. It takes no credential.
 package main
 
 import (
+	"context"
 	"errors"
 	"flag"
 	"fmt"
 	"io"
 	"os"
+	"os/signal"
+	"path/filepath"
+	"syscall"
 
-	"totem/src/replay"
+	"voight/src/lab"
+	"voight/src/replay"
+	"voight/src/replay/live"
 )
 
 const (
 	noResult = 2
 	usage    = `usage:
-  replay run  --sequence <file> [--faults <file>] [--run-seed <number>] --out <directory>
+  replay run  --sequence <file> [--faults <file>] [--run-seed <number>] [--start <file>] --out <directory>
   replay save --run <directory> --out <file>
-  replay file <file> [--times <n>]`
+  replay file <file> [--times <n>] [--out <directory>]`
 )
 
-var errNoCluster = errors.New("the input is valid, but this version cannot create a disposable cluster. Nothing was run, and no other cluster was used")
-
 func main() {
-	code, err := run(os.Args[1:], os.Stderr)
+	ctx, stop := signal.NotifyContext(context.Background(), os.Interrupt, syscall.SIGTERM)
+	code, err := run(ctx, os.Args[1:], os.Stdout, os.Stderr)
+	stop()
 	if err != nil {
 		fmt.Fprintln(os.Stderr, "replay:", err)
 	}
 	os.Exit(code)
 }
 
-func run(args []string, stderr io.Writer) (int, error) {
+func run(ctx context.Context, args []string, stdout, stderr io.Writer) (int, error) {
 	if len(args) == 0 {
 		return noResult, errors.New(usage)
 	}
@@ -41,7 +47,8 @@ func run(args []string, stderr io.Writer) (int, error) {
 	case "run":
 		sequence := fs.String("sequence", "", "a file with the operations")
 		faults := fs.String("faults", "", "a file with the faults")
-		fs.Int64("run-seed", 0, "a number that decides every random choice")
+		start := fs.String("start", "", "a file with the resources to begin with, as in the start of a replay file")
+		seed := fs.Int64("run-seed", 0, "a number that decides every random choice")
 		if err := fs.Parse(args[1:]); err != nil {
 			return noResult, nil // the flag package has already said why
 		}
@@ -56,15 +63,32 @@ func run(args []string, stderr io.Writer) (int, error) {
 		if err != nil {
 			return noResult, err
 		}
+		in := live.Input{Sequence: s, RunSeed: *seed}
 		if *faults != "" {
 			if b, err = os.ReadFile(*faults); err != nil {
 				return noResult, err
 			}
-			if _, err := replay.ReadFaults(b, s); err != nil {
+			if in.Faults, err = replay.ReadFaults(b, s); err != nil {
 				return noResult, err
 			}
 		}
-		return noResult, errNoCluster
+		if *start != "" {
+			if b, err = os.ReadFile(*start); err != nil {
+				return noResult, err
+			}
+			if in.Start, err = replay.ReadStart(b); err != nil {
+				return noResult, err
+			}
+		}
+		res, err := live.Run(ctx, in, *out, stderr)
+		if err != nil {
+			return noResult, err
+		}
+		for _, r := range res.Reasons {
+			fmt.Fprintln(stdout, "-", r)
+		}
+		fmt.Fprintf(stdout, "exit %d, alarms: %d\n", res.Exit, len(res.Alarms))
+		return res.Exit, nil
 
 	case "save":
 		dir := fs.String("run", "", "the output directory of a run")
@@ -105,7 +129,37 @@ func run(args []string, stderr io.Writer) (int, error) {
 		if err := f.Versions.Check(); err != nil {
 			return noResult, err
 		}
-		return noResult, errNoCluster
+		return repeat(ctx, f, *times, *out, stdout, stderr)
 	}
 	return noResult, errors.New(usage)
+}
+
+// repeat runs a file on a new cluster each time.
+func repeat(ctx context.Context, f replay.File, times int, dir string, stdout, stderr io.Writer) (int, error) {
+	if dir == "" {
+		var err error
+		if dir, err = os.MkdirTemp("", "voight-replay-"); err != nil {
+			return noResult, err
+		}
+	}
+	if v, _ := f.Versions.Kubernetes.Value(); v != lab.Kubernetes {
+		return noResult, fmt.Errorf("%w: kubernetes %v cannot be obtained, only %s", replay.ErrVersion, v, lab.Kubernetes)
+	}
+	version, _ := f.Versions.Strimzi.Value()
+	in := live.Input{Sequence: replay.Sequence{MaxWaitSeconds: f.MaxWaitSeconds, Operations: f.Operations}, Faults: f.Faults, RunSeed: f.RunSeed,
+		Start: f.Resources, Strimzi: fmt.Sprint(version)}
+	var runs [][]replay.Outcome
+	for i := range times {
+		res, err := live.Run(ctx, in, filepath.Join(dir, fmt.Sprintf("run-%d", i+1)), stderr)
+		if err != nil {
+			return noResult, fmt.Errorf("run %d of %d: %w", i+1, times, err)
+		}
+		if err := f.Versions.Same(res.Versions); err != nil {
+			return noResult, err
+		}
+		runs = append(runs, res.Outcomes)
+	}
+	line, code := replay.Count(f.Expected, runs)
+	fmt.Fprintln(stdout, line)
+	return code, nil
 }

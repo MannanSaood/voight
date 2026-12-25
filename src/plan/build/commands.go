@@ -4,7 +4,7 @@ import (
 	"fmt"
 	"strings"
 
-	"totem/src/plan/refuse"
+	"voight/src/plan/refuse"
 )
 
 func checkpoint(c refuse.Change) string {

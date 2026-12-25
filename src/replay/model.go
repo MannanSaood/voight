@@ -15,7 +15,7 @@ import (
 	"slices"
 	"strconv"
 
-	"totem/src/contract"
+	"voight/src/contract"
 )
 
 // ErrInput means that a sequence or a list of faults contradicts itself.
