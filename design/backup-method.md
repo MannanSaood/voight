@@ -31,3 +31,5 @@ Copying a stopped cluster is simple and gives one consistent state. A live syste
 1. [Recovering a deleted Kafka cluster](https://github.com/strimzi/strimzi-kafka-operator/blob/1.4.0/documentation/modules/managing/proc-cluster-recovery-volume.adoc)
 
 The commands are in `fixtures/drill/`. Two more things turned out to be needed: the cluster ID must be put back into the status of the `Kafka` resource before it is reconciled [1], and the annotations with the node IDs must be saved, because the volumes belong to them.
+
+The ID is put back only after the operator has confirmed the pause. The operator writes the status from the copy that it read before, so an ID that is written too early can be lost. The Strimzi 1.4.0 source shows this. It is the likely cause of a drill that did not settle on 25 December 2026, but that run kept no log that proves it.
