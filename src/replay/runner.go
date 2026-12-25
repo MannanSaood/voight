@@ -88,16 +88,17 @@ func (r *Runner) Run(ctx context.Context) *Result {
 	x := &running{Runner: r, out: &Result{}}
 	complete := x.operations(ctx)
 	x.finish(ctx, complete)
-	if complete && len(x.Faults) > 0 {
+	if len(x.Faults) > 0 && len(x.out.Records) > 0 {
 		x.recover(ctx)
 	}
 	return x.out
 }
 
-// recover gives the cluster time to settle after the last fault. What is still
+// recover gives the cluster time to settle after the last fault, also if an
+// operation failed. What is still
 // open then is in the last report, and the invariants judge it.
 func (x *running) recover(ctx context.Context) {
-	last := x.Sequence.Operations[len(x.Sequence.Operations)-1]
+	last := x.Sequence.Operations[len(x.out.Records)-1]
 	end := x.Now().Add(time.Duration(x.Sequence.MaxWaitSeconds) * time.Second)
 	for {
 		at := x.report(ctx, last)

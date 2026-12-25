@@ -275,7 +275,15 @@ func (l *Lab) Install(ctx context.Context, version string) error {
 			return err
 		}
 	}
-	_, err = l.Kubectl(ctx, nil, "rollout", "status", "deployment/strimzi-cluster-operator", "--timeout=10m")
+	_, err = l.Kubectl(ctx, nil, "rollout", "status", "deployment/strimzi-cluster-operator", "--timeout=5m")
+	if err != nil {
+		if l.Proxy != nil {
+			l.Say(fmt.Sprintf("the proxy has seen %d requests", l.Proxy.Seen()))
+		}
+		pods, _ := run(ctx, nil, "kubectl", "--kubeconfig", l.Path("admin"), "--namespace", Namespace, "get", "pods", "-o", "wide")
+		logs, _ := run(ctx, nil, "kubectl", "--kubeconfig", l.Path("admin"), "--namespace", Namespace, "logs", "-l", "name=strimzi-cluster-operator", "--tail=40", "--prefix")
+		l.Say(string(pods) + string(logs))
+	}
 	return err
 }
 

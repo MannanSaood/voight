@@ -97,7 +97,8 @@ func TestCases(t *testing.T) {
 		for group, faults := range groups {
 			run := runs[group]
 			if run == nil {
-				t.Fatalf("the run with the %s faults has no result", group)
+				t.Errorf("the run with the %s faults has no result", group)
+				continue
 			}
 			if len(run.Effects) != len(faults) || run.Summary.DivergencesAtEnd == nil || len(run.Summary.DivergencesAtEnd) > 0 {
 				t.Errorf("%s: %d effects, %+v", group, len(run.Effects), run.Summary)

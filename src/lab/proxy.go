@@ -64,7 +64,15 @@ func (l *Lab) startProxy(ctx context.Context) (*Proxy, error) {
 	}
 	p := &Proxy{URL: "http://" + listener.Addr().String(), watches: map[int]context.CancelFunc{}}
 	forward := &httputil.ReverseProxy{FlushInterval: -1, Transport: transport,
-		Rewrite:        func(r *httputil.ProxyRequest) { r.SetURL(target) },
+		Rewrite: func(r *httputil.ProxyRequest) {
+			r.SetURL(target)
+			// The operators ask for HTTP/2 without TLS, which this proxy does not speak.
+			if strings.EqualFold(r.Out.Header.Get("Upgrade"), "h2c") {
+				for _, h := range []string{"Upgrade", "Connection", "Http2-Settings"} {
+					r.Out.Header.Del(h)
+				}
+			}
+		},
 		ModifyResponse: p.answered,
 		ErrorHandler:   func(w http.ResponseWriter, _ *http.Request, _ error) { w.WriteHeader(http.StatusBadGateway) },
 	}
