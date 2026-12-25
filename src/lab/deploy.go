@@ -145,6 +145,7 @@ func (l *Lab) deploy(ctx context.Context, start []map[string]any) error {
 func (l *Lab) Adopt(ctx context.Context, name string) error {
 	l.Name = name
 	if _, err := l.Kubectl(ctx, nil, "wait", "kafka/"+l.Name, "--for=condition=Ready", "--timeout=25m"); err != nil {
+		l.explain(ctx)
 		return err
 	}
 	users := []string{"kafkauser/" + adminUser, "kafkauser/" + verifierUser, "kafkauser/" + driverUser}

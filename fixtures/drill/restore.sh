@@ -29,5 +29,9 @@ done
 # Topics, users and pools first. Kafka starts only after it has its old ID.
 jq '.items |= map(select(.kind != "Kafka"))' "$dir/resources.json" | k apply -f -
 jq '.items |= map(select(.kind == "Kafka") | .metadata.annotations = {"strimzi.io/pause-reconciliation": "true"})' "$dir/resources.json" | k apply -f -
+# The operator writes the status once when it sees the pause, from the copy that it
+# read before. An ID that is patched in earlier can be lost.
+k wait "kafka/$VOIGHT_CLUSTER" --for=condition=ReconciliationPaused --timeout=180s
 k patch kafka "$VOIGHT_CLUSTER" --subresource=status --type=merge --patch "{\"status\":{\"clusterId\":\"$(cat "$dir/cluster-id")\"}}"
+[ "$(k get kafka "$VOIGHT_CLUSTER" -o 'jsonpath={.status.clusterId}')" = "$(cat "$dir/cluster-id")" ]
 k annotate kafka "$VOIGHT_CLUSTER" strimzi.io/pause-reconciliation-

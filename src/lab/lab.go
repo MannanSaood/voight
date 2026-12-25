@@ -280,11 +280,28 @@ func (l *Lab) Install(ctx context.Context, version string) error {
 		if l.Proxy != nil {
 			l.Say(fmt.Sprintf("the proxy has seen %d requests", l.Proxy.Seen()))
 		}
-		pods, _ := run(ctx, nil, "kubectl", "--kubeconfig", l.Path("admin"), "--namespace", Namespace, "get", "pods", "-o", "wide")
-		logs, _ := run(ctx, nil, "kubectl", "--kubeconfig", l.Path("admin"), "--namespace", Namespace, "logs", "-l", "name=strimzi-cluster-operator", "--tail=40", "--prefix")
-		l.Say(string(pods) + string(logs))
+		l.explain(ctx)
 	}
 	return err
+}
+
+// explain prints the state of the pods and the end of their logs. It is for a
+// cluster that did not get ready, so it also works after the time limit.
+func (l *Lab) explain(ctx context.Context) {
+	ctx, cancel := context.WithTimeout(context.WithoutCancel(ctx), time.Minute)
+	defer cancel()
+	for _, args := range [][]string{
+		{"get", "pods", "-o", "wide"},
+		{"get", "kafka", "-o", "jsonpath={.items[*].status.clusterId} {.items[*].status.conditions}"},
+		{"logs", "-l", "name=strimzi-cluster-operator", "--tail=40", "--prefix"},
+		{"logs", "-l", "strimzi.io/kind=Kafka", "--tail=15", "--prefix"},
+	} {
+		out, err := run(ctx, nil, "kubectl", append([]string{"--kubeconfig", l.Path("admin"), "--namespace", Namespace}, args...)...)
+		if err != nil {
+			out = append(out, err.Error()...)
+		}
+		l.Say(string(out))
+	}
 }
 
 // Manifest returns the installation file of a released version. It is fetched
