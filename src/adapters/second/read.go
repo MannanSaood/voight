@@ -7,9 +7,7 @@ import (
 	"fmt"
 	"io"
 	"maps"
-	"regexp"
 	"slices"
-	"strconv"
 	"strings"
 	"time"
 
@@ -43,7 +41,6 @@ type Application struct {
 
 type Unit struct {
 	Name    string `json:"name"`
-	Charm   string `json:"charm"` // empty if it is the application's own
 	Machine string `json:"machine"`
 	Address string `json:"address"`
 	Leader  bool   `json:"leader"`
@@ -53,6 +50,7 @@ type Relation struct {
 	ID        int64      `json:"id"`
 	Key       string     `json:"key"`
 	Interface string     `json:"interface"`
+	Scope     string     `json:"scope"` // global, or container if a unit joins only the one next to it
 	Endpoints []Endpoint `json:"endpoints"`
 }
 
@@ -93,7 +91,6 @@ type Access struct {
 }
 
 type unitStatus struct {
-	Charm         string                `json:"charm"`
 	Machine       string                `json:"machine"`
 	Address       string                `json:"address"`
 	PublicAddress string                `json:"public-address"`
@@ -153,6 +150,7 @@ func (s *State) status(ctx context.Context, conn *Conn) error {
 			ID        int64      `json:"id"`
 			Key       string     `json:"key"`
 			Interface string     `json:"interface"`
+			Scope     string     `json:"scope"`
 			Endpoints []Endpoint `json:"endpoints"`
 		} `json:"relations"`
 	}
@@ -170,7 +168,7 @@ func (s *State) status(ctx context.Context, conn *Conn) error {
 				address = u.PublicAddress
 			}
 			app, _, _ := strings.Cut(name, "/")
-			units[app] = append(units[app], Unit{Name: name, Charm: u.Charm, Machine: u.Machine, Address: address, Leader: u.Leader})
+			units[app] = append(units[app], Unit{Name: name, Machine: u.Machine, Address: address, Leader: u.Leader})
 			add(u.Subordinates) // a subordinate is listed only below its principal
 		}
 	}
@@ -289,18 +287,6 @@ func offers(ctx context.Context, c Config) ([]string, error) {
 		out = append(out, r.Name)
 	}
 	return out, nil
-}
-
-var revision = regexp.MustCompile(`^(.*)-(\d+)$`)
-
-// charmOf splits a charm's address into the charm and its revision.
-func charmOf(address string) (string, int64, bool) {
-	m := revision.FindStringSubmatch(address)
-	if m == nil {
-		return "", 0, false
-	}
-	n, err := strconv.ParseInt(m[2], 10, 64)
-	return m[1], n, err == nil
 }
 
 // Write saves a State, and Load reads it back.

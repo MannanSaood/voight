@@ -1,9 +1,11 @@
 #!/usr/bin/env bash
-# Leaves the unit of sender on an earlier charm revision than its application has.
+# Declares a second relation while the agent of sender/0 is stopped. The unit of
+# receiver joins it, and the one of sender does not.
 . "$(dirname "$0")/../lib.sh"
-before=$(declared)
 agent stop
-pack sender "after $before"
-on refresh sender --path ./.state/sender.charm
-moved() { [ "$(declared)" != "$before" ]; }
-until_true 120 "a new declared revision" moved
+on integrate sender:extra receiver:extra
+until_true 300 "receiver/0 in the relation" joined receiver/0 sender/0
+if joined sender/0 receiver/0; then
+  echo "seed: sender/0 joined although its agent is stopped" >&2
+  exit 1
+fi

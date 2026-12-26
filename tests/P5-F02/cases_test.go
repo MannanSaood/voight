@@ -116,7 +116,7 @@ func TestCases(t *testing.T) {
 			t.Fatalf("%d divergences, want 1: %+v", len(r.Divergences), r.Divergences)
 		}
 		d := r.Divergences[0]
-		if d.Engine != second.Engine || d.Kind != "application" || d.Name != app || d.Difference.Field != "charm-revision/"+app+"/0" || d.Outcome != "diverged" || d.Classification != "drift" || d.Generation.Reason() != graph.NoEngineSignal {
+		if d.Engine != second.Engine || d.Kind != "relation" || d.Difference.Field != "in-scope/"+app+"/0" || d.Outcome != "diverged" || d.Classification != "drift" || d.Generation.Reason() != graph.NoEngineSignal {
 			t.Errorf("%+v", d)
 		}
 		if after := verify(t, connection, dir+"/reverted.json", 0); len(after.Divergences) != 0 {
@@ -161,7 +161,8 @@ func TestCases(t *testing.T) {
 			}
 		}
 		for what, want := range map[string]graph.Reason{"model offers": graph.Permission, "secret subject": graph.SecretNotRead,
-			"application workload-settings": graph.NotDeclarable, "application works/" + app + "/0": graph.NoEngineSignal} {
+			"application workload-settings": graph.NotDeclarable, "application works/" + app + "/0": graph.NoEngineSignal,
+			"application charm-revision/" + app + "/0": graph.NoEngineSignal} {
 			if got[what] != want {
 				t.Errorf("%s: %q, want %q", what, got[what], want)
 			}

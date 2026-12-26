@@ -42,7 +42,7 @@ func (s *State) Graph() (*graph.Graph, error) {
 			channel = status(a.Channel, "applications.charm-channel")
 		}
 		app := b.node(s.resource("application", a.Name), graph.Resource, map[string]graph.Fact{
-			"charm": status(a.Charm, "applications.charm"), "charm-revision": finding.Known(a.Revision, declaredBy),
+			"charm": status(a.Charm, "applications.charm"), "charm-revision": status(a.Revision, "applications.charm-rev"),
 			"charm-channel": channel, "generation": noGeneration(),
 		}, nil)
 		for _, u := range a.Units {
@@ -53,10 +53,7 @@ func (s *State) Graph() (*graph.Graph, error) {
 					facts[name] = status(v, "units."+name)
 				}
 			}
-			facts["charm-revision"] = finding.Unknown(graph.NoEngineSignal, "revision in the unit's charm")
-			if _, rev, ok := running(a, u); ok {
-				facts["charm-revision"] = finding.Known(rev, observedBy)
-			}
+			facts["charm-revision"] = unitCharm()
 			b.edge(graph.Runs, app, b.node(s.resource("unit", u.Name), graph.Instance, nil, facts), "unit", nil)
 		}
 	}
@@ -105,7 +102,7 @@ func (s *State) relations(b *builder, about map[string]graph.Fact) {
 			if key := fmt.Sprint(x.Relation, u.Unit); known && !joined[key] {
 				joined[key] = true
 				b.edge(graph.Member, b.node(s.resource("unit", u.Unit), graph.Instance, nil, nil), id, "unit", map[string]graph.Fact{
-					"in-scope":  finding.Known(u.InScope, "Application.UnitsInfo relation-data"),
+					"in-scope":  finding.Known(u.InScope, observedBy),
 					"data-keys": finding.Known(u.Keys, "Application.UnitsInfo relation-data"),
 				})
 			}

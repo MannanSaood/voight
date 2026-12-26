@@ -14,7 +14,7 @@ mkdir -p .state
 juju bootstrap localhost "$controller"
 juju add-model -c "$controller" "$model"
 for name in sender receiver; do
-  pack "$name" 1
+  pack "$name"
   on deploy "./.state/$name.charm" "$name"
 done
 on integrate sender:link receiver:link

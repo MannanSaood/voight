@@ -22,7 +22,7 @@ until_true() {
   done
 }
 
-# pack <name> <version> writes .state/<name>.charm. The two charms differ in
+# pack <name> writes .state/<name>.charm. The two charms differ in
 # their name and in the side of the relation that they take.
 pack() {
   local side=provides dir
@@ -32,17 +32,21 @@ pack() {
   mkdir -p "$dir"
   cp charm/dispatch charm/manifest.yaml "$dir/"
   chmod 755 "$dir/dispatch"
-  printf 'name: %s\nsummary: A test charm that does nothing\ndescription: A test charm that does nothing\n%s:\n  link:\n    interface: voight-link\n' "$1" "$side" > "$dir/metadata.yaml"
-  echo "$2" > "$dir/version"
+  printf 'name: %s\nsummary: A test charm that does nothing\ndescription: A test charm that does nothing\n%s:\n  link:\n    interface: voight-link\n  extra:\n    interface: voight-link\n' "$1" "$side" > "$dir/metadata.yaml"
   (cd "$dir" && zip -qr "../$1.charm" .)
 }
 
 idle() {
   on status --format json | jq -e '[.applications[].units // {} | .[]] as $u | ($u | length) == 2
-    and all($u[]; ."juju-status".current == "idle" and ."workload-status".current == "active" and (has("upgrading-from") | not))' >/dev/null
+    and all($u[]; ."juju-status".current == "idle" and ."workload-status".current == "active")' >/dev/null
 }
 
-declared() { on status --format json | jq -r '.applications.sender."charm-rev"'; }
+# joined <unit> <other unit> is true if the first is in the extra relation. Juju
+# shows that with the second.
+joined() {
+  on show-unit "$2" --format json | jq -e --arg u "$1" --arg o "$2" \
+    'any(.[$o]."relation-info"[]?; .endpoint == "extra" and ."related-units"[$u]."in-scope" == true)' >/dev/null
+}
 
 # agent <stop|start> acts on the agent of the machine that runs sender/0. It is
 # this fixture's own container.

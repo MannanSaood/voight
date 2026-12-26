@@ -17,8 +17,8 @@ import (
 )
 
 const (
-	declaredBy = "Client.FullStatus applications.charm-rev"
-	observedBy = "Client.FullStatus units.charm"
+	declaredBy = "Client.FullStatus relations.endpoints"
+	observedBy = "Application.UnitsInfo relation-data"
 )
 
 // Cluster names the model in the form that a report uses. The two facts that
@@ -38,13 +38,11 @@ func (s *State) model() record.Resource {
 
 func noGeneration() graph.Fact { return finding.Unknown(graph.NoEngineSignal, "generation") }
 
-// running gives the revision of the charm that a unit has accepted.
-func running(a Application, u Unit) (own string, rev int64, ok bool) {
-	if u.Charm == "" { // Juju leaves it out if it is the application's own
-		return a.Charm, a.Revision, true
-	}
-	name, n, ok := charmOf(u.Charm)
-	return name, n, ok
+// unitCharm is always unknown. Juju 4.1.0 has a field for the charm of a unit, and
+// fills it with the charm of the application, so it cannot show a unit that is
+// behind.
+func unitCharm() graph.Fact {
+	return finding.Unknown(graph.NoEngineSignal, "charm that the unit runs")
 }
 
 // Findings compares the two sides, and lists what could not be compared.
@@ -61,21 +59,12 @@ func (s *State) Findings() ([]finding.Finding, error) {
 	}
 	unknown := func(r record.Resource, field string, why graph.Fact) { add(r, field, why, why) }
 
+	own := map[string]bool{} // the units of this model
 	for _, a := range s.Applications {
 		app := s.resource("application", a.Name)
-		charm, _, named := charmOf(a.Charm)
 		for _, u := range a.Units {
-			own, rev, ok := running(a, u)
-			evidence := []string{fmt.Sprintf("application charm %s, unit charm %s", a.Charm, u.Charm)}
-			switch {
-			case u.Charm == "":
-			case !ok || !named:
-				add(app, "charm-revision/"+u.Name, finding.Known(a.Revision, declaredBy), finding.Unknown(graph.NoEngineSignal, "revision in the unit's charm"), evidence...)
-			case own != charm: // another charm, whose revision says nothing next to this one's
-				add(app, "charm/"+u.Name, finding.Known(charm, "Client.FullStatus applications.charm"), finding.Known(own, observedBy), evidence...)
-			case rev != a.Revision:
-				add(app, "charm-revision/"+u.Name, finding.Known(a.Revision, declaredBy), finding.Known(rev, observedBy), evidence...)
-			}
+			own[u.Name] = true
+			unknown(app, "charm-revision/"+u.Name, unitCharm())
 			unknown(app, "works/"+u.Name, finding.Unknown(graph.NoEngineSignal, "a status that the charm does not set itself"))
 		}
 		unknown(app, "workload-settings", finding.Unknown(graph.NotDeclarable, "settings of the workload"))
@@ -83,8 +72,24 @@ func (s *State) Findings() ([]finding.Finding, error) {
 	if _, why, ok := s.Offers.Get(); !ok {
 		unknown(s.model(), "offers", why)
 	}
-	if _, why, ok := s.Sides.Get(); !ok {
+	sides, why, ok := s.Sides.Get()
+	if !ok {
 		unknown(s.model(), "relation-data", why)
+	}
+	for _, r := range s.Relations {
+		for _, side := range sides {
+			for _, u := range side.Units {
+				if side.Relation != r.ID || !own[u.Unit] || u.InScope {
+					continue
+				}
+				res, field := s.resource("relation", fmt.Sprint(r.ID)), "in-scope/"+u.Unit
+				if r.Scope != "global" { // it joins only the unit that it runs next to
+					unknown(res, field, finding.Unknown(graph.NoEngineSignal, "which units have to join"))
+					continue
+				}
+				add(res, field, finding.Known(true, declaredBy), finding.Known(false, observedBy), "relation "+r.Key)
+			}
+		}
 	}
 	list, why, ok := s.Secrets.Get()
 	if !ok {
@@ -114,11 +119,12 @@ func (s *State) Report(o report.Options) (*report.Report, error) {
 	}
 	ages := map[string]ledger.Age{}
 	if o.Ledger != "" {
-		// One call reads every application and unit, so a key of this model that is
-		// not among the findings is closed.
+		// Every relation of the model is read, so a key that is not among the findings
+		// is closed. That needs the side of the units as well.
+		_, _, sides := s.Sides.Get()
 		read := func(key string) bool {
 			p, err := record.ParseKey(key)
-			return err == nil && p[0] == Engine && p[1] == "application" && p[2] == s.resource("", "").Namespace && strings.HasPrefix(p[4], "charm")
+			return err == nil && sides && p[0] == Engine && p[1] == "relation" && p[2] == s.resource("", "").Namespace && strings.HasPrefix(p[4], "in-scope/")
 		}
 		res, err := ledger.Apply(o.Ledger, ledger.Run{At: s.TakenAt, Entries: entries, WasRead: read})
 		if err != nil {
