@@ -12,7 +12,7 @@ Strimzi 1.4.0, Kafka 4.4.0, Kubernetes 1.37.0, in CI, December 2026.
 
 **Detected: 1 of 3.** Three cases are far too few for a rate that says anything in general.
 
-**False alarms: 0 in 20 healthy runs.** Each run made a new cluster and put one partition on the same three brokers in another order. It is one operation on one small cluster, so it says nothing about others. They ran on 25 December. The test cluster was changed on 26 December, so that its controller keeps its data when it restarts, and the 20 runs are being repeated on it.
+**False alarms: 0 in 20 healthy runs.** Each run made a new cluster and put one partition on the same three brokers in another order. It is one operation on one small cluster, so it says nothing about others. They ran on 26 December 2026.
 
 ## Why two were missed
 
