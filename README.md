@@ -81,7 +81,7 @@ Voight is new. This is what has been shown, all on test clusters made in CI:
 
 - **Size:** up to 10 brokers, 2,004 topics and 12,082 partitions, read in about 5 seconds. Every difference made on purpose was found, and nothing else was reported. [Details](design/scale-result.md)
 - **False alarms:** none in 20 healthy runs of one operation on a small cluster.
-- **Reproduced failures:** see [reproductions/](reproductions/README.md).
+- **Reproduced failures:** three public ones, 3 of 3 times each. Voight saw one of them and **missed two**. [Which, and why](reproductions/README.md)
 
 And this has not:
 

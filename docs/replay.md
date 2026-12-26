@@ -46,7 +46,7 @@ bin/replay run --sequence sequence.json --out <empty directory>
 | `no-acknowledged-loss` | A message that Kafka confirmed is gone |
 | `no-offset-regression` | A group's committed offset went back |
 | `acl-set-equality` | The ACLs are not the ones that the `KafkaUser` resources ask for |
-| `converges-within-bound` | A difference stayed open for longer than it may |
+| `converges-within-bound` | A difference stayed open for longer than it may, or an operation had no effect in that time |
 
 Exit code 0 means that everything held, 1 that something broke, and 2 that there is no usable result.
 
