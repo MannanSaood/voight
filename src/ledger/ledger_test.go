@@ -9,9 +9,9 @@ import (
 	"testing"
 	"time"
 
-	"voight/src/graph"
-	"voight/src/record"
-	"voight/tests/contract"
+	"github.com/MannanSaood/voight/src/graph"
+	"github.com/MannanSaood/voight/src/record"
+	"github.com/MannanSaood/voight/tests/contract"
 )
 
 var (

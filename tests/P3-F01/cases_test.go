@@ -6,10 +6,10 @@ import (
 	"context"
 	"testing"
 
-	"voight/src/record"
-	"voight/src/replay"
-	"voight/tests/live"
-	"voight/tests/simulated"
+	"github.com/MannanSaood/voight/src/record"
+	"github.com/MannanSaood/voight/src/replay"
+	"github.com/MannanSaood/voight/tests/live"
+	"github.com/MannanSaood/voight/tests/simulated"
 )
 
 func TestCases(t *testing.T) {

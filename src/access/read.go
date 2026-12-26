@@ -15,8 +15,8 @@ import (
 	"k8s.io/apimachinery/pkg/apis/meta/v1/unstructured"
 	"k8s.io/apimachinery/pkg/runtime/schema"
 
-	"voight/src/graph"
-	"voight/src/snapshot"
+	"github.com/MannanSaood/voight/src/graph"
+	"github.com/MannanSaood/voight/src/snapshot"
 )
 
 const strimziGroup, strimziVersion = "kafka.strimzi.io", "v1"

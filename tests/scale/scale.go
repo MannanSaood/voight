@@ -19,12 +19,12 @@ import (
 
 	"github.com/twmb/franz-go/pkg/kadm"
 
-	"voight/src/join"
-	"voight/src/lab"
-	"voight/src/record"
-	"voight/src/report"
-	"voight/src/snapshot"
-	"voight/tests/live"
+	"github.com/MannanSaood/voight/src/join"
+	"github.com/MannanSaood/voight/src/lab"
+	"github.com/MannanSaood/voight/src/record"
+	"github.com/MannanSaood/voight/src/report"
+	"github.com/MannanSaood/voight/src/snapshot"
+	"github.com/MannanSaood/voight/tests/live"
 )
 
 // Size says how large a cluster is, and how many differences of each kind it
@@ -62,7 +62,7 @@ func Start(s Size) []map[string]any {
 				pod := map[string]any{"topologySpreadConstraints": []any{map[string]any{"maxSkew": 1, "topologyKey": "kubernetes.io/hostname",
 					"whenUnsatisfiable": "ScheduleAnyway", "labelSelector": map[string]any{"matchLabels": map[string]any{"strimzi.io/pool-name": pool}}}}}
 				if ids == "[0-99]" { // one machine takes brokers only, see mesh.py
-					pod["tolerations"] = []any{map[string]any{"key": "voight/brokers", "operator": "Exists", "effect": "NoSchedule"}}
+					pod["tolerations"] = []any{map[string]any{"key": "github.com/MannanSaood/voight/brokers", "operator": "Exists", "effect": "NoSchedule"}}
 				}
 				spec["template"] = map[string]any{"pod": pod}
 			}
@@ -500,7 +500,7 @@ func traces(t *testing.T, r run) ([]byte, int) {
 	t.Helper()
 	dir := t.TempDir()
 	client, file := filepath.Join(dir, "trace"), filepath.Join(dir, "traces.jsonl")
-	if out, err := exec.Command("go", "build", "-o", client, "voight/fixtures/trace").CombinedOutput(); err != nil {
+	if out, err := exec.Command("go", "build", "-o", client, "github.com/MannanSaood/voight/fixtures/trace").CombinedOutput(); err != nil {
 		t.Fatalf("%v: %s", err, out)
 	}
 	keys := map[string]bool{"": true}

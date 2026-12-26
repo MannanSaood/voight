@@ -11,7 +11,7 @@ import (
 	"strings"
 	"testing"
 
-	"voight/src/strictjson"
+	"github.com/MannanSaood/voight/src/strictjson"
 )
 
 // The paper schema, the contract files and the Go types must list the same

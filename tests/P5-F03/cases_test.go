@@ -11,12 +11,12 @@ import (
 	"testing"
 	"testing/fstest"
 
-	"voight/contracts"
-	"voight/src/adapters/second"
-	"voight/src/conformance"
-	"voight/src/graph"
-	"voight/tests/fixture"
-	"voight/tests/sample"
+	"github.com/MannanSaood/voight/contracts"
+	"github.com/MannanSaood/voight/src/adapters/second"
+	"github.com/MannanSaood/voight/src/conformance"
+	"github.com/MannanSaood/voight/src/graph"
+	"github.com/MannanSaood/voight/tests/fixture"
+	"github.com/MannanSaood/voight/tests/sample"
 )
 
 func TestCases(t *testing.T) {

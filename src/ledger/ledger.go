@@ -17,9 +17,9 @@ import (
 	"strings"
 	"time"
 
-	"voight/src/graph"
-	"voight/src/record"
-	"voight/src/strictjson"
+	"github.com/MannanSaood/voight/src/graph"
+	"github.com/MannanSaood/voight/src/record"
+	"github.com/MannanSaood/voight/src/strictjson"
 )
 
 var (

@@ -7,12 +7,12 @@ import (
 	"strconv"
 	"testing"
 
-	"voight/src/checks/groups"
-	"voight/src/graph"
-	"voight/src/record"
-	"voight/src/report"
-	"voight/src/snapshot"
-	"voight/tests/fixture"
+	"github.com/MannanSaood/voight/src/checks/groups"
+	"github.com/MannanSaood/voight/src/graph"
+	"github.com/MannanSaood/voight/src/record"
+	"github.com/MannanSaood/voight/src/report"
+	"github.com/MannanSaood/voight/src/snapshot"
+	"github.com/MannanSaood/voight/tests/fixture"
 )
 
 func TestCases(t *testing.T) {

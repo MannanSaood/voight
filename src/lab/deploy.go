@@ -12,7 +12,7 @@ import (
 	"slices"
 	"time"
 
-	"voight/src/report"
+	"github.com/MannanSaood/voight/src/report"
 )
 
 const (

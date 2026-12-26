@@ -9,9 +9,9 @@ import (
 	"path/filepath"
 	"testing"
 
-	"voight/src/replay/invariants"
-	"voight/tests/live"
-	"voight/tests/scale"
+	"github.com/MannanSaood/voight/src/replay/invariants"
+	"github.com/MannanSaood/voight/tests/live"
+	"github.com/MannanSaood/voight/tests/scale"
 )
 
 func TestCases(t *testing.T) {

@@ -6,9 +6,9 @@ import (
 	"strings"
 	"time"
 
-	"voight/src/checks/topics"
-	"voight/src/graph"
-	"voight/src/snapshot"
+	"github.com/MannanSaood/voight/src/checks/topics"
+	"github.com/MannanSaood/voight/src/graph"
+	"github.com/MannanSaood/voight/src/snapshot"
 )
 
 // Collect takes a snapshot of one cluster. Whatever could not be read is marked

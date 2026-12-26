@@ -11,14 +11,14 @@ import (
 	"testing"
 	"time"
 
-	"voight/src/bound"
-	"voight/src/replay/detectability"
-	"voight/src/replay/invariants"
-	"voight/src/report"
-	"voight/src/snapshot"
-	"voight/src/watch"
-	"voight/tests/contract"
-	"voight/tests/fixture"
+	"github.com/MannanSaood/voight/src/bound"
+	"github.com/MannanSaood/voight/src/replay/detectability"
+	"github.com/MannanSaood/voight/src/replay/invariants"
+	"github.com/MannanSaood/voight/src/report"
+	"github.com/MannanSaood/voight/src/snapshot"
+	"github.com/MannanSaood/voight/src/watch"
+	"github.com/MannanSaood/voight/tests/contract"
+	"github.com/MannanSaood/voight/tests/fixture"
 )
 
 const interval = 10 * time.Second

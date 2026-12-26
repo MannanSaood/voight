@@ -4,16 +4,16 @@ import (
 	"fmt"
 	"strings"
 
-	"voight/src/bound"
-	"voight/src/checks/finding"
-	"voight/src/checks/groups"
-	"voight/src/checks/identity"
-	"voight/src/classify"
-	"voight/src/graph"
-	"voight/src/ledger"
-	"voight/src/record"
-	"voight/src/report"
-	"voight/src/snapshot"
+	"github.com/MannanSaood/voight/src/bound"
+	"github.com/MannanSaood/voight/src/checks/finding"
+	"github.com/MannanSaood/voight/src/checks/groups"
+	"github.com/MannanSaood/voight/src/checks/identity"
+	"github.com/MannanSaood/voight/src/classify"
+	"github.com/MannanSaood/voight/src/graph"
+	"github.com/MannanSaood/voight/src/ledger"
+	"github.com/MannanSaood/voight/src/record"
+	"github.com/MannanSaood/voight/src/report"
+	"github.com/MannanSaood/voight/src/snapshot"
 )
 
 const (

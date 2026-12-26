@@ -11,14 +11,14 @@ import (
 	"strings"
 	"testing"
 
-	"voight/src/graph"
-	"voight/src/replay"
-	"voight/src/restore/drill"
-	"voight/src/snapshot"
-	"voight/tests/contract"
-	"voight/tests/fixture"
-	"voight/tests/live"
-	"voight/tests/sample"
+	"github.com/MannanSaood/voight/src/graph"
+	"github.com/MannanSaood/voight/src/replay"
+	"github.com/MannanSaood/voight/src/restore/drill"
+	"github.com/MannanSaood/voight/src/snapshot"
+	"github.com/MannanSaood/voight/tests/contract"
+	"github.com/MannanSaood/voight/tests/fixture"
+	"github.com/MannanSaood/voight/tests/live"
+	"github.com/MannanSaood/voight/tests/sample"
 )
 
 func TestCases(t *testing.T) {

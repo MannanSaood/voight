@@ -14,17 +14,17 @@ import (
 	"strings"
 	"time"
 
-	"voight/src/bound"
-	"voight/src/checks/finding"
-	"voight/src/graph"
-	"voight/src/lab"
-	"voight/src/plan/build"
-	"voight/src/plan/checkpoint"
-	"voight/src/plan/rollback"
-	"voight/src/plan/shadow"
-	"voight/src/record"
-	"voight/src/report"
-	"voight/src/snapshot"
+	"github.com/MannanSaood/voight/src/bound"
+	"github.com/MannanSaood/voight/src/checks/finding"
+	"github.com/MannanSaood/voight/src/graph"
+	"github.com/MannanSaood/voight/src/lab"
+	"github.com/MannanSaood/voight/src/plan/build"
+	"github.com/MannanSaood/voight/src/plan/checkpoint"
+	"github.com/MannanSaood/voight/src/plan/rollback"
+	"github.com/MannanSaood/voight/src/plan/shadow"
+	"github.com/MannanSaood/voight/src/record"
+	"github.com/MannanSaood/voight/src/report"
+	"github.com/MannanSaood/voight/src/snapshot"
 )
 
 type Input struct {

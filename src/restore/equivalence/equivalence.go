@@ -11,17 +11,17 @@ import (
 	"slices"
 	"strings"
 
-	"voight/src/checks/acls"
-	"voight/src/checks/consumers"
-	"voight/src/checks/finding"
-	"voight/src/checks/identity"
-	"voight/src/checks/replication"
-	"voight/src/checks/topics"
-	"voight/src/contract"
-	"voight/src/graph"
-	"voight/src/record"
-	"voight/src/report"
-	"voight/src/snapshot"
+	"github.com/MannanSaood/voight/src/checks/acls"
+	"github.com/MannanSaood/voight/src/checks/consumers"
+	"github.com/MannanSaood/voight/src/checks/finding"
+	"github.com/MannanSaood/voight/src/checks/identity"
+	"github.com/MannanSaood/voight/src/checks/replication"
+	"github.com/MannanSaood/voight/src/checks/topics"
+	"github.com/MannanSaood/voight/src/contract"
+	"github.com/MannanSaood/voight/src/graph"
+	"github.com/MannanSaood/voight/src/record"
+	"github.com/MannanSaood/voight/src/report"
+	"github.com/MannanSaood/voight/src/snapshot"
 )
 
 const (

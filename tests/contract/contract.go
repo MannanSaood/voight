@@ -6,7 +6,7 @@ import (
 	"os"
 	"path/filepath"
 
-	"voight/src/contract"
+	"github.com/MannanSaood/voight/src/contract"
 )
 
 // Matches checks a document against a contract file.

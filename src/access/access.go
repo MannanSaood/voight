@@ -23,7 +23,7 @@ import (
 	"k8s.io/client-go/dynamic"
 	"k8s.io/client-go/tools/clientcmd"
 
-	"voight/src/graph"
+	"github.com/MannanSaood/voight/src/graph"
 )
 
 // ErrOptions means that a credential file or an option is not usable.
@@ -32,7 +32,8 @@ var ErrOptions = errors.New("bad connection options")
 const callTimeout = 20 * time.Second
 
 // KafkaConfig is the file given by --kafka-config. It holds paths to
-// credentials, not the credentials themselves.
+// credentials, not the credentials themselves. A relative path starts from the
+// directory of the file.
 type KafkaConfig struct {
 	Bootstrap    []string `json:"bootstrap"`
 	CAFile       string   `json:"ca_file"`
@@ -76,6 +77,7 @@ func New(namespace, kubeConfig, kafkaConfig string) (*Client, error) {
 	if err := d.Decode(&c); err != nil {
 		return nil, fmt.Errorf("%w: kafka config: %w", ErrOptions, err)
 	}
+	beside(kafkaConfig, &c.CAFile, &c.CertFile, &c.KeyFile, &c.PasswordFile)
 	opts, err := c.options()
 	if err != nil {
 		return nil, err

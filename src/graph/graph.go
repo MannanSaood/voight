@@ -9,7 +9,7 @@ import (
 	"io"
 	"slices"
 
-	"voight/src/strictjson"
+	"github.com/MannanSaood/voight/src/strictjson"
 )
 
 type NodeType string

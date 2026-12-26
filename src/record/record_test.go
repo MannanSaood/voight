@@ -7,8 +7,8 @@ import (
 	"testing"
 	"time"
 
-	"voight/src/graph"
-	"voight/tests/contract"
+	"github.com/MannanSaood/voight/src/graph"
+	"github.com/MannanSaood/voight/tests/contract"
 )
 
 const recordContract = "../../contracts/record.schema.json"

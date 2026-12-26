@@ -1,0 +1,10 @@
+#!/usr/bin/env bash
+# Runs Voight. Build it once with: go build -o <file> .
+set -euo pipefail
+root=$(cd "$(dirname "$0")/.." && pwd)
+work=$(mktemp -d)
+trap 'rm -rf "$work"' EXIT
+go build -C "$root" -o "$work/voight.exe" . || exit 2
+code=0
+"$work/voight.exe" "$@" || code=$?
+exit "$code"

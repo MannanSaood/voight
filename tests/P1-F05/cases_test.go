@@ -25,10 +25,10 @@ import (
 	"k8s.io/client-go/rest"
 	"k8s.io/client-go/tools/clientcmd"
 
-	"voight/src/access"
-	"voight/src/graph"
-	"voight/src/snapshot"
-	"voight/tests/fixture"
+	"github.com/MannanSaood/voight/src/access"
+	"github.com/MannanSaood/voight/src/graph"
+	"github.com/MannanSaood/voight/src/snapshot"
+	"github.com/MannanSaood/voight/tests/fixture"
 )
 
 const (

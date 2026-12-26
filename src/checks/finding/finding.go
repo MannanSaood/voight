@@ -3,9 +3,9 @@
 package finding
 
 import (
-	"voight/src/graph"
-	"voight/src/record"
-	"voight/src/snapshot"
+	"github.com/MannanSaood/voight/src/graph"
+	"github.com/MannanSaood/voight/src/record"
+	"github.com/MannanSaood/voight/src/snapshot"
 )
 
 // Engine is the engine part of every key that these checks write.

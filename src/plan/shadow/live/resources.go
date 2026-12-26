@@ -5,12 +5,12 @@ import (
 	"errors"
 	"fmt"
 
-	"voight/src/checks/finding"
-	"voight/src/graph"
-	"voight/src/lab"
-	"voight/src/plan/build"
-	"voight/src/plan/shadow"
-	"voight/src/snapshot"
+	"github.com/MannanSaood/voight/src/checks/finding"
+	"github.com/MannanSaood/voight/src/graph"
+	"github.com/MannanSaood/voight/src/lab"
+	"github.com/MannanSaood/voight/src/plan/build"
+	"github.com/MannanSaood/voight/src/plan/shadow"
+	"github.com/MannanSaood/voight/src/snapshot"
 )
 
 // most is how many brokers the shadow has at most.

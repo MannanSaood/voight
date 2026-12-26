@@ -7,10 +7,10 @@ import (
 	"testing"
 	"time"
 
-	"voight/src/restore/drill"
-	"voight/src/restore/equivalence"
-	"voight/src/snapshot"
-	"voight/tests/fixture"
+	"github.com/MannanSaood/voight/src/restore/drill"
+	"github.com/MannanSaood/voight/src/restore/equivalence"
+	"github.com/MannanSaood/voight/src/snapshot"
+	"github.com/MannanSaood/voight/tests/fixture"
 )
 
 // Restored is the healthy cluster after a restore that worked: a new CA, new

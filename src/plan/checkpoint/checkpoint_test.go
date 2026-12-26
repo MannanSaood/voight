@@ -3,9 +3,9 @@ package checkpoint
 import (
 	"testing"
 
-	"voight/src/checks/finding"
-	"voight/src/graph"
-	"voight/src/snapshot"
+	"github.com/MannanSaood/voight/src/checks/finding"
+	"github.com/MannanSaood/voight/src/graph"
+	"github.com/MannanSaood/voight/src/snapshot"
 )
 
 func TestMessages(t *testing.T) {

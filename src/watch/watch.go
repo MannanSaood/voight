@@ -10,11 +10,11 @@ import (
 	"slices"
 	"time"
 
-	"voight/src/graph"
-	"voight/src/ledger"
-	"voight/src/record"
-	"voight/src/report"
-	"voight/src/snapshot"
+	"github.com/MannanSaood/voight/src/graph"
+	"github.com/MannanSaood/voight/src/ledger"
+	"github.com/MannanSaood/voight/src/record"
+	"github.com/MannanSaood/voight/src/report"
+	"github.com/MannanSaood/voight/src/snapshot"
 )
 
 // Loop is one watch on one cluster.

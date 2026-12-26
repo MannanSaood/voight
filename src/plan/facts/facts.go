@@ -10,9 +10,9 @@ import (
 	"strconv"
 	"strings"
 
-	"voight/src/checks/finding"
-	"voight/src/contract"
-	"voight/src/graph"
+	"github.com/MannanSaood/voight/src/checks/finding"
+	"github.com/MannanSaood/voight/src/contract"
+	"github.com/MannanSaood/voight/src/graph"
 )
 
 const (

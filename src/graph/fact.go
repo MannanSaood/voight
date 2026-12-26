@@ -7,7 +7,7 @@ import (
 	"fmt"
 	"slices"
 
-	"voight/src/strictjson"
+	"github.com/MannanSaood/voight/src/strictjson"
 )
 
 // The ways a graph or a Fact can be invalid. Test for them with errors.Is.

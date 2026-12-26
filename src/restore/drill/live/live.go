@@ -15,12 +15,12 @@ import (
 	"strings"
 	"time"
 
-	"voight/src/lab"
-	replay "voight/src/replay/live"
-	"voight/src/report"
-	"voight/src/restore/drill"
-	"voight/src/restore/equivalence"
-	"voight/src/snapshot"
+	"github.com/MannanSaood/voight/src/lab"
+	replay "github.com/MannanSaood/voight/src/replay/live"
+	"github.com/MannanSaood/voight/src/report"
+	"github.com/MannanSaood/voight/src/restore/drill"
+	"github.com/MannanSaood/voight/src/restore/equivalence"
+	"github.com/MannanSaood/voight/src/snapshot"
 )
 
 // after is how many messages are written to each topic after the backup.

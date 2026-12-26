@@ -50,6 +50,12 @@ jobs:
           juju version
           fixtures/second/up
           echo "VOIGHT_SECOND=1" >> "$GITHUB_ENV"
+      - name: Start the test cluster
+        if: startsWith(matrix.feature, 'CLI')
+        run: |
+          echo "127.0.0.1 kafka.localhost" | sudo tee -a /etc/hosts
+          fixtures/cluster/up
+          echo "VOIGHT_FIXTURE=1" >> "$GITHUB_ENV"
       - run: nproc; free -m; df -h /
       - name: Check
         env:

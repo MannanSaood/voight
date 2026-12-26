@@ -1,4 +1,4 @@
-module voight
+module github.com/MannanSaood/voight
 
 go 1.25.0
 

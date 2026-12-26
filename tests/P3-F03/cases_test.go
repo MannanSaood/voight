@@ -9,14 +9,14 @@ import (
 	"testing"
 	"time"
 
-	"voight/src/bound"
-	"voight/src/graph"
-	"voight/src/replay/invariants"
-	"voight/src/report"
-	"voight/src/snapshot"
-	"voight/tests/contract"
-	"voight/tests/fixture"
-	"voight/tests/live"
+	"github.com/MannanSaood/voight/src/bound"
+	"github.com/MannanSaood/voight/src/graph"
+	"github.com/MannanSaood/voight/src/replay/invariants"
+	"github.com/MannanSaood/voight/src/report"
+	"github.com/MannanSaood/voight/src/snapshot"
+	"github.com/MannanSaood/voight/tests/contract"
+	"github.com/MannanSaood/voight/tests/fixture"
+	"github.com/MannanSaood/voight/tests/live"
 )
 
 func TestCases(t *testing.T) {

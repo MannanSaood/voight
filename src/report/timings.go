@@ -4,10 +4,10 @@ import (
 	"encoding/json"
 	"strconv"
 
-	"voight/src/bound"
-	"voight/src/checks/finding"
-	"voight/src/graph"
-	"voight/src/snapshot"
+	"github.com/MannanSaood/voight/src/bound"
+	"github.com/MannanSaood/voight/src/checks/finding"
+	"github.com/MannanSaood/voight/src/graph"
+	"github.com/MannanSaood/voight/src/snapshot"
 )
 
 // The documented defaults in design/bound-derivations.md hold for this version.

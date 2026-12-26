@@ -8,11 +8,11 @@ import (
 	"slices"
 	"testing"
 
-	"voight/src/graph"
-	"voight/src/replay"
-	"voight/tests/fixture"
-	"voight/tests/live"
-	"voight/tests/simulated"
+	"github.com/MannanSaood/voight/src/graph"
+	"github.com/MannanSaood/voight/src/replay"
+	"github.com/MannanSaood/voight/tests/fixture"
+	"github.com/MannanSaood/voight/tests/live"
+	"github.com/MannanSaood/voight/tests/simulated"
 )
 
 func TestCases(t *testing.T) {

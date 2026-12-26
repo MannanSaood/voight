@@ -5,13 +5,13 @@ import (
 	"testing"
 	"time"
 
-	corpus "voight/facts"
-	"voight/src/graph"
-	"voight/src/plan/build"
-	"voight/src/plan/facts"
-	"voight/src/snapshot"
-	"voight/tests/contract"
-	"voight/tests/fixture"
+	corpus "github.com/MannanSaood/voight/facts"
+	"github.com/MannanSaood/voight/src/graph"
+	"github.com/MannanSaood/voight/src/plan/build"
+	"github.com/MannanSaood/voight/src/plan/facts"
+	"github.com/MannanSaood/voight/src/snapshot"
+	"github.com/MannanSaood/voight/tests/contract"
+	"github.com/MannanSaood/voight/tests/fixture"
 )
 
 // Facts is the real corpus, without the facts that are named.

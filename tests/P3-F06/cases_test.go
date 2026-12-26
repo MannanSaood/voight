@@ -8,11 +8,11 @@ import (
 	"strings"
 	"testing"
 
-	"voight/src/replay"
-	"voight/src/replay/detectability"
-	"voight/src/replay/invariants"
-	"voight/tests/fixture"
-	"voight/tests/live"
+	"github.com/MannanSaood/voight/src/replay"
+	"github.com/MannanSaood/voight/src/replay/detectability"
+	"github.com/MannanSaood/voight/src/replay/invariants"
+	"github.com/MannanSaood/voight/tests/fixture"
+	"github.com/MannanSaood/voight/tests/live"
 )
 
 func TestCases(t *testing.T) {

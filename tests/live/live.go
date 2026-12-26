@@ -18,10 +18,10 @@ import (
 	"testing"
 	"time"
 
-	"voight/src/lab"
-	"voight/src/replay"
-	"voight/src/replay/invariants"
-	"voight/tests/fixture"
+	"github.com/MannanSaood/voight/src/lab"
+	"github.com/MannanSaood/voight/src/replay"
+	"github.com/MannanSaood/voight/src/replay/invariants"
+	"github.com/MannanSaood/voight/tests/fixture"
 )
 
 // On says whether disposable clusters may be made here.
@@ -40,7 +40,7 @@ type Command struct{ path string }
 func Build(t *testing.T, name string) Command {
 	t.Helper()
 	c := Command{filepath.Join(t.TempDir(), name)}
-	if out, err := exec.Command("go", "build", "-o", c.path, "voight/src/cmd/"+name).CombinedOutput(); err != nil {
+	if out, err := exec.Command("go", "build", "-o", c.path, "github.com/MannanSaood/voight/src/cmd/"+name).CombinedOutput(); err != nil {
 		t.Fatalf("%v: %s", err, out)
 	}
 	return c

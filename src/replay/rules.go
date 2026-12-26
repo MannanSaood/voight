@@ -6,10 +6,10 @@ import (
 	"strings"
 	"time"
 
-	"voight/src/bound"
-	"voight/src/checks/topics"
-	"voight/src/graph"
-	"voight/src/snapshot"
+	"github.com/MannanSaood/voight/src/bound"
+	"github.com/MannanSaood/voight/src/checks/topics"
+	"github.com/MannanSaood/voight/src/graph"
+	"github.com/MannanSaood/voight/src/snapshot"
 )
 
 // State says whether a condition holds.

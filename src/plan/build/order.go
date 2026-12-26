@@ -7,10 +7,10 @@ import (
 	"strconv"
 	"strings"
 
-	"voight/src/checks/identity"
-	"voight/src/graph"
-	"voight/src/plan/facts"
-	"voight/src/plan/refuse"
+	"github.com/MannanSaood/voight/src/checks/identity"
+	"github.com/MannanSaood/voight/src/graph"
+	"github.com/MannanSaood/voight/src/plan/facts"
+	"github.com/MannanSaood/voight/src/plan/refuse"
 )
 
 type edge = identity.Edge

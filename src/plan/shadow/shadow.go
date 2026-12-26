@@ -9,11 +9,11 @@ import (
 	"fmt"
 	"time"
 
-	"voight/src/checks/finding"
-	"voight/src/contract"
-	"voight/src/graph"
-	"voight/src/plan/build"
-	"voight/src/snapshot"
+	"github.com/MannanSaood/voight/src/checks/finding"
+	"github.com/MannanSaood/voight/src/contract"
+	"github.com/MannanSaood/voight/src/graph"
+	"github.com/MannanSaood/voight/src/plan/build"
+	"github.com/MannanSaood/voight/src/snapshot"
 )
 
 const (

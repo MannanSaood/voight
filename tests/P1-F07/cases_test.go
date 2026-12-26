@@ -9,11 +9,11 @@ import (
 	"strings"
 	"testing"
 
-	"voight/src/join"
-	"voight/src/record"
-	"voight/src/report"
-	"voight/tests/contract"
-	"voight/tests/fixture"
+	"github.com/MannanSaood/voight/src/join"
+	"github.com/MannanSaood/voight/src/record"
+	"github.com/MannanSaood/voight/src/report"
+	"github.com/MannanSaood/voight/tests/contract"
+	"github.com/MannanSaood/voight/tests/fixture"
 )
 
 func TestCases(t *testing.T) {

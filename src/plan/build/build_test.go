@@ -5,12 +5,12 @@ import (
 	"strings"
 	"testing"
 
-	"voight/src/graph"
-	"voight/src/plan/build"
-	"voight/src/plan/facts"
-	"voight/src/snapshot"
-	"voight/tests/fixture"
-	"voight/tests/sample"
+	"github.com/MannanSaood/voight/src/graph"
+	"github.com/MannanSaood/voight/src/plan/build"
+	"github.com/MannanSaood/voight/src/plan/facts"
+	"github.com/MannanSaood/voight/src/snapshot"
+	"github.com/MannanSaood/voight/tests/fixture"
+	"github.com/MannanSaood/voight/tests/sample"
 )
 
 func order(p *build.Plan) string {

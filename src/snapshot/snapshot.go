@@ -14,7 +14,7 @@ import (
 	"strings"
 	"time"
 
-	"voight/src/graph"
+	"github.com/MannanSaood/voight/src/graph"
 )
 
 // ErrSnapshot means that a file is not a snapshot.

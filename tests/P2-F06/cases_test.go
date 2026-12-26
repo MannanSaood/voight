@@ -6,10 +6,10 @@ import (
 	"testing"
 	"time"
 
-	"voight/src/checks/replication"
-	"voight/src/graph"
-	"voight/src/snapshot"
-	"voight/tests/fixture"
+	"github.com/MannanSaood/voight/src/checks/replication"
+	"github.com/MannanSaood/voight/src/graph"
+	"github.com/MannanSaood/voight/src/snapshot"
+	"github.com/MannanSaood/voight/tests/fixture"
 )
 
 func TestCases(t *testing.T) {

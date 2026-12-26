@@ -17,11 +17,11 @@ import (
 	"testing"
 	"time"
 
-	"voight/src/access"
-	"voight/src/checks/finding"
-	"voight/src/graph"
-	"voight/src/record"
-	"voight/src/snapshot"
+	"github.com/MannanSaood/voight/src/access"
+	"github.com/MannanSaood/voight/src/checks/finding"
+	"github.com/MannanSaood/voight/src/graph"
+	"github.com/MannanSaood/voight/src/record"
+	"github.com/MannanSaood/voight/src/snapshot"
 )
 
 // At is when the handwritten snapshot was "taken".

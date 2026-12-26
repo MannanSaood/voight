@@ -7,8 +7,8 @@ import (
 	"strconv"
 	"testing"
 
-	"voight/src/lab"
-	"voight/tests/scale"
+	"github.com/MannanSaood/voight/src/lab"
+	"github.com/MannanSaood/voight/tests/scale"
 )
 
 func TestCases(t *testing.T) {

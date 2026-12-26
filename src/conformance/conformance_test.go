@@ -8,14 +8,14 @@ import (
 	"testing"
 	"testing/fstest"
 
-	"voight/contracts"
-	"voight/src/adapters/strimzi"
-	"voight/src/conformance"
-	"voight/src/graph"
-	"voight/src/snapshot"
-	"voight/tests/contract"
-	"voight/tests/fixture"
-	"voight/tests/sample"
+	"github.com/MannanSaood/voight/contracts"
+	"github.com/MannanSaood/voight/src/adapters/strimzi"
+	"github.com/MannanSaood/voight/src/conformance"
+	"github.com/MannanSaood/voight/src/graph"
+	"github.com/MannanSaood/voight/src/snapshot"
+	"github.com/MannanSaood/voight/tests/contract"
+	"github.com/MannanSaood/voight/tests/fixture"
+	"github.com/MannanSaood/voight/tests/sample"
 )
 
 // The input is handwritten, so this shows that the rules can pass. It does not

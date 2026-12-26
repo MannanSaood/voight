@@ -10,15 +10,15 @@ import (
 	"slices"
 	"time"
 
-	"voight/src/checks/finding"
-	"voight/src/checks/identity"
-	"voight/src/contract"
-	"voight/src/graph"
-	"voight/src/plan/build"
-	"voight/src/plan/facts"
-	"voight/src/report"
-	"voight/src/snapshot"
-	"voight/src/unverifiable"
+	"github.com/MannanSaood/voight/src/checks/finding"
+	"github.com/MannanSaood/voight/src/checks/identity"
+	"github.com/MannanSaood/voight/src/contract"
+	"github.com/MannanSaood/voight/src/graph"
+	"github.com/MannanSaood/voight/src/plan/build"
+	"github.com/MannanSaood/voight/src/plan/facts"
+	"github.com/MannanSaood/voight/src/report"
+	"github.com/MannanSaood/voight/src/snapshot"
+	"github.com/MannanSaood/voight/src/unverifiable"
 )
 
 const (

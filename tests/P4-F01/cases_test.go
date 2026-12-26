@@ -10,11 +10,11 @@ import (
 	"testing"
 	"testing/fstest"
 
-	corpus "voight/facts"
-	"voight/src/graph"
-	"voight/src/plan/facts"
-	"voight/tests/contract"
-	"voight/tests/sample"
+	corpus "github.com/MannanSaood/voight/facts"
+	"github.com/MannanSaood/voight/src/graph"
+	"github.com/MannanSaood/voight/src/plan/facts"
+	"github.com/MannanSaood/voight/tests/contract"
+	"github.com/MannanSaood/voight/tests/sample"
 )
 
 func TestCases(t *testing.T) {

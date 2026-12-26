@@ -12,7 +12,7 @@ import (
 	"regexp"
 	"unicode/utf8"
 
-	"voight/contracts"
+	"github.com/MannanSaood/voight/contracts"
 )
 
 // ErrContract means that a document does not have the form its contract gives.

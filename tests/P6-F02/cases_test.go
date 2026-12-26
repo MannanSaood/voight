@@ -9,13 +9,13 @@ import (
 	"testing"
 	"time"
 
-	"voight/src/graph"
-	"voight/src/record"
-	"voight/src/restore/equivalence"
-	"voight/src/snapshot"
-	"voight/tests/contract"
-	"voight/tests/fixture"
-	"voight/tests/sample"
+	"github.com/MannanSaood/voight/src/graph"
+	"github.com/MannanSaood/voight/src/record"
+	"github.com/MannanSaood/voight/src/restore/equivalence"
+	"github.com/MannanSaood/voight/src/snapshot"
+	"github.com/MannanSaood/voight/tests/contract"
+	"github.com/MannanSaood/voight/tests/fixture"
+	"github.com/MannanSaood/voight/tests/sample"
 )
 
 func TestCases(t *testing.T) {

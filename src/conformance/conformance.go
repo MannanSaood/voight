@@ -12,8 +12,8 @@ import (
 	"slices"
 	"strings"
 
-	"voight/src/graph"
-	"voight/src/record"
+	"github.com/MannanSaood/voight/src/graph"
+	"github.com/MannanSaood/voight/src/record"
 )
 
 const (

@@ -20,10 +20,10 @@ import (
 	"strings"
 	"time"
 
-	"voight/deploy"
-	"voight/src/access"
-	"voight/src/report"
-	"voight/src/snapshot"
+	"github.com/MannanSaood/voight/deploy"
+	"github.com/MannanSaood/voight/src/access"
+	"github.com/MannanSaood/voight/src/report"
+	"github.com/MannanSaood/voight/src/snapshot"
 )
 
 var (

@@ -16,16 +16,16 @@ import (
 	"sync"
 	"time"
 
-	"voight/src/bound"
-	"voight/src/checks/finding"
-	"voight/src/graph"
-	"voight/src/lab"
-	"voight/src/replay"
-	"voight/src/replay/detectability"
-	"voight/src/replay/invariants"
-	"voight/src/report"
-	"voight/src/snapshot"
-	"voight/src/watch"
+	"github.com/MannanSaood/voight/src/bound"
+	"github.com/MannanSaood/voight/src/checks/finding"
+	"github.com/MannanSaood/voight/src/graph"
+	"github.com/MannanSaood/voight/src/lab"
+	"github.com/MannanSaood/voight/src/replay"
+	"github.com/MannanSaood/voight/src/replay/detectability"
+	"github.com/MannanSaood/voight/src/replay/invariants"
+	"github.com/MannanSaood/voight/src/report"
+	"github.com/MannanSaood/voight/src/snapshot"
+	"github.com/MannanSaood/voight/src/watch"
 )
 
 // Interval is how often the watcher looks. The lead time can be wrong by this

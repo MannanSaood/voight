@@ -12,8 +12,8 @@ import (
 	"slices"
 	"time"
 
-	"voight/src/graph"
-	"voight/src/strictjson"
+	"github.com/MannanSaood/voight/src/graph"
+	"github.com/MannanSaood/voight/src/strictjson"
 )
 
 // ErrRecord means that the fields of a record contradict each other.

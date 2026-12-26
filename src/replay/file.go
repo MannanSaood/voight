@@ -11,10 +11,10 @@ import (
 	"slices"
 	"strings"
 
-	"voight/src/contract"
-	"voight/src/graph"
-	"voight/src/replay/detectability"
-	"voight/src/replay/invariants"
+	"github.com/MannanSaood/voight/src/contract"
+	"github.com/MannanSaood/voight/src/graph"
+	"github.com/MannanSaood/voight/src/replay/detectability"
+	"github.com/MannanSaood/voight/src/replay/invariants"
 )
 
 var (

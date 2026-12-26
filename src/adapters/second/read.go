@@ -11,9 +11,9 @@ import (
 	"strings"
 	"time"
 
-	"voight/src/checks/finding"
-	"voight/src/graph"
-	"voight/src/snapshot"
+	"github.com/MannanSaood/voight/src/checks/finding"
+	"github.com/MannanSaood/voight/src/graph"
+	"github.com/MannanSaood/voight/src/snapshot"
 )
 
 // State is what was read from one model at one moment. It holds the names of the

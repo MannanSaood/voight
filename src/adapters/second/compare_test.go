@@ -4,9 +4,9 @@ import (
 	"testing"
 	"time"
 
-	"voight/src/graph"
-	"voight/src/record"
-	"voight/src/snapshot"
+	"github.com/MannanSaood/voight/src/graph"
+	"github.com/MannanSaood/voight/src/record"
+	"github.com/MannanSaood/voight/src/snapshot"
 )
 
 func TestAUnitThatNeverJoinedIsReported(t *testing.T) {

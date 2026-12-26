@@ -10,9 +10,9 @@ import (
 	"strings"
 	"testing"
 
-	"voight/src/plan/build"
-	"voight/src/snapshot"
-	"voight/tests/sample"
+	"github.com/MannanSaood/voight/src/plan/build"
+	"github.com/MannanSaood/voight/src/snapshot"
+	"github.com/MannanSaood/voight/tests/sample"
 )
 
 type given struct {

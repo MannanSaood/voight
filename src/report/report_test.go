@@ -7,10 +7,10 @@ import (
 	"testing"
 	"time"
 
-	"voight/src/graph"
-	"voight/src/report"
-	"voight/src/snapshot"
-	"voight/tests/fixture"
+	"github.com/MannanSaood/voight/src/graph"
+	"github.com/MannanSaood/voight/src/report"
+	"github.com/MannanSaood/voight/src/snapshot"
+	"github.com/MannanSaood/voight/tests/fixture"
 )
 
 func build(t *testing.T, s *snapshot.Snapshot, o report.Options) *report.Report {

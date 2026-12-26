@@ -8,9 +8,9 @@ import (
 	"strings"
 	"testing"
 
-	"voight/src/bound"
-	"voight/src/graph"
-	"voight/tests/contract"
+	"github.com/MannanSaood/voight/src/bound"
+	"github.com/MannanSaood/voight/src/graph"
+	"github.com/MannanSaood/voight/tests/contract"
 )
 
 const overrides = `[{"cluster":"kafka/my-cluster","kind":"Kafka","operation":"rolling-restart","seconds":900,"owner":"platform-team","reason":"broker 2 drains slowly"}]`

@@ -3,8 +3,8 @@
 package refuse
 
 import (
-	"voight/src/graph"
-	"voight/src/plan/facts"
+	"github.com/MannanSaood/voight/src/graph"
+	"github.com/MannanSaood/voight/src/plan/facts"
 )
 
 // Reason is one entry of a plan's reasons. A refusal always names its fact.

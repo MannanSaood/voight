@@ -11,8 +11,8 @@ import (
 	"strings"
 	"time"
 
-	"voight/src/checks/finding"
-	"voight/src/graph"
+	"github.com/MannanSaood/voight/src/checks/finding"
+	"github.com/MannanSaood/voight/src/graph"
 )
 
 const webhook = "fault.voight-lab.invalid"

@@ -11,10 +11,10 @@ import (
 	"testing"
 	"time"
 
-	"voight/src/graph"
-	"voight/src/replay"
-	"voight/src/snapshot"
-	"voight/tests/fixture"
+	"github.com/MannanSaood/voight/src/graph"
+	"github.com/MannanSaood/voight/src/replay"
+	"github.com/MannanSaood/voight/src/snapshot"
+	"github.com/MannanSaood/voight/tests/fixture"
 )
 
 type Cluster struct {

@@ -13,9 +13,9 @@ import (
 	"strings"
 	"testing"
 
-	"voight/src/snapshot"
-	"voight/tests/contract"
-	"voight/tests/fixture"
+	"github.com/MannanSaood/voight/src/snapshot"
+	"github.com/MannanSaood/voight/tests/contract"
+	"github.com/MannanSaood/voight/tests/fixture"
 )
 
 func TestCases(t *testing.T) {

@@ -15,10 +15,10 @@ import (
 	"github.com/twmb/franz-go/pkg/kadm"
 	"github.com/twmb/franz-go/pkg/kgo"
 
-	"voight/src/checks/finding"
-	"voight/src/graph"
-	"voight/src/replay/invariants"
-	"voight/src/snapshot"
+	"github.com/MannanSaood/voight/src/checks/finding"
+	"github.com/MannanSaood/voight/src/graph"
+	"github.com/MannanSaood/voight/src/replay/invariants"
+	"github.com/MannanSaood/voight/src/snapshot"
 )
 
 func (l *Lab) client(user string, more ...kgo.Opt) (*kgo.Client, error) {

@@ -4,7 +4,7 @@ import (
 	"fmt"
 	"strings"
 
-	"voight/src/plan/refuse"
+	"github.com/MannanSaood/voight/src/plan/refuse"
 )
 
 func checkpoint(c refuse.Change) string {

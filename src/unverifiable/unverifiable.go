@@ -9,11 +9,11 @@ import (
 	"slices"
 	"strings"
 
-	"voight/contracts"
-	"voight/src/checks/finding"
-	"voight/src/graph"
-	"voight/src/record"
-	"voight/src/snapshot"
+	"github.com/MannanSaood/voight/contracts"
+	"github.com/MannanSaood/voight/src/checks/finding"
+	"github.com/MannanSaood/voight/src/graph"
+	"github.com/MannanSaood/voight/src/record"
+	"github.com/MannanSaood/voight/src/snapshot"
 )
 
 // Entry is one row of contracts/coverage.json. A path that ends in .* stands

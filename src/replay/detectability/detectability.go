@@ -11,12 +11,12 @@ import (
 	"strings"
 	"time"
 
-	"voight/conditions"
-	"voight/src/checks/finding"
-	"voight/src/contract"
-	"voight/src/graph"
-	"voight/src/record"
-	"voight/src/replay/invariants"
+	"github.com/MannanSaood/voight/conditions"
+	"github.com/MannanSaood/voight/src/checks/finding"
+	"github.com/MannanSaood/voight/src/contract"
+	"github.com/MannanSaood/voight/src/graph"
+	"github.com/MannanSaood/voight/src/record"
+	"github.com/MannanSaood/voight/src/replay/invariants"
 )
 
 const (

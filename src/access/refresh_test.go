@@ -3,8 +3,8 @@ package access
 import (
 	"testing"
 
-	"voight/src/checks/finding"
-	"voight/src/snapshot"
+	"github.com/MannanSaood/voight/src/checks/finding"
+	"github.com/MannanSaood/voight/src/snapshot"
 )
 
 func TestRefreshTakesTheNewerGeneration(t *testing.T) {

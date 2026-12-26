@@ -13,12 +13,12 @@ import (
 	"strings"
 	"testing"
 
-	"voight/src/graph"
-	"voight/src/replay"
-	"voight/tests/contract"
-	"voight/tests/fixture"
-	"voight/tests/live"
-	"voight/tests/simulated"
+	"github.com/MannanSaood/voight/src/graph"
+	"github.com/MannanSaood/voight/src/replay"
+	"github.com/MannanSaood/voight/tests/contract"
+	"github.com/MannanSaood/voight/tests/fixture"
+	"github.com/MannanSaood/voight/tests/live"
+	"github.com/MannanSaood/voight/tests/simulated"
 )
 
 const key = "strimzi|KafkaTopic|kafka|orders|config.retention.ms|application"

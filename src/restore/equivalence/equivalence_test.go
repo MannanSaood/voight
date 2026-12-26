@@ -3,11 +3,11 @@ package equivalence_test
 import (
 	"testing"
 
-	"voight/src/record"
-	"voight/src/restore/equivalence"
-	"voight/src/snapshot"
-	"voight/tests/fixture"
-	"voight/tests/sample"
+	"github.com/MannanSaood/voight/src/record"
+	"github.com/MannanSaood/voight/src/restore/equivalence"
+	"github.com/MannanSaood/voight/src/snapshot"
+	"github.com/MannanSaood/voight/tests/fixture"
+	"github.com/MannanSaood/voight/tests/sample"
 )
 
 func compare(t *testing.T, before, after *snapshot.Snapshot, m equivalence.Messages) *equivalence.Result {

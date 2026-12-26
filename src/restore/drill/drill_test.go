@@ -7,7 +7,7 @@ import (
 	"testing"
 	"time"
 
-	"voight/src/restore/drill"
+	"github.com/MannanSaood/voight/src/restore/drill"
 )
 
 type lab struct {

@@ -11,16 +11,16 @@ import (
 	"strings"
 	"time"
 
-	"voight/src/checks/finding"
-	"voight/src/classify"
-	"voight/src/contract"
-	"voight/src/graph"
-	"voight/src/plan/facts"
-	"voight/src/plan/refuse"
-	"voight/src/record"
-	"voight/src/report"
-	"voight/src/snapshot"
-	"voight/src/unverifiable"
+	"github.com/MannanSaood/voight/src/checks/finding"
+	"github.com/MannanSaood/voight/src/classify"
+	"github.com/MannanSaood/voight/src/contract"
+	"github.com/MannanSaood/voight/src/graph"
+	"github.com/MannanSaood/voight/src/plan/facts"
+	"github.com/MannanSaood/voight/src/plan/refuse"
+	"github.com/MannanSaood/voight/src/record"
+	"github.com/MannanSaood/voight/src/report"
+	"github.com/MannanSaood/voight/src/snapshot"
+	"github.com/MannanSaood/voight/src/unverifiable"
 )
 
 const (

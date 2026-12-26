@@ -7,13 +7,13 @@ import (
 	"encoding/json"
 	"testing"
 
-	"voight/contracts"
-	"voight/src/adapters/second"
-	"voight/src/adapters/strimzi"
-	"voight/src/conformance"
-	"voight/src/graph"
-	"voight/src/report"
-	"voight/src/snapshot"
+	"github.com/MannanSaood/voight/contracts"
+	"github.com/MannanSaood/voight/src/adapters/second"
+	"github.com/MannanSaood/voight/src/adapters/strimzi"
+	"github.com/MannanSaood/voight/src/conformance"
+	"github.com/MannanSaood/voight/src/graph"
+	"github.com/MannanSaood/voight/src/report"
+	"github.com/MannanSaood/voight/src/snapshot"
 )
 
 func Output(t *testing.T, s *snapshot.Snapshot) conformance.Input {

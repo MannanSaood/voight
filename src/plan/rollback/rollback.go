@@ -6,15 +6,15 @@ import (
 	"fmt"
 	"slices"
 
-	"voight/src/contract"
-	"voight/src/graph"
-	"voight/src/plan/build"
-	"voight/src/plan/checkpoint"
-	"voight/src/plan/facts"
-	"voight/src/record"
-	"voight/src/restore/equivalence"
-	"voight/src/snapshot"
-	"voight/src/unverifiable"
+	"github.com/MannanSaood/voight/src/contract"
+	"github.com/MannanSaood/voight/src/graph"
+	"github.com/MannanSaood/voight/src/plan/build"
+	"github.com/MannanSaood/voight/src/plan/checkpoint"
+	"github.com/MannanSaood/voight/src/plan/facts"
+	"github.com/MannanSaood/voight/src/record"
+	"github.com/MannanSaood/voight/src/restore/equivalence"
+	"github.com/MannanSaood/voight/src/snapshot"
+	"github.com/MannanSaood/voight/src/unverifiable"
 )
 
 const (

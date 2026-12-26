@@ -15,11 +15,11 @@ import (
 	"testing"
 	"time"
 
-	"voight/src/bound"
-	"voight/src/report"
-	"voight/src/snapshot"
-	"voight/src/watch"
-	"voight/tests/fixture"
+	"github.com/MannanSaood/voight/src/bound"
+	"github.com/MannanSaood/voight/src/report"
+	"github.com/MannanSaood/voight/src/snapshot"
+	"github.com/MannanSaood/voight/src/watch"
+	"github.com/MannanSaood/voight/tests/fixture"
 )
 
 func TestCases(t *testing.T) {

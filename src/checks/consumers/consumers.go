@@ -12,11 +12,11 @@ import (
 	"strings"
 	"time"
 
-	"voight/src/checks/finding"
-	"voight/src/checks/identity"
-	"voight/src/graph"
-	"voight/src/record"
-	"voight/src/snapshot"
+	"github.com/MannanSaood/voight/src/checks/finding"
+	"github.com/MannanSaood/voight/src/checks/identity"
+	"github.com/MannanSaood/voight/src/graph"
+	"github.com/MannanSaood/voight/src/record"
+	"github.com/MannanSaood/voight/src/snapshot"
 )
 
 // Within this time of a rotation, a start time proves nothing: clocks differ,

@@ -16,12 +16,12 @@ import (
 	"testing"
 	"time"
 
-	"voight/src/plan/build"
-	"voight/src/plan/shadow"
-	"voight/src/report"
-	"voight/src/snapshot"
-	"voight/tests/live"
-	"voight/tests/sample"
+	"github.com/MannanSaood/voight/src/plan/build"
+	"github.com/MannanSaood/voight/src/plan/shadow"
+	"github.com/MannanSaood/voight/src/report"
+	"github.com/MannanSaood/voight/src/snapshot"
+	"github.com/MannanSaood/voight/tests/live"
+	"github.com/MannanSaood/voight/tests/sample"
 )
 
 type lab struct {

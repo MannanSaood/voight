@@ -4,11 +4,11 @@ import (
 	"strings"
 	"testing"
 
-	"voight/src/restore/drill"
-	"voight/src/restore/equivalence"
-	"voight/src/restore/report"
-	"voight/tests/fixture"
-	"voight/tests/sample"
+	"github.com/MannanSaood/voight/src/restore/drill"
+	"github.com/MannanSaood/voight/src/restore/equivalence"
+	"github.com/MannanSaood/voight/src/restore/report"
+	"github.com/MannanSaood/voight/tests/fixture"
+	"github.com/MannanSaood/voight/tests/sample"
 )
 
 func result(t *testing.T) *equivalence.Result {

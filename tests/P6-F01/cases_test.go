@@ -11,11 +11,11 @@ import (
 	"testing"
 	"time"
 
-	"voight/src/report"
-	"voight/src/restore/drill"
-	"voight/src/snapshot"
-	"voight/tests/live"
-	"voight/tests/sample"
+	"github.com/MannanSaood/voight/src/report"
+	"github.com/MannanSaood/voight/src/restore/drill"
+	"github.com/MannanSaood/voight/src/snapshot"
+	"github.com/MannanSaood/voight/tests/live"
+	"github.com/MannanSaood/voight/tests/sample"
 )
 
 type lab struct{ did []string }

@@ -13,16 +13,16 @@ import (
 	"sync"
 	"testing"
 
-	"voight/src/graph"
-	"voight/src/plan/build"
-	"voight/src/plan/checkpoint"
-	"voight/src/plan/report"
-	"voight/src/plan/rollback"
-	"voight/src/plan/shadow"
-	"voight/tests/contract"
-	"voight/tests/fixture"
-	"voight/tests/live"
-	"voight/tests/sample"
+	"github.com/MannanSaood/voight/src/graph"
+	"github.com/MannanSaood/voight/src/plan/build"
+	"github.com/MannanSaood/voight/src/plan/checkpoint"
+	"github.com/MannanSaood/voight/src/plan/report"
+	"github.com/MannanSaood/voight/src/plan/rollback"
+	"github.com/MannanSaood/voight/src/plan/shadow"
+	"github.com/MannanSaood/voight/tests/contract"
+	"github.com/MannanSaood/voight/tests/fixture"
+	"github.com/MannanSaood/voight/tests/live"
+	"github.com/MannanSaood/voight/tests/sample"
 )
 
 func TestCases(t *testing.T) {

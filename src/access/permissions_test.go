@@ -8,7 +8,7 @@ import (
 
 	"k8s.io/apimachinery/pkg/util/yaml"
 
-	"voight/tests/fixture"
+	"github.com/MannanSaood/voight/tests/fixture"
 )
 
 // The Role holds what note 8.3 lists and nothing more.

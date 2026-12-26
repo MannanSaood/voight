@@ -6,13 +6,13 @@ import (
 	"fmt"
 	"time"
 
-	"voight/src/bound"
-	"voight/src/checks/finding"
-	"voight/src/graph"
-	"voight/src/record"
-	"voight/src/replay/invariants"
-	"voight/src/report"
-	"voight/src/snapshot"
+	"github.com/MannanSaood/voight/src/bound"
+	"github.com/MannanSaood/voight/src/checks/finding"
+	"github.com/MannanSaood/voight/src/graph"
+	"github.com/MannanSaood/voight/src/record"
+	"github.com/MannanSaood/voight/src/replay/invariants"
+	"github.com/MannanSaood/voight/src/report"
+	"github.com/MannanSaood/voight/src/snapshot"
 )
 
 // Cluster is the disposable cluster of one run. Snapshot uses the verifier's

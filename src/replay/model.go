@@ -15,7 +15,7 @@ import (
 	"slices"
 	"strconv"
 
-	"voight/src/contract"
+	"github.com/MannanSaood/voight/src/contract"
 )
 
 // ErrInput means that a sequence or a list of faults contradicts itself.
