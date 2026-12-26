@@ -89,6 +89,18 @@ func TestCases(t *testing.T) {
 		}
 	})
 
+	// The User Operator deletes the ACLs of a user without a KafkaUser, so that
+	// alone does not say why one is there.
+	t.Run("undeclared-user-is-not-a-proven-reason", func(t *testing.T) {
+		s := fixture.Healthy()
+		acls, _, _ := s.Observed.ACLs.Get()
+		extra := acls[0]
+		extra.Principal = "User:CN=ghost"
+		s.Observed.ACLs = snapshot.Got(append(acls, extra))
+		code, out, _ := run(t, bin, empty, "why", "ghost", "--from-snapshot", save(t, s))
+		expect(t, code, 0, out, "User:CN=ghost has a permission that you did not declare", "UNKNOWN. No KafkaUser declares it")
+	})
+
 	t.Run("nothing-set-up", func(t *testing.T) {
 		if code, _, errs := run(t, bin, empty, "why"); code != 2 || !strings.Contains(errs, "voight setup") {
 			t.Errorf("exit %d, %q", code, errs)

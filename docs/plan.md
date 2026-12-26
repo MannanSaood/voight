@@ -2,12 +2,12 @@
 
 Plan writes the steps of an upgrade in order, and says for each whether there is a way back. It never runs them, and it only reads your cluster.
 
-`bin/plan shadow` runs the steps on a disposable copy that it makes on your machine and removes afterwards. It gets a saved snapshot, and no credential for your cluster.
+`voight plan shadow` runs the steps on a disposable copy that it makes on your machine and removes afterwards. It gets a saved snapshot, and no credential for your cluster.
 
 ## Build a plan
 
 ```
-bin/plan build --target target.json --out plan.json --from-snapshot snapshot.json
+voight plan build --target target.json --out plan.json --from-snapshot snapshot.json
 ```
 
 Instead of `--from-snapshot`, it takes the same connection options as `voight check`.
@@ -27,7 +27,7 @@ Instead of `--from-snapshot`, it takes the same connection options as `voight ch
 ## Run it on a shadow
 
 ```
-bin/plan shadow --plan plan.json --from-snapshot snapshot.json --out <empty directory> --with-rollback --max-wait 900
+voight plan shadow --plan plan.json --from-snapshot snapshot.json --out <empty directory> --with-rollback --max-wait 900
 ```
 
 This needs Linux with Docker, kind and kubectl, and about 6 GB of free memory.
@@ -47,7 +47,7 @@ Exit code 0 means every step was done, 1 that one failed, and 2 that there was n
 ## Report
 
 ```
-bin/plan report --run <directory> --out <empty directory>
+voight plan report --run <directory> --out <empty directory>
 ```
 
 It reads `plan.json`, `shadow.json`, `checkpoint-<step>.json`, `rollback-<step>.json` and `records.jsonl`. The result is one folder with `report.md` and `evidence.json`, to attach to a change request.

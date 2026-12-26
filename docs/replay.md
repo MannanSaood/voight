@@ -7,7 +7,7 @@ It never touches an existing cluster. It accepts no kubeconfig, and it only writ
 ## Run something
 
 ```
-bin/replay run --sequence sequence.json --out <empty directory>
+voight replay run --sequence sequence.json --out <empty directory>
 ```
 
 ```json
@@ -53,8 +53,8 @@ Exit code 0 means that everything held, 1 that something broke, and 2 that there
 ## Save and repeat
 
 ```
-bin/replay save --run <directory> --out failure.json
-bin/replay file failure.json --times 3
+voight replay save --run <directory> --out failure.json
+voight replay file failure.json --times 3
 ```
 
 The file holds the versions, with the digest of every image, the resources, the steps and the expected result. It holds no credentials, logs or messages. `reproduced 3 of 3` means that each new cluster failed in the same way.

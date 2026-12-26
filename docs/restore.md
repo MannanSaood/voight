@@ -3,7 +3,7 @@
 A drill fills a disposable cluster, backs it up, destroys it, restores it on a new one, and says whether the application is the same as before. Run one before any step that has no way back.
 
 ```
-bin/restore run --file drill.json --out <empty directory>
+voight restore run --file drill.json --out <empty directory>
 ```
 
 `run` does the drill, compares and reports. `drill` only does the first part. Both need Linux with Docker, kind and kubectl, and about 6 GB of free memory. They make their own clusters, and never use an existing one.
@@ -40,8 +40,8 @@ Each command gets these environment variables:
 ## Compare and report
 
 ```
-bin/restore compare --run <directory>
-bin/restore report --run <directory>
+voight restore compare --run <directory>
+voight restore report --run <directory>
 ```
 
 | File in the directory | Content |

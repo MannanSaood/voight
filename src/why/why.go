@@ -105,7 +105,7 @@ func Explain(s *snapshot.Snapshot, d classify.Result) Answer {
 	a := describe(s, r)
 	a.Evidence = d.Evidence
 	if v, ok := d.Age.Value(); ok {
-		if n, err := strconv.ParseInt(fmt.Sprint(v), 10, 64); err == nil {
+		if n, err := strconv.ParseInt(fmt.Sprint(v), 10, 64); err == nil && n > 0 { // the first look at it gives 0
 			a.Since = duration(n * 1000)
 			if d.IsMinimum {
 				a.Since = "at least " + a.Since
@@ -123,6 +123,12 @@ func Explain(s *snapshot.Snapshot, d classify.Result) Answer {
 	res, declared := resource(s, r.Resource)
 	field := r.Difference.Field
 	switch {
+	case !declared && r.Resource.Kind == "KafkaUser":
+		// The User Operator deletes the ACLs of users that have no KafkaUser, so
+		// its absence does not explain an ACL that stays.
+		a.Why = "No KafkaUser declares it. The User Operator should delete such a permission in its next round."
+		a.Do = append(a.Do, "Wait, and ask again."+round(d)+" If it stays, check that the User Operator is running.",
+			"If the permission is needed, declare it in a KafkaUser.")
 	case !declared:
 		a.Sure = Proven
 		a.Why = "No " + r.Resource.Kind + " declares it, so the operator does not manage it."
@@ -190,8 +196,6 @@ func describe(s *snapshot.Snapshot, r record.Record) Answer {
 		}
 		return a
 
-	case parts[0] == "acl" && d.Field == "acl.superuser":
-		return Answer{What: fmt.Sprintf("%s is a super user, and no resource declares its permissions.", name)}
 	case parts[0] == "acl":
 		rule := rule(strings.TrimPrefix(d.Field, "acl."))
 		if want == "absent" {
