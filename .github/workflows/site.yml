@@ -1,0 +1,37 @@
+# Builds the website on every branch, and publishes it from main.
+name: site
+on:
+  push:
+    paths: ['site/**', 'docs/**', 'fixtures/seeds/**', 'src/**', 'main.go', '.github/workflows/site.yml']
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: site-${{ github.ref }}
+  cancel-in-progress: false
+jobs:
+  build:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-go@v5
+        with: { go-version-file: go.mod }
+      - run: pip install markdown-it-py==4.3.0
+      - run: go build -o "$RUNNER_TEMP/voight" . && VOIGHT="$RUNNER_TEMP/voight" python site/build.py "$RUNNER_TEMP/site"
+      - uses: actions/upload-pages-artifact@v3
+        with: { path: '${{ runner.temp }}/site/voight' }
+  publish:
+    needs: build
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    permissions:
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.deploy.outputs.page_url }}
+    steps:
+      - id: deploy
+        uses: actions/deploy-pages@v4

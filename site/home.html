@@ -1,0 +1,110 @@
+<section class="hero band">
+  <div class="lead">
+    <h1>Find out why your Kafka cluster is not what you declared</h1>
+    <p>Strimzi says <code>Ready</code>. Voight asks the brokers. Where the two disagree, it tells you what is wrong, why it stays wrong, and what to do.</p>
+    <p class="go"><a class="button" href="#try">Try it without a cluster</a> <a href="{{repo}}">See the source</a></p>
+    <p class="small">A free command line tool for Apache Kafka on Kubernetes with Strimzi. It can only read.</p>
+  </div>
+  <div class="cases" role="group" aria-label="Four recorded problems">
+    <input type="radio" name="case" id="c1" checked><input type="radio" name="case" id="c2"><input type="radio" name="case" id="c3"><input type="radio" name="case" id="c4">
+    <div class="pick"><label for="c1">Retention</label><label for="c2">Permission</label><label for="c3">Old CA</label><label for="c4">Certificate</label></div>
+    <div class="case k1">
+      <div class="iris"><p class="half a"><span>You declared</span><b>7 days</b><small>retention of topic orders</small></p><p class="half b"><span>Kafka has</span><b>1 second</b><small>set on the brokers</small></p></div>
+    </div>
+    <div class="case k2">
+      <div class="iris"><p class="half a"><span>You declared</span><b>no write</b><small>for user consumer</small></p><p class="half b"><span>Kafka allows</span><b>write</b><small>on topic orders</small></p></div>
+    </div>
+    <div class="case k3">
+      <div class="iris"><p class="half a"><span>Kafka presents</span><b>new CA</b><small>since 20:25</small></p><p class="half b"><span>A client trusts</span><b>old CA</b><small>started at 20:15</small></p></div>
+    </div>
+    <div class="case k4">
+      <div class="iris"><p class="half a"><span>Renewal due</span><b>19 Nov</b><small>from renewalDays</small></p><p class="half b"><span>Kafka has</span><b>old one</b><small>on listener tls</small></p></div>
+    </div>
+  </div>
+</section>
+
+<section class="answers band">
+  <h2>One command gives the reason, not only the difference</h2>
+  <p>These four problems were made on purpose on a test cluster and recorded. This is what Voight prints for them.</p>
+  <div class="answer">
+    <details open><summary>A topic that deletes messages after a second</summary><pre><i>$ voight why orders</i>
+{{demo retention}}</pre></details>
+    <details><summary>A permission that nobody declared</summary><pre><i>$ voight why consumer</i>
+{{demo permission}}</pre></details>
+    <details><summary>A client that trusts an old certificate</summary><pre><i>$ voight why stale</i>
+{{demo old-ca}}</pre></details>
+    <details><summary>A certificate that is not being renewed</summary><pre><i>$ voight why</i>
+{{demo expiry}}</pre></details>
+  </div>
+  <p><mark>PROVEN</mark> means that the cluster itself shows the reason. If nothing shows it, Voight says <code>UNKNOWN</code> and does not guess.</p>
+</section>
+
+<section class="try band" id="try">
+  <div>
+    <h2>Try it now, without a cluster</h2>
+    <p>On Linux or macOS, this puts <code>voight</code> in the current directory:</p>
+    <pre><code>curl -fsSL https://github.com/MannanSaood/voight/releases/latest/download/voight_$(uname -s | sed 's/Darwin/macos/;s/Linux/linux/')_$(uname -m | sed 's/x86_64/amd64/;s/aarch64/arm64/').tar.gz | tar xz voight
+./voight demo</code></pre>
+    <p>On Windows, download <code>voight_windows_amd64.zip</code> from the <a href="{{repo}}/releases/latest">releases</a>. With Go:</p>
+    <pre><code>go install github.com/MannanSaood/voight@latest</code></pre>
+  </div>
+  <div>
+    <h2>Then ask your own cluster</h2>
+    <p>The first command prints a script. Read it, then run it with your own <code>kubectl</code>. It makes a read-only identity for Voight.</p>
+    <pre><code>voight setup --namespace kafka --cluster my-cluster > setup.sh
+bash setup.sh</code></pre>
+    <pre><code>voight why            # everything that is wrong
+voight why orders     # one topic, user or client
+voight check          # the full report</code></pre>
+    <p><a href="{{base}}docs/setup/">What the script does, and other setups</a></p>
+  </div>
+</section>
+
+<section class="problems band" id="problems">
+  <h2>What brings people here</h2>
+  <p>Each page explains the problem and how to check it by hand, with or without Voight.</p>
+  <ul>
+    <li><a href="{{base}}problems/kafkatopic-ready-but-config-different/">KafkaTopic is Ready, but the config is different in Kafka</a><span><code>Ready</code> is what the operator last reported, not what the brokers use now.</span></li>
+    <li><a href="{{base}}problems/clients-fail-after-strimzi-ca-renewal/">Clients fail after Strimzi renews the cluster CA</a><span>Strimzi renews its own certificates. It does not restart your clients.</span></li>
+    <li><a href="{{base}}problems/kafka-acl-not-in-kafkauser/">A Kafka ACL that no KafkaUser declares</a><span>It should disappear in about two minutes. If it stays, something is stopping the operator.</span></li>
+  </ul>
+</section>
+
+<section class="compare band">
+  <h2>Other tools look at one side</h2>
+  <div class="scroll"><table>
+    <thead><tr><th>Tool</th><th>What it compares</th><th>What it does not see</th></tr></thead>
+    <tbody>
+      <tr><td><code>kubectl get kafkatopic</code></td><td>Nothing. It shows what the operator last reported</td><td>What the brokers do now</td></tr>
+      <tr><td>Argo CD, Flux</td><td>Git with the Kubernetes resources</td><td>The brokers and the clients</td></tr>
+      <tr><td><code>kafka-configs.sh</code>, <code>kafka-acls.sh</code></td><td>Nothing. They list what the brokers have</td><td>What you declared</td></tr>
+      <tr class="us"><td>Voight</td><td>The Strimzi resources with the brokers, and with client pods in the same namespace</td><td><a href="{{base}}docs/how-it-works/">It lists what it could not check</a></td></tr>
+    </tbody>
+  </table></div>
+  <h3>Does Strimzi not correct this by itself?</h3>
+  <p>Often it does: about every two minutes it puts topics and users back to what you declared. Voight is for the rest. The operator may be paused or stuck, a topic may have no <code>KafkaTopic</code> at all, or the problem may be in a client, which Strimzi does not manage.</p>
+</section>
+
+<section class="trust band">
+  <h2>How far you can trust it</h2>
+  <p class="plain">It is new, and nobody has run it on a production cluster yet. This was shown on test clusters with Strimzi 1.4.0 and Kafka 4.4.0:</p>
+  <dl>
+    <div><dt>2,004 topics</dt><dd>on 10 brokers, read in about 5 seconds. Every difference made on purpose was found, and nothing else was reported. <a href="{{repo}}/blob/main/design/scale-result.md">Details</a></dd></div>
+    <div><dt>0 false alarms</dt><dd>in 20 healthy runs of one operation on a small cluster.</dd></div>
+    <div><dt>2 of 3 missed</dt><dd>Three failures from public reports were reproduced. Voight saw one. <a href="{{repo}}/blob/main/reproductions/README.md">Which, and why</a></dd></div>
+  </dl>
+  <h3>Can it break anything?</h3>
+  <p>It has no permission to. It cannot change anything, read a Secret or read a message, and it sends nothing anywhere. See its <a href="{{repo}}/blob/main/deploy/verifier-rbac.yaml">Kubernetes role</a> and its <a href="{{repo}}/blob/main/deploy/verifier-kafka-acls.md">Kafka grants</a>.</p>
+  <h3>What does it not check?</h3>
+  <p>Broker settings in <code>spec.kafka.config</code>, quotas, Cruise Control, Connect and MirrorMaker. What it could not check is listed, and never counted as healthy.</p>
+</section>
+
+<section class="more band">
+  <h2>Rehearse on a throwaway cluster</h2>
+  <p>These commands make their own disposable clusters and never touch yours. They need Linux with Docker, kind and kubectl.</p>
+  <ul>
+    <li><a href="{{base}}docs/plan/"><code>voight plan</code></a><span>What happens if I upgrade, and which steps have no way back?</span></li>
+    <li><a href="{{base}}docs/restore/"><code>voight restore</code></a><span>Do my backup scripts really bring everything back?</span></li>
+    <li><a href="{{base}}docs/replay/"><code>voight replay</code></a><span>Can I make this failure happen again?</span></li>
+  </ul>
+</section>
