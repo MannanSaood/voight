@@ -9,6 +9,7 @@ import (
 	"os"
 	"os/exec"
 	"path/filepath"
+	"regexp"
 	"strings"
 	"testing"
 	"time"
@@ -108,8 +109,8 @@ func TestCases(t *testing.T) {
 		}
 		code, out, _ := run(t, bin, empty, "setup", "--namespace", "n", "--cluster", "other")
 		expect(t, code, 0, out, "strimzi.io/cluster: other", "namespace=n cluster=other")
-		if strings.Contains(out, "@") {
-			t.Error("the script has an empty place left")
+		if left := regexp.MustCompile("@[A-Z]+@").FindString(out); left != "" {
+			t.Errorf("the script still has %s", left)
 		}
 	})
 

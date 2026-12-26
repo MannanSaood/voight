@@ -46,7 +46,7 @@ bin/restore report --run <directory>
 
 | File in the directory | Content |
 | --- | --- |
-| `before.json`, `after.json` | Snapshots, from `bin/verify --save-snapshot` |
+| `before.json`, `after.json` | Snapshots, from `voight check --save-snapshot` |
 | `messages.json` | The IDs that were written before and after the backup, and those found after the restore |
 | `log.json` | The stages with their times. Only `report` needs it |
 

@@ -6,8 +6,8 @@
 </p>
 
 <p align="center">
-  <strong>Does your Kafka cluster do what it declares?</strong><br>
-  Voight compares your <a href="https://strimzi.io">Strimzi</a> resources with the running brokers. It only reads.
+  <strong>Find out why your Kafka cluster is not what you declared.</strong><br>
+  A read-only command line tool for Apache Kafka on Kubernetes with <a href="https://strimzi.io">Strimzi</a>.
 </p>
 
 <p align="center">
@@ -18,90 +18,124 @@
   <a href="LICENSE"><img src="https://img.shields.io/badge/license-Apache--2.0-blue" alt="Apache 2.0"></a>
 </p>
 
-A `KafkaTopic` says `Ready`. That does not mean the broker keeps the messages for seven days, that nobody added an ACL by hand, or that your clients trust the new certificate. Voight asks the brokers, and tells you where the two sides disagree.
+You declare topics, users and certificates in YAML, and Strimzi says `Ready`. Voight asks the brokers themselves. Where the two disagree, it tells you what is wrong, why it stays wrong, and what to do.
 
 ```console
-$ bin/verify --from-snapshot fixtures/seeds/seed-1/snapshot.json
-Cluster my-cluster in namespace kafka, read at 2026-12-24T20:04:30Z
+$ voight why orders
+Topic orders: retention.ms is 1000 (1 second) in Kafka. You declared 604800000 (7 days).
 
-Divergences: 1
-
-- drift: strimzi|KafkaTopic|kafka|orders|config.retention.ms|application
-  declared: 604800000
-  observed: 1000
-  open for: age unknown
-  allowed:  180 seconds, derived from Topic Operator reconciliation interval 120s plus Kafka admin client API timeout 60s
-  meaning:  drift, or a change that was never applied
-  evidence: source of the broker's value: DYNAMIC_TOPIC_CONFIG
-…
+  Why        PROVEN. The operator is paused for the KafkaTopic resource orders, so it corrects nothing here.
+  Leads to   Kafka may delete messages after 1 second, sooner than you asked.
+  Do         Find out why it was paused. Then let the operator work again:
+               kubectl annotate kafkatopic orders -n kafka strimzi.io/pause-reconciliation-
+             If Kafka has the value you want, change the KafkaTopic instead.
+  Evidence   annotation strimzi.io/pause-reconciliation: "true"
+             source of the broker's value: DYNAMIC_TOPIC_CONFIG
 ```
 
-That is a recording from a real test cluster, and it is in this repository. With [Go](https://go.dev/dl/) installed you can run the same command now, without a cluster.
+`PROVEN` means that the cluster itself shows the reason. If nothing shows it, Voight says `UNKNOWN` and does not guess.
 
-## What it checks
+## Try it now, without a cluster
 
-| Check | Example of what it finds |
+With [Go](https://go.dev/dl/) installed:
+
+```
+go install github.com/MannanSaood/voight@latest
+voight demo
+```
+
+The demo explains a problem that was recorded on a real test cluster. There are four of them.
+
+## Use it on your cluster
+
+**1. Give Voight read-only access.** This prints a script. Read it, then run it with your own `kubectl`:
+
+```
+voight setup --namespace kafka --cluster my-cluster > setup.sh
+bash setup.sh
+```
+
+**2. Ask.**
+
+```
+voight why            # everything that is wrong
+voight why orders     # one topic, user, client or listener
+voight check          # the full report
+```
+
+The script expects a listener called `tls` that takes client certificates, and a machine that can reach it. Otherwise see [setup](docs/setup.md).
+
+## Questions
+
+### Who is it for?
+
+People who run Kafka with Strimzi, and people who are on call for it. You need not know Voight's internals, or much about Kafka's.
+
+### When do I use it?
+
+- Something is wrong with a topic, a permission or a certificate, and the YAML looks right.
+- You are about to renew a CA, or to upgrade, and want to know who would break.
+- In a pipeline or on a schedule, to hear about it first: `voight check --ci` exits with 1 on a difference.
+
+### Does Strimzi not correct this by itself?
+
+Often it does: about every two minutes it puts topics and users back to what you declared. Voight is for the rest. The operator may be paused or stuck, a topic may have no `KafkaTopic` at all, or the problem may be in a client, which Strimzi does not manage.
+
+### What does it find?
+
+| Problem | Example |
 | --- | --- |
-| Topics | A retention time that was changed on the broker, or a partition count that never arrived |
-| ACLs | A permission that no `KafkaUser` grants |
-| Replication | Partitions that have fewer in-sync replicas than they should |
-| Consumer groups | State, members and lag, as observations |
-| Certificates | A listener that is close to its expiry, and a client that still holds the **old** CA |
+| Topics that differ | [`KafkaTopic` is `Ready`, but retention is different in Kafka](docs/problems/kafkatopic-ready-but-config-different.md) |
+| Permissions nobody declared | [An ACL that no `KafkaUser` grants](docs/problems/kafka-acl-not-in-kafkauser.md) |
+| Clients that will fail after a CA renewal | [A pod that still trusts the old CA](docs/problems/clients-fail-after-strimzi-ca-renewal.md) |
+| Certificates that are not being renewed | A listener inside its renewal window |
+| Replicas that are behind | A partition without all its in-sync replicas |
 
-Each difference gets one class (`drift`, `operator_bug`, `identity_gap`, `in_flight`), how long it has been open, and how long the operator may take before it counts as late.
+### How is it different from other ways to look?
 
-**What it could not check is part of the report.** A value that Voight may not read, or that Strimzi does not expose, is listed with the reason. It is never counted as healthy.
+| | Compares | Does not see |
+| --- | --- | --- |
+| `kubectl get kafkatopic` | nothing: it shows what the operator last reported | what the brokers do now |
+| Argo CD, Flux | Git with the Kubernetes resources | the brokers and the clients |
+| `kafka-configs.sh`, `kafka-acls.sh` | nothing: they list what the brokers have | what you declared |
+| **Voight** | the Strimzi resources with the brokers, and with client pods in the same namespace | [what it lists as not checked](docs/how-it-works.md) |
 
-## Use it on a cluster
+### Can it break anything?
 
-1. Give Voight its own read-only identities: the Kubernetes role in [`deploy/verifier-rbac.yaml`](deploy/verifier-rbac.yaml) and the Kafka grants in [`deploy/verifier-kafka-acls.md`](deploy/verifier-kafka-acls.md). Neither can read a Secret or a message, or change anything.
-2. Write the [Kafka connection file](docs/ci.md#the-kafka-file).
-3. Run it:
+It has no permission to. It cannot change anything, read a Secret or read a message. [Kubernetes role](deploy/verifier-rbac.yaml), [Kafka grants](deploy/verifier-kafka-acls.md).
 
-   ```
-   bin/verify --namespace kafka --cluster my-cluster \
-     --kube-config verifier.kubeconfig --kafka-config verifier-kafka.json
-   ```
+### Where does it run?
 
-`--ci` prints JSON and exits with 1 on a difference. `--watch` keeps running and prints a line for each change. See [docs/ci.md](docs/ci.md).
+On your machine or in a pipeline. Nothing is installed in the cluster except the read-only identity, and nothing is sent anywhere else.
 
-## The other tools
+### How far can I trust it?
 
-These never touch your cluster. They make disposable ones, and need Linux with Docker, kind and kubectl.
-
-| Tool | What it does |
-| --- | --- |
-| [`bin/replay`](docs/replay.md) | Runs operations and faults on a throwaway cluster, watches what breaks, and saves a run that others can repeat |
-| [`bin/plan`](docs/plan.md) | Writes the steps of an upgrade, says which have no way back, and tries them on a small copy |
-| [`bin/restore`](docs/restore.md) | Runs *your* backup and restore scripts on a throwaway cluster, and says whether everything came back |
-
-## How far to trust it
-
-Voight is new. This is what has been shown, all on test clusters made in CI:
+It is new, and **nobody has run it on a production cluster yet**. All of this was shown on test clusters:
 
 - **Size:** up to 10 brokers, 2,004 topics and 12,082 partitions, read in about 5 seconds. Every difference made on purpose was found, and nothing else was reported. [Details](design/scale-result.md)
 - **False alarms:** none in 20 healthy runs of one operation on a small cluster.
-- **Reproduced failures:** three public ones, 3 of 3 times each. Voight saw one of them and **missed two**. [Which, and why](reproductions/README.md)
+- **Known failures:** three public ones were reproduced. Voight saw one and **missed two**. [Which, and why](reproductions/README.md)
+- **Versions:** Strimzi 1.4.0 and Kafka 4.4.0. Others may work, and that is unknown.
+- **Not checked:** broker settings in `spec.kafka.config`, quotas, Cruise Control, Connect and MirrorMaker. What it could not check is always listed, and never counted as healthy.
 
-And this has not:
+If you try it on a real cluster, please [open an issue](https://github.com/MannanSaood/voight/issues) and say how it went.
 
-- **Nobody has run it on a production cluster yet.** If you do, please [open an issue](https://github.com/MannanSaood/voight/issues) and say how it went.
-- It is tested with Strimzi 1.4.0 and Kafka 4.4.0. Other versions may work, and that is unknown.
-- It does not check broker settings in `spec.kafka.config`, quotas, Cruise Control, Connect or MirrorMaker. The report lists them.
-- No person has checked the version facts that `bin/plan` uses. See [facts/README.md](facts/README.md).
+## Rehearse on a throwaway cluster
 
-## More to read
+Three more commands make their own disposable clusters, and never touch yours. They need Linux with Docker, kind and kubectl.
+
+| Command | Answers |
+| --- | --- |
+| [`voight plan`](docs/plan.md) | What happens if I upgrade, and which steps have no way back? |
+| [`voight restore`](docs/restore.md) | Do my backup scripts really bring everything back? |
+| [`voight replay`](docs/replay.md) | Can I make this failure happen again? |
+
+No person has checked the version facts that `voight plan` uses. See [facts/README.md](facts/README.md).
+
+## More
 
 [Documentation](docs/README.md) · [How it works](docs/how-it-works.md) · [Results and design notes](design/)
 
-Voight can also read [Juju](https://juju.is) models, as an experiment that tests whether its data model fits an engine without Kubernetes objects. See [the findings](design/second-adapter-findings.md).
+Bug reports are welcome, and so are failures that you would like to see reproduced. `go test ./...` runs what needs no cluster.
 
-## Contributing
-
-Bug reports, and reports of failures that you would like to see reproduced, are welcome. `go test ./...` runs what needs no cluster. `./check <id>` runs the acceptance cases of one feature, and counts a case that was not run as failed.
-
-## License
-
-[Apache 2.0](LICENSE).
-
-The name comes from the Voight-Kampff test in *Blade Runner*, which looks closely at an eye to find out whether something is what it claims to be. This project is not connected to the film, Strimzi, Apache Kafka or Juju.
+[Apache 2.0](LICENSE). The name comes from the Voight-Kampff test in *Blade Runner*, which finds out whether something is what it claims to be. This project is not connected to the film, Strimzi or Apache Kafka.

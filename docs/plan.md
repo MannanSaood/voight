@@ -10,7 +10,7 @@ Plan writes the steps of an upgrade in order, and says for each whether there is
 bin/plan build --target target.json --out plan.json --from-snapshot snapshot.json
 ```
 
-Instead of `--from-snapshot`, it takes the same connection options as `bin/verify`.
+Instead of `--from-snapshot`, it takes the same connection options as `voight check`.
 
 ```json
 {

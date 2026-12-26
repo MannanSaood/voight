@@ -130,7 +130,7 @@ func Explain(s *snapshot.Snapshot, d classify.Result) Answer {
 		a.Why = "Kafka says which broker is behind, and not why. The broker's pod and log are the place to look."
 	case res.Annotations["strimzi.io/pause-reconciliation"] == "true":
 		a.Sure = Proven
-		a.Why = fmt.Sprintf("The operator is paused for this %s, so it corrects nothing here.", r.Resource.Kind)
+		a.Why = fmt.Sprintf("The operator is paused for the %s resource %s, so it corrects nothing here.", r.Resource.Kind, res.Name)
 		a.Evidence = append([]string{"annotation strimzi.io/pause-reconciliation: \"true\""}, a.Evidence...)
 		a.Do = append([]string{
 			"Find out why it was paused. Then let the operator work again:",

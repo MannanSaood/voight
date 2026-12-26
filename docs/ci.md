@@ -1,11 +1,11 @@
 # Verify in a pipeline
 
 ```
-bin/verify --ci --namespace kafka --cluster my-cluster \
+voight check --ci --namespace kafka --cluster my-cluster \
   --kube-config verifier.kubeconfig --kafka-config verifier-kafka.json
 ```
 
-Verify only reads. Give it the two identities in `deploy/`, and no others. `bin/verify` builds the program each time. In a pipeline, build it once: `go build -o verify ./src/cmd/verify`.
+Verify only reads. Give it the two identities in `deploy/`, and no others. Install it with `go install github.com/MannanSaood/voight@latest`. After [`voight setup`](setup.md), `voight check --ci` needs no other options.
 
 The JSON report goes to standard output, and the text report to standard error.
 
@@ -21,7 +21,7 @@ The JSON report goes to standard output, and the text report to standard error.
 
 ## The Kafka file
 
-It holds paths, and no secrets of its own.
+`voight setup` writes it for you. It holds paths, and no secrets of its own. A relative path starts from the directory of the file.
 
 ```json
 {
@@ -42,7 +42,7 @@ For SCRAM-SHA-512, use `username` and `password_file` in place of the certificat
 ## Watching
 
 ```
-bin/verify --watch --interval 60 --ledger ledger.json …
+voight check --watch --interval 60 --ledger ledger.json …
 ```
 
 This prints one JSON line when something opens, changes, passes its bound or closes. The interval has no default. A change that the operator reverts between two runs is never seen, so a shorter interval sees more and asks the cluster more often. By default the operators look for such changes every two minutes.

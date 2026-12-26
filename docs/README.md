@@ -2,11 +2,18 @@
 
 **Using it**
 
-- [Verify, in a pipeline and while watching](ci.md)
+- [Set up read-only access](setup.md)
+- [In a pipeline, and while watching](ci.md)
 - [Upgrade plans](plan.md)
 - [Restore drills](restore.md)
 - [Replay](replay.md)
 - [Read-only access to Kafka](../deploy/verifier-kafka-acls.md) and [to Kubernetes](../deploy/verifier-rbac.yaml)
+
+**Solving a problem**
+
+- [KafkaTopic is Ready, but the config is different in Kafka](problems/kafkatopic-ready-but-config-different.md)
+- [Clients fail after Strimzi renews the cluster CA](problems/clients-fail-after-strimzi-ca-renewal.md)
+- [A Kafka ACL that no KafkaUser declares](problems/kafka-acl-not-in-kafkauser.md)
 
 **Understanding it**
 
