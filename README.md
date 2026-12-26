@@ -15,6 +15,7 @@
   <img src="https://img.shields.io/badge/Strimzi-1.4.0-19B3A6" alt="Strimzi 1.4.0">
   <img src="https://img.shields.io/badge/Kafka-4.4.0-F2A33A" alt="Kafka 4.4.0">
   <img src="https://img.shields.io/badge/Go-1.25-1B2430" alt="Go 1.25">
+  <a href="LICENSE"><img src="https://img.shields.io/badge/license-Apache--2.0-blue" alt="Apache 2.0"></a>
 </p>
 
 A `KafkaTopic` says `Ready`. That does not mean the broker keeps the messages for seven days, that nobody added an ACL by hand, or that your clients trust the new certificate. Voight asks the brokers, and tells you where the two sides disagree.
@@ -98,5 +99,9 @@ Voight can also read [Juju](https://juju.is) models, as an experiment that tests
 ## Contributing
 
 Bug reports, and reports of failures that you would like to see reproduced, are welcome. `go test ./...` runs what needs no cluster. `./check <id>` runs the acceptance cases of one feature, and counts a case that was not run as failed.
+
+## License
+
+[Apache 2.0](LICENSE).
 
 The name comes from the Voight-Kampff test in *Blade Runner*, which looks closely at an eye to find out whether something is what it claims to be. This project is not connected to the film, Strimzi, Apache Kafka or Juju.

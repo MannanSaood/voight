@@ -63,7 +63,9 @@
         "volumes": [
           {
             "id": 0,
-            "type": "ephemeral",
+            "type": "persistent-claim",
+            "size": "1Gi",
+            "deleteClaim": true,
             "kraftMetadata": "shared"
           }
         ]

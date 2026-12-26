@@ -1,0 +1,164 @@
+{
+  "taken_at": "2026-12-26T04:31:39.204662309Z",
+  "controller": "voight-second",
+  "model": "admin/voight",
+  "version": "4.1.0",
+  "applications": [
+    {
+      "name": "receiver",
+      "charm": "local:receiver-0",
+      "revision": 0,
+      "channel": "",
+      "units": [
+        {
+          "name": "receiver/0",
+          "machine": "1",
+          "address": "10.57.191.222",
+          "leader": true
+        }
+      ]
+    },
+    {
+      "name": "sender",
+      "charm": "local:sender-0",
+      "revision": 0,
+      "channel": "",
+      "units": [
+        {
+          "name": "sender/0",
+          "machine": "0",
+          "address": "10.57.191.88",
+          "leader": true
+        }
+      ]
+    }
+  ],
+  "relations": [
+    {
+      "id": 0,
+      "key": "receiver:link sender:link",
+      "interface": "voight-link",
+      "scope": "global",
+      "endpoints": [
+        {
+          "application": "receiver",
+          "name": "link",
+          "role": "requirer"
+        },
+        {
+          "application": "sender",
+          "name": "link",
+          "role": "provider"
+        }
+      ]
+    },
+    {
+      "id": 1,
+      "key": "receiver:extra sender:extra",
+      "interface": "voight-link",
+      "scope": "global",
+      "endpoints": [
+        {
+          "application": "receiver",
+          "name": "extra",
+          "role": "requirer"
+        },
+        {
+          "application": "sender",
+          "name": "extra",
+          "role": "provider"
+        }
+      ]
+    }
+  ],
+  "sides": [
+    {
+      "relation": 0,
+      "application": "receiver",
+      "endpoint": "link",
+      "keys": [
+        "written-by-receiver"
+      ],
+      "units": [
+        {
+          "unit": "sender/0",
+          "in_scope": true,
+          "keys": [
+            "egress-subnets",
+            "ingress-address",
+            "unit-of-sender"
+          ]
+        }
+      ]
+    },
+    {
+      "relation": 1,
+      "application": "receiver",
+      "endpoint": "extra",
+      "keys": [],
+      "units": [
+        {
+          "unit": "sender/0",
+          "in_scope": false,
+          "keys": []
+        }
+      ]
+    },
+    {
+      "relation": 0,
+      "application": "sender",
+      "endpoint": "link",
+      "keys": [
+        "secret-id",
+        "written-by-sender"
+      ],
+      "units": [
+        {
+          "unit": "receiver/0",
+          "in_scope": true,
+          "keys": [
+            "egress-subnets",
+            "ingress-address",
+            "unit-of-receiver"
+          ]
+        }
+      ]
+    },
+    {
+      "relation": 1,
+      "application": "sender",
+      "endpoint": "extra",
+      "keys": [],
+      "units": [
+        {
+          "unit": "receiver/0",
+          "in_scope": true,
+          "keys": [
+            "egress-subnets",
+            "ingress-address"
+          ]
+        }
+      ]
+    }
+  ],
+  "secrets": [
+    {
+      "uri": "secret:jhvkmj651iv91u1e01dg",
+      "owner": "application-sender",
+      "revision": 1,
+      "expires": "2027-01-25T04:31:27Z",
+      "access": [
+        {
+          "target": "application-receiver",
+          "scope": "relation-receiver.link#sender.link",
+          "role": "view"
+        }
+      ]
+    }
+  ],
+  "offers": {
+    "state": "unknown",
+    "reason": "permission",
+    "missing": "ApplicationOffers.ListApplicationOffers"
+  }
+}
