@@ -45,7 +45,9 @@ curl -fsSL https://github.com/MannanSaood/voight/releases/latest/download/voight
 ./voight demo
 ```
 
-On Windows, get `voight_windows_amd64.zip` from the [releases](https://github.com/MannanSaood/voight/releases/latest). With [Go](https://go.dev/dl/): `go install github.com/MannanSaood/voight@latest`. The commands below expect it in your `PATH`: move the program to a directory that is in it.
+On Windows, download `voight_windows_amd64.zip` from the [releases](https://github.com/MannanSaood/voight/releases/latest). If you have [Go](https://go.dev/dl/), `go install github.com/MannanSaood/voight@latest` works everywhere.
+
+To type `voight` without the `./`, as below, move the program to a directory in your `PATH`.
 
 The demo explains a problem that was recorded on a real test cluster. There are four of them.
 
