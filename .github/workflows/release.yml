@@ -1,0 +1,60 @@
+# A tag such as v0.1.0 builds the downloads, runs each one on its own system,
+# and publishes them. A release/ branch does the same without publishing.
+name: release
+on:
+  push:
+    tags: ['v*']
+    branches: ['release/**']
+permissions:
+  contents: read
+jobs:
+  build:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+        with: { fetch-depth: 0 }
+      - uses: actions/setup-go@v5
+        with: { go-version-file: go.mod }
+      - run: go vet ./... && go test ./...
+      - run: bash deploy/release.sh "$RUNNER_TEMP/dist"
+      - uses: actions/upload-artifact@v4
+        with: { name: dist, path: '${{ runner.temp }}/dist', if-no-files-found: error }
+  try:
+    needs: build
+    strategy:
+      matrix:
+        include:
+          - { os: ubuntu-24.04, file: voight_linux_amd64.tar.gz }
+          - { os: ubuntu-24.04-arm, file: voight_linux_arm64.tar.gz }
+          - { os: macos-15-intel, file: voight_macos_amd64.tar.gz }
+          - { os: macos-15, file: voight_macos_arm64.tar.gz }
+          - { os: windows-2025, file: voight_windows_amd64.zip }
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 10
+    defaults:
+      run: { shell: bash }
+    steps:
+      - uses: actions/download-artifact@v4
+        with: { name: dist }
+      - run: |
+          case ${{ matrix.file }} in *.zip) unzip -q ${{ matrix.file }} ;; *) tar xzf ${{ matrix.file }} ;; esac
+          ./voight version | tee version.txt
+          if [ "$GITHUB_REF_TYPE" = tag ]; then grep -qx "voight $GITHUB_REF_NAME" <(tr -d '\r' < version.txt); fi
+          for demo in retention permission old-ca expiry; do ./voight demo $demo; done
+          ./voight demo | grep -q PROVEN
+          ./voight setup --namespace kafka --cluster my-cluster > setup.sh && bash -n setup.sh
+  publish:
+    needs: try
+    if: github.ref_type == 'tag'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    permissions:
+      contents: write
+    env:
+      GH_TOKEN: ${{ github.token }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with: { name: dist, path: dist }
+      - run: gh release create "$GITHUB_REF_NAME" dist/* --verify-tag --title "Voight $GITHUB_REF_NAME" --notes-file "docs/releases/$GITHUB_REF_NAME.md"

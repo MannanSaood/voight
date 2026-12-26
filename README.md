@@ -12,6 +12,7 @@
 
 <p align="center">
   <a href="https://github.com/MannanSaood/voight/actions/workflows/checks.yml"><img src="https://github.com/MannanSaood/voight/actions/workflows/checks.yml/badge.svg" alt="checks"></a>
+  <a href="https://github.com/MannanSaood/voight/releases/latest"><img src="https://img.shields.io/github/v/release/MannanSaood/voight" alt="release"></a>
   <img src="https://img.shields.io/badge/Strimzi-1.4.0-19B3A6" alt="Strimzi 1.4.0">
   <img src="https://img.shields.io/badge/Kafka-4.4.0-F2A33A" alt="Kafka 4.4.0">
   <img src="https://img.shields.io/badge/Go-1.25-1B2430" alt="Go 1.25">
@@ -37,12 +38,14 @@ Topic orders: retention.ms is 1000 (1 second) in Kafka. You declared 604800000 (
 
 ## Try it now, without a cluster
 
-With [Go](https://go.dev/dl/) installed:
+On Linux or macOS, this puts the `voight` program in the current directory:
 
 ```
-go install github.com/MannanSaood/voight@latest
-voight demo
+curl -fsSL https://github.com/MannanSaood/voight/releases/latest/download/voight_$(uname -s | sed 's/Darwin/macos/;s/Linux/linux/')_$(uname -m | sed 's/x86_64/amd64/;s/aarch64/arm64/').tar.gz | tar xz voight
+./voight demo
 ```
+
+On Windows, get `voight_windows_amd64.zip` from the [releases](https://github.com/MannanSaood/voight/releases/latest). With [Go](https://go.dev/dl/): `go install github.com/MannanSaood/voight@latest`. The commands below expect it in your `PATH`: move the program to a directory that is in it.
 
 The demo explains a problem that was recorded on a real test cluster. There are four of them.
 

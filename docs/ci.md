@@ -5,7 +5,7 @@ voight check --ci --namespace kafka --cluster my-cluster \
   --kube-config verifier.kubeconfig --kafka-config verifier-kafka.json
 ```
 
-Verify only reads. Give it the two identities in `deploy/`, and no others. Install it with `go install github.com/MannanSaood/voight@latest`. After [`voight setup`](setup.md), `voight check --ci` needs no other options.
+Verify only reads. Give it the two identities in `deploy/`, and no others. Install it from the [releases](https://github.com/MannanSaood/voight/releases), or with `go install github.com/MannanSaood/voight@v0.1.0`. After [`voight setup`](setup.md), `voight check --ci` needs no other options.
 
 The JSON report goes to standard output, and the text report to standard error.
 
