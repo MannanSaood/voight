@@ -1,0 +1,5 @@
+#!/usr/bin/env bash
+# Removes the controller that fixtures/second/up made, with everything on it.
+. "$(dirname "$0")/lib.sh"
+juju kill-controller "$controller" --no-prompt
+rm -rf .state

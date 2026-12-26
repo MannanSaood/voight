@@ -45,6 +45,16 @@ type Observed struct {
 	Offsets  []Sample
 	Reports  []ReportAt
 	Resets   []Reset
+	Undone   []Undone
+}
+
+// Undone is an operation that the cluster accepted and that had no effect before
+// its limit.
+type Undone struct {
+	Operation  string
+	At         time.Time
+	BoundKnown bool // or the limit was only the one of the sequence
+	Why        string
 }
 
 // Messages is what the driver's own producer and consumer saw on its own topic,
@@ -198,8 +208,9 @@ func acls(o Observed) Result {
 	return result(ACLs, Held)
 }
 
-// converges gives one result for each divergence that did not settle, or one
-// result for the run.
+// converges gives one result for each divergence that did not settle, and for
+// each operation that had no effect although the verifier saw no divergence, such
+// as a renewal that the operator puts off. Otherwise it gives one for the run.
 func converges(o Observed) []Result {
 	var out []Result
 	reported := map[string]bool{}
@@ -219,6 +230,16 @@ func converges(o Observed) []Result {
 			}
 			out = append(out, r)
 		}
+	}
+	for _, u := range o.Undone {
+		if slices.ContainsFunc(out, func(r Result) bool { return r.AtOperation != nil && *r.AtOperation == u.Operation }) {
+			continue // the divergence says more
+		}
+		r := broken(Converges, u.Operation, u.At, "the operation had no effect within its bound: "+u.Why)
+		if !u.BoundKnown {
+			r.Result, r.Evidence = Unknown, []string{"the operation had no effect, and its bound is not known: " + u.Why}
+		}
+		out = append(out, r)
 	}
 	switch {
 	case len(out) > 0:

@@ -180,3 +180,27 @@ func TestAFailureDoesNotHideAUselessRun(t *testing.T) {
 		t.Errorf("exit %d: %s", r.Exit, r.Reason)
 	}
 }
+
+// Each broker has its own certificate, and one connection shows one broker. So
+// another certificate alone does not mean that anything was renewed.
+func TestARenewalReachesEveryBroker(t *testing.T) {
+	for name, spoil := range map[string]func(*snapshot.Snapshot){
+		"another broker answers": func(s *snapshot.Snapshot) {
+			chain := fixture.Chain(fixture.CAStart, fixture.CAStart.AddDate(1, 0, 0))
+			chain[0].Serial = "9"
+			fixture.SetChain(s, snapshot.Got(chain))
+		},
+		"one broker is left": func(s *snapshot.Snapshot) {
+			fixture.EditPods(s, func(p []snapshot.Pod) []snapshot.Pod {
+				p[1].Annotations["strimzi.io/cluster-ca-cert-generation"] = "0"
+				return p
+			})
+		},
+	} {
+		c := simulated.New()
+		c.After = spoil
+		if r := c.Runner(t, nil, simulated.Op("x", "certificate-rotation")).Run(context.Background()); r.Exit != 1 {
+			t.Errorf("%s: exit %d: %s", name, r.Exit, r.Reason)
+		}
+	}
+}

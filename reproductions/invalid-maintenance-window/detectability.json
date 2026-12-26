@@ -1,0 +1,18 @@
+{
+  "interval_seconds": 10,
+  "results": [
+    {
+      "failure_class": "unclassified",
+      "result": "not_detected",
+      "first_event_at": null,
+      "failure_at": "2026-12-26T04:58:50.396327124Z",
+      "lead_seconds": {
+        "state": "unknown",
+        "reason": "no_engine_signal",
+        "missing": "an event"
+      },
+      "reason": "no condition exists for this kind of failure",
+      "near_misses": []
+    }
+  ]
+}

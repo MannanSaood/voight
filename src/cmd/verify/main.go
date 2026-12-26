@@ -1,5 +1,5 @@
-// Command verify compares what a Strimzi cluster declares with what it does. It
-// only reads. See docs/ci.md.
+// Command verify compares what a cluster declares with what it does. It only
+// reads. See docs/ci.md.
 package main
 
 import (
@@ -15,6 +15,7 @@ import (
 	"time"
 
 	"voight/src/access"
+	"voight/src/adapters/second"
 	"voight/src/bound"
 	"voight/src/report"
 	"voight/src/snapshot"
@@ -41,6 +42,8 @@ func run(ctx context.Context, args []string, stdout, stderr io.Writer) (int, err
 	namespace := fs.String("namespace", "", "the namespace of the cluster")
 	cluster := fs.String("cluster", "", "the name of the Kafka resource")
 	kubeConfig := fs.String("kube-config", "", "a file with the verifier's Kubernetes credential")
+	engine := fs.String("engine", "strimzi", "strimzi or "+second.Engine)
+	connection := fs.String("connection", "", "for --engine "+second.Engine+": a file that says how to reach the model")
 	kafkaConfig := fs.String("kafka-config", "", "a file with the verifier's Kafka credential")
 	save := fs.String("save-snapshot", "", "write the snapshot to this file")
 	from := fs.String("from-snapshot", "", "read a saved snapshot, and contact no cluster")
@@ -59,7 +62,15 @@ func run(ctx context.Context, args []string, stdout, stderr io.Writer) (int, err
 		return noResult, fmt.Errorf("unexpected argument %q", fs.Arg(0))
 	case *output != "json" && *output != "text":
 		return noResult, fmt.Errorf("--output is %q, want json or text", *output)
-	case *from == "" && (*namespace == "" || *cluster == "" || *kubeConfig == "" || *kafkaConfig == ""):
+	case *engine != "strimzi" && *engine != second.Engine:
+		return noResult, fmt.Errorf("--engine is %q, want strimzi or %s", *engine, second.Engine)
+	case *engine == "strimzi" && *connection != "":
+		return noResult, errors.New("--connection is only for --engine " + second.Engine)
+	case *engine == second.Engine && (*connection == "") == (*from == ""):
+		return noResult, errors.New("--engine " + second.Engine + " needs --connection or --from-snapshot, and not both")
+	case *engine == second.Engine && (*namespace != "" || *cluster != "" || *kubeConfig != "" || *kafkaConfig != "" || *checks != "" || *loop):
+		return noResult, errors.New("--engine " + second.Engine + " does not take the options of a Kafka cluster, --checks or --watch")
+	case *engine == "strimzi" && *from == "" && (*namespace == "" || *cluster == "" || *kubeConfig == "" || *kafkaConfig == ""):
 		return noResult, errors.New("--namespace, --cluster, --kube-config and --kafka-config are required")
 	case *loop && (*interval < 1 || *ledgerPath == "" || *from != "" || *ci):
 		return noResult, errors.New("--watch needs --interval and --ledger, and cannot be used with --from-snapshot or --ci")
@@ -77,6 +88,21 @@ func run(ctx context.Context, args []string, stdout, stderr io.Writer) (int, err
 		if options.Overrides, err = bound.ReadOverrides(data); err != nil {
 			return noResult, err
 		}
+	}
+
+	if *engine == second.Engine {
+		s, err := readSecond(ctx, *connection, *from)
+		if err != nil {
+			return noResult, err
+		}
+		if err := writeFile(*save, s.Write); err != nil {
+			return noResult, err
+		}
+		r, err := s.Report(options)
+		if err != nil {
+			return noResult, err
+		}
+		return show(r, *ci, *output, stdout, stderr)
 	}
 
 	var client *access.Client
@@ -107,14 +133,8 @@ func run(ctx context.Context, args []string, stdout, stderr io.Writer) (int, err
 	if err != nil {
 		return noResult, err
 	}
-	if *save != "" {
-		f, err := os.Create(*save)
-		if err != nil {
-			return noResult, err
-		}
-		if err := errors.Join(s.Write(f), f.Close()); err != nil {
-			return noResult, err
-		}
+	if err := writeFile(*save, s.Write); err != nil {
+		return noResult, err
 	}
 	if side := report.SideUnread(s); side != "" {
 		return noResult, fmt.Errorf("the %s side of the cluster could not be read at all", side)
@@ -123,7 +143,39 @@ func run(ctx context.Context, args []string, stdout, stderr io.Writer) (int, err
 	if err != nil {
 		return noResult, err
 	}
-	if *ci || *output == "json" {
+	return show(r, *ci, *output, stdout, stderr)
+}
+
+func readSecond(ctx context.Context, connection, from string) (*second.State, error) {
+	if from != "" {
+		f, err := os.Open(from)
+		if err != nil {
+			return nil, err
+		}
+		defer f.Close()
+		return second.Load(f)
+	}
+	c, err := second.ReadConfig(connection)
+	if err != nil {
+		return nil, err
+	}
+	return second.Read(ctx, c, time.Now())
+}
+
+// writeFile does nothing without a path.
+func writeFile(path string, write func(io.Writer) error) error {
+	if path == "" {
+		return nil
+	}
+	f, err := os.Create(path)
+	if err != nil {
+		return err
+	}
+	return errors.Join(write(f), f.Close())
+}
+
+func show(r *report.Report, ci bool, output string, stdout, stderr io.Writer) (int, error) {
+	if ci || output == "json" {
 		b, err := strictjson.Encode(r)
 		if err != nil {
 			return noResult, err
@@ -132,10 +184,10 @@ func run(ctx context.Context, args []string, stdout, stderr io.Writer) (int, err
 			return noResult, err
 		}
 	}
-	if *ci {
+	if ci {
 		return r.ExitCode(), r.WriteText(stderr)
 	}
-	if *output == "text" {
+	if output == "text" {
 		return 0, r.WriteText(stdout)
 	}
 	return 0, nil

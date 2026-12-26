@@ -53,4 +53,5 @@ This prints one JSON line when something opens, changes, passes its bound or clo
 | --- | --- |
 | `--checks topics,acls,groups,replication,identity` | Run only some checks |
 | `--bounds <file>` | Set how long a kind of change may take. See `contracts/bounds.schema.json` |
+| `--engine juju --connection <file>` | Read a Juju model in place of Strimzi. An experiment, see `design/second-adapter-findings.md` |
 | `--save-snapshot <file>`, `--from-snapshot <file>` | Save what was read, or check a saved file without contacting a cluster |

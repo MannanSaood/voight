@@ -20,6 +20,7 @@ All eight have a documented way.
 Two choices follow from these pages:
 
 - The operator can overwrite an annotation on a `StrimziPodSet` while it reconciles, and then no restart follows. The documentation says so, and advises annotating the pods. That is why the pods are used here.
+- `certificate-rotation` is done when each TLS listener presents another CA certificate and every broker pod is ready with a new `strimzi.io/cluster-ca-cert-generation`. The certificate of a broker is not enough, because each broker has its own.
 - `certificate-rotation` needs write access to a Secret's annotations. The writing credential of the disposable cluster may have that. The verifier's may not.
 
 [pods]: https://github.com/strimzi/strimzi-kafka-operator/blob/1.4.0/documentation/modules/managing/proc-manual-rolling-update-pods.adoc

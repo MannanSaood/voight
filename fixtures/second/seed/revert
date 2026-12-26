@@ -1,0 +1,6 @@
+#!/usr/bin/env bash
+# Starts the agent again, so that sender/0 joins the relation as declared.
+. "$(dirname "$0")/../lib.sh"
+agent start
+until_true 600 "sender/0 in the relation" joined sender/0 receiver/0
+until_true 600 "two idle units" idle

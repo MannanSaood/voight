@@ -4,7 +4,7 @@ on:
   workflow_dispatch:
     inputs:
       features:
-        description: The features to check, as a JSON list
+        description: The features to check, as a JSON list. "P3-F06 mixed" runs only the cases that begin with "mixed"
         default: '["P3-F01", "P3-F02", "P3-F03"]'
 permissions:
   contents: read
@@ -37,13 +37,28 @@ jobs:
           curl -fsSLO "$base/k3s"
           curl -fsSL "$base/sha256sum-amd64.txt" | grep ' k3s$' | sha256sum --check
           chmod +x k3s
+      - name: Start a Juju controller
+        if: startsWith(matrix.feature, 'P5-F02')
+        run: |
+          command -v lxd >/dev/null || sudo snap install lxd
+          sudo snap install juju --channel 4.1/stable
+          sudo lxd waitready && sudo lxd init --auto
+          sudo lxc network set lxdbr0 ipv6.address none
+          sudo chmod 666 /var/snap/lxd/common/lxd/unix.socket # a machine that is thrown away
+          sudo iptables -P FORWARD ACCEPT                      # Docker sets it to DROP
+          mkdir -p ~/.local/share/juju
+          juju version
+          fixtures/second/up
+          echo "VOIGHT_SECOND=1" >> "$GITHUB_ENV"
       - run: nproc; free -m; df -h /
       - name: Check
         env:
           VOIGHT_LAB: "1"
           VOIGHT_LAB_OUT: ${{ github.workspace }}/out
           FEATURE: ${{ matrix.feature }}
-        run: ./check "$FEATURE"
+        run: |
+          mkdir -p out
+          ./check $FEATURE
       - uses: actions/upload-artifact@v4
         if: always()
         with:

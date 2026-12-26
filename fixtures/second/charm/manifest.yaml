@@ -1,0 +1,4 @@
+bases:
+  - name: ubuntu
+    channel: "24.04/stable"
+    architectures: [amd64]

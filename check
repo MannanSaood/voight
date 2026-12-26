@@ -1,14 +1,16 @@
 #!/usr/bin/env bash
-# ./check <feature-id>
-# Runs the cases in tests/<feature-id>/ and prints PASS or FAIL for each.
+# ./check <feature-id> [<start of a case name>]
+# Runs the cases in tests/<feature-id>/ and prints PASS or FAIL for each. With a
+# second argument it runs only the cases whose names begin with it, so that slow
+# ones can run side by side on several machines.
 # A case is a direct subtest: t.Run("<case>", ...) inside a TestXxx function.
 # Exits non-zero if any case fails or is skipped, or if there are no cases.
 set -u
 cd "$(dirname "${BASH_SOURCE[0]}")" || exit 2
 
-id="${1:-}"
-if [ $# -ne 1 ] || ! [[ "$id" =~ ^[A-Za-z0-9-]+$ ]]; then
-  echo "usage: ./check <feature-id>" >&2
+id="${1:-}" only="${2:-}"
+if [ $# -lt 1 ] || [ $# -gt 2 ] || ! [[ "$id" =~ ^[A-Za-z0-9-]+$ ]] || ! [[ "$only" =~ ^[A-Za-z0-9-]*$ ]]; then
+  echo "usage: ./check <feature-id> [<start of a case name>]" >&2
   exit 2
 fi
 if ! compgen -G "tests/$id/*_test.go" >/dev/null; then
@@ -16,7 +18,7 @@ if ! compgen -G "tests/$id/*_test.go" >/dev/null; then
   exit 1
 fi
 
-out="$(go test -count=1 -timeout=6h -v "./tests/$id/" 2>&1)"
+out="$(go test -count=1 -timeout=6h -v -run "/^$only" "./tests/$id/" 2>&1)"
 status=$?
 
 cases=0 failed=0

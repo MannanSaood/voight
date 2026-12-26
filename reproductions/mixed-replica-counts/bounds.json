@@ -1,0 +1,10 @@
+[
+  {
+    "cluster": "kafka/my-cluster",
+    "kind": "KafkaTopic",
+    "operation": "reassignment",
+    "seconds": 300,
+    "owner": "the reproductions of Voight",
+    "reason": "Strimzi gives no limit. The topic holds 30 short messages, and the control run finishes a move of the same partition well within this time"
+  }
+]
