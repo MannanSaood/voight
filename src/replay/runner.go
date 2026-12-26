@@ -50,6 +50,7 @@ type Step struct {
 	Result    State     `json:"result"` // of the postcondition
 	Why       string    `json:"why"`
 	Bound     string    `json:"bound"` // how the limit was found
+	Known     bool      `json:"-"`     // the limit is a bound, and not only the one of the sequence
 	StartedAt time.Time `json:"started_at"`
 	EndedAt   time.Time `json:"ended_at"`
 }
@@ -177,7 +178,7 @@ func (x *running) operation(ctx context.Context, op Operation) (verdict, error) 
 		return failed(err)
 	}
 	end := x.settle(ctx, op, before, acted, time.Duration(limit)*time.Second)
-	x.out.Steps = append(x.out.Steps, Step{Operation: op.ID, Result: end.state, Why: end.why, Bound: how, StartedAt: acted.UTC(), EndedAt: x.Now().UTC()})
+	x.out.Steps = append(x.out.Steps, Step{Operation: op.ID, Result: end.state, Why: end.why, Bound: how, Known: known, StartedAt: acted.UTC(), EndedAt: x.Now().UTC()})
 	outcome := map[State]record.Outcome{Met: record.Converged, NotMet: record.Failed, Open: record.Unverifiable}[end.state]
 	if err := x.record(op, before, outcome, end); err != nil || end.state != Met {
 		return end, err

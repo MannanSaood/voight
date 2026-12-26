@@ -9,8 +9,8 @@
         "name": "my-cluster"
       },
       "arguments": {},
-      "precondition": "the listener presents a certificate",
-      "postcondition": "the listener presents another certificate"
+      "precondition": "the listener presents a CA certificate",
+      "postcondition": "the listener presents another CA certificate, and every broker runs with it"
     }
   ]
 }

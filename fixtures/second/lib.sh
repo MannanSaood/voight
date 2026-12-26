@@ -50,5 +50,8 @@ agent() {
   local number instance
   number=$(on status --format json | jq -r '.applications.sender.units["sender/0"].machine')
   instance=$(on status --format json | jq -r --arg n "$number" '.machines[$n]."instance-id"')
-  lxc exec "$instance" -- systemctl "$1" "jujud-machine-$number"
+  # shellcheck disable=SC2016
+  lxc exec "$instance" -- bash -c 'units=$(systemctl list-unit-files --no-legend --plain "juju*" | cut -d" " -f1)
+    [ -n "$units" ] || { echo "no juju agent here:" >&2; systemctl list-units --all --plain | grep -i juju >&2; exit 1; }
+    systemctl "$1" $units' agent "$1"
 }

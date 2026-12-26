@@ -151,6 +151,11 @@ func on(ctx context.Context, l *lab.Lab, in Input, dir string) (*Output, error) 
 	stopDriver()
 	stopWatch()
 	seen.Offsets, seen.Reports = c.driver.Samples(), res.Reports
+	for _, x := range res.Steps {
+		if x.Result == replay.NotMet {
+			seen.Undone = append(seen.Undone, invariants.Undone{Operation: x.Operation, At: x.EndedAt, BoundKnown: x.Known, Why: x.Why})
+		}
+	}
 	results := invariants.Check(seen)
 
 	rules, err := detectability.Load()

@@ -37,9 +37,13 @@ func (s *State) Graph() (*graph.Graph, error) {
 	b.node(s.model(), graph.Resource, nil, about)
 
 	for _, a := range s.Applications {
+		channel := finding.Unknown(graph.NotDeclarable, "channel of a local charm")
+		if a.Channel != "" {
+			channel = status(a.Channel, "applications.charm-channel")
+		}
 		app := b.node(s.resource("application", a.Name), graph.Resource, map[string]graph.Fact{
 			"charm": status(a.Charm, "applications.charm"), "charm-revision": finding.Known(a.Revision, declaredBy),
-			"charm-channel": status(a.Channel, "applications.charm-channel"), "generation": noGeneration(),
+			"charm-channel": channel, "generation": noGeneration(),
 		}, nil)
 		for _, u := range a.Units {
 			facts := map[string]graph.Fact{"leader": status(u.Leader, "units.leader")}

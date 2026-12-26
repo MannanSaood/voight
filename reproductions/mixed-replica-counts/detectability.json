@@ -1,0 +1,18 @@
+{
+  "interval_seconds": 10,
+  "results": [
+    {
+      "failure_class": "topic-replica-count",
+      "result": "detected",
+      "first_event_at": "2026-12-25T20:37:54Z",
+      "failure_at": "2026-12-25T20:38:44.816622542Z",
+      "lead_seconds": {
+        "state": "known",
+        "value": 50,
+        "source": "failure_at minus first_event_at"
+      },
+      "reason": "the condition fired. The watcher ran every 10 seconds",
+      "near_misses": []
+    }
+  ]
+}

@@ -1,4 +1,4 @@
-// Package sample makes the saved output of the Strimzi adapter from a snapshot,
+// Package sample makes the saved output of an adapter from what it read,
 // and spoils it for tests.
 package sample
 
@@ -8,8 +8,10 @@ import (
 	"testing"
 
 	"voight/contracts"
+	"voight/src/adapters/second"
 	"voight/src/adapters/strimzi"
 	"voight/src/conformance"
+	"voight/src/graph"
 	"voight/src/report"
 	"voight/src/snapshot"
 )
@@ -20,12 +22,31 @@ func Output(t *testing.T, s *snapshot.Snapshot) conformance.Input {
 	if err != nil {
 		t.Fatal(err)
 	}
-	var saved bytes.Buffer
-	if err := g.Write(&saved); err != nil {
-		t.Fatal(err)
-	}
 	r, err := report.Build(s, report.Options{})
 	if err != nil {
+		t.Fatal(err)
+	}
+	return save(t, g, r)
+}
+
+// Second is Output for the second engine.
+func Second(t *testing.T, s *second.State) conformance.Input {
+	t.Helper()
+	g, err := s.Graph()
+	if err != nil {
+		t.Fatal(err)
+	}
+	r, err := s.Report(report.Options{})
+	if err != nil {
+		t.Fatal(err)
+	}
+	return save(t, g, r)
+}
+
+func save(t *testing.T, g *graph.Graph, r *report.Report) conformance.Input {
+	t.Helper()
+	var saved bytes.Buffer
+	if err := g.Write(&saved); err != nil {
 		t.Fatal(err)
 	}
 	b, err := json.Marshal(r)

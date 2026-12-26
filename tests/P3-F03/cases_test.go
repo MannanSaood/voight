@@ -105,6 +105,21 @@ func TestCases(t *testing.T) {
 		}
 	})
 
+	// The operator puts a renewal off, and nothing that the verifier reads shows it.
+	t.Run("converges-within-bound-broken-by-an-operation-without-effect", func(t *testing.T) {
+		o := healthy
+		o.Undone = []invariants.Undone{{Operation: "two", At: fixture.At, BoundKnown: true, Why: "still the old one"}}
+		broken(t, o, invariants.Converges, "two")
+		o.Undone[0].BoundKnown = false
+		if r := only(t, o, invariants.Converges); r.Result != invariants.Unknown {
+			t.Errorf("without a known bound: %+v", r)
+		}
+		// The divergence of the same operation is reported once, and not twice.
+		o.Undone[0].BoundKnown = true
+		o.Reports = append(slices.Clone(o.Reports), seeded("two", 1))
+		broken(t, o, invariants.Converges, "two")
+	})
+
 	t.Run("nothing-seen-gives-unknown", func(t *testing.T) {
 		dark := invariants.Observed{Reports: []invariants.ReportAt{at(t, "one", fixture.Healthy()), {Operation: "two", At: fixture.At}}}
 		refused := healthy

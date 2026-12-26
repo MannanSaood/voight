@@ -62,7 +62,8 @@ type Endpoint struct {
 	Role        string `json:"role"`
 }
 
-// Side is one application's side of a relation.
+// Side is one application's side of a relation: the keys that it wrote itself, and
+// the units on the other side.
 type Side struct {
 	Relation    int64    `json:"relation"`
 	Application string   `json:"application"`

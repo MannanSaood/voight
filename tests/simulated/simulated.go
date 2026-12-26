@@ -127,8 +127,16 @@ func apply(s *snapshot.Snapshot, op replay.Operation, at time.Time) {
 		fixture.SetConfig(s, name, value, snapshot.SourceTopic)
 	case "certificate-rotation":
 		chain := fixture.Chain(at, at.AddDate(1, 0, 0))
-		chain[0].Serial = "3"
+		chain[0].Serial, chain[1].Serial = "4", "3"
 		fixture.SetChain(s, snapshot.Got(chain))
+		fixture.EditPods(s, func(pods []snapshot.Pod) []snapshot.Pod {
+			for _, p := range pods {
+				if p.Labels["strimzi.io/broker-role"] == "true" {
+					p.Annotations["strimzi.io/cluster-ca-cert-generation"] = "1"
+				}
+			}
+			return pods
+		})
 	case "partition-reassignment":
 		fixture.EditTopics(s, func(topics []snapshot.Topic) []snapshot.Topic {
 			p, _, _ := topics[2].Partitions.Get()

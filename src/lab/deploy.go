@@ -10,10 +10,8 @@ import (
 	"os"
 	"regexp"
 	"slices"
-	"strings"
 	"time"
 
-	"voight/src/classify"
 	"voight/src/report"
 )
 
@@ -53,10 +51,6 @@ func (l *Lab) complete(start []map[string]any) ([]map[string]any, error) {
 			return nil, errors.New("the start resources hold more than one Kafka cluster")
 		}
 		l.Name, _ = object(r, "metadata")["name"].(string)
-		ca, _ := object(r, "spec")["clusterCa"].(map[string]any)
-		valid, okValid := ca["validityDays"].(float64)
-		renew, okRenew := ca["renewalDays"].(float64)
-		l.due = okValid && okRenew && renew >= valid
 		kafka := object(r, "spec", "kafka")
 		if a := object(kafka, "authorization"); a["type"] == "simple" {
 			users, _ := a["superUsers"].([]any)
@@ -250,9 +244,7 @@ func (l *Lab) connect(ctx context.Context) error {
 	return err
 }
 
-// WaitClean waits until the verifier has read everything and finds nothing. If
-// the start resources ask for a certificate that is due for renewal from its
-// first day, that finding is part of the start and is not waited for.
+// WaitClean waits until the verifier has read everything and finds nothing.
 func (l *Lab) WaitClean(ctx context.Context, limit time.Duration) error {
 	end := time.Now().Add(limit)
 	for {
@@ -261,13 +253,9 @@ func (l *Lab) WaitClean(ctx context.Context, limit time.Duration) error {
 		if err == nil {
 			var r *report.Report
 			if r, err = report.Build(s, report.Options{}); err == nil {
-				found := slices.DeleteFunc(r.Divergences, func(d classify.Result) bool {
-					f := d.Record.Difference.Field
-					return l.due && strings.HasPrefix(f, "identity.") && strings.HasSuffix(f, ".expiry")
-				})
 				switch gaps := Unread(s); {
-				case len(found) > 0:
-					what = "it finds " + *found[0].Record.Key
+				case len(r.Divergences) > 0:
+					what = "it finds " + *r.Divergences[0].Record.Key
 				case len(gaps) > 0:
 					what = "it cannot read " + gaps[0]
 				default:

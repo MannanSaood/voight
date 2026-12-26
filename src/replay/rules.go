@@ -87,18 +87,28 @@ var rules = map[string]rule{
 		}},
 	"certificate-rotation": {kind: "Kafka", bound: bound.CertificateRotation,
 		pre: func(_ Operation, s *snapshot.Snapshot) verdict {
-			_, v := serials(s)
+			_, v := authorities(s)
 			return v
 		},
 		post: func(_ Operation, before, s *snapshot.Snapshot, _ time.Time) verdict {
-			old, _ := serials(before)
-			now, v := serials(s)
+			old, _ := authorities(before)
+			now, v := authorities(s)
 			if v.state != Met {
 				return v
 			}
 			for name, serial := range now {
 				if old[name] == serial {
-					return met(false, "listener %s still presents the old certificate", name)
+					return met(false, "listener %s still presents the old CA certificate", name)
+				}
+			}
+			// One connection shows one broker. The pods show the others.
+			generation := map[string]string{}
+			for _, p := range brokerPods(before) {
+				generation[p.Name] = p.Annotations[caGeneration]
+			}
+			for _, p := range brokerPods(s) {
+				if g := p.Annotations[caGeneration]; g == "" || g == generation[p.Name] || !p.Ready {
+					return met(false, "broker %s is not running with the new CA certificate", p.Name)
 				}
 			}
 			return verdict{state: Met}
@@ -243,7 +253,12 @@ func setting(op Operation, s *snapshot.Snapshot) verdict {
 	return met(false, "%s is not set on topic %s", name, topic)
 }
 
-func serials(s *snapshot.Snapshot) (map[string]string, verdict) {
+const caGeneration = "strimzi.io/cluster-ca-cert-generation"
+
+// authorities returns the serial of the CA certificate that each TLS listener
+// presents. The broker's own certificate is not used: each broker has another
+// one, and a connection can reach any of them.
+func authorities(s *snapshot.Snapshot) (map[string]string, verdict) {
 	listeners, why, ok := s.Observed.Listeners.Get()
 	if !ok {
 		return nil, open(why)
@@ -257,11 +272,13 @@ func serials(s *snapshot.Snapshot) (map[string]string, verdict) {
 		if !ok {
 			return nil, open(why)
 		}
-		if len(chain) > 0 {
-			out[l.Name] = chain[0].Serial
+		for _, c := range chain {
+			if c.CA {
+				out[l.Name] = c.Serial
+			}
 		}
 	}
-	return out, met(len(out) > 0, "no listener presents a certificate")
+	return out, met(len(out) > 0, "no listener presents a CA certificate")
 }
 
 func partitionsOf(op Operation, s *snapshot.Snapshot) ([]snapshot.Partition, verdict) {

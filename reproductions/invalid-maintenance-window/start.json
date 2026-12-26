@@ -119,10 +119,6 @@
         "topicOperator": {},
         "userOperator": {}
       },
-      "clusterCa": {
-        "validityDays": 60,
-        "renewalDays": 61
-      },
       "maintenanceTimeWindows": [
         "invalidwindow",
         "* * * * * ?"

@@ -73,7 +73,6 @@ type Lab struct {
 	log   io.Writer
 	nodes int
 	k3s   *exec.Cmd
-	due   bool // the start resources ask for a certificate that is due for renewal at once
 
 	Proxy    *Proxy
 	verifier *access.Client
