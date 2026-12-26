@@ -1,110 +1,171 @@
-<section class="hero band">
-  <div class="lead">
-    <h1>Find out why your Kafka cluster is not what you declared</h1>
-    <p>Strimzi says <code>Ready</code>. Voight asks the brokers. Where the two disagree, it tells you what is wrong, why it stays wrong, and what to do.</p>
-    <p class="go"><a class="button" href="#try">Try it without a cluster</a> <a href="{{repo}}">See the source</a></p>
-    <p class="small">A free command line tool for Apache Kafka on Kubernetes with Strimzi. It can only read.</p>
+<section class="hero wrap">
+  <div class="pitch">
+    <h1>Your YAML says one thing. Kafka does another.</h1>
+    <p class="sub">Voight reads both sides of a Strimzi cluster, shows where they differ, and tells you why it stays that way. It can only read.</p>
+    <div class="acts"><a class="btn main" href="#install">Install Voight</a><a class="btn" href="{{repo}}">{{icon github}}View on GitHub</a></div>
+    <p class="fine">Free and open source. For Apache Kafka on Kubernetes with Strimzi.</p>
   </div>
-  <div class="cases" role="group" aria-label="Four recorded problems">
-    <input type="radio" name="case" id="c1" checked><input type="radio" name="case" id="c2"><input type="radio" name="case" id="c3"><input type="radio" name="case" id="c4">
-    <div class="pick"><label for="c1">Retention</label><label for="c2">Permission</label><label for="c3">Old CA</label><label for="c4">Certificate</label></div>
-    <div class="case k1">
-      <div class="iris"><p class="half a"><span>You declared</span><b>7 days</b><small>retention of topic orders</small></p><p class="half b"><span>Kafka has</span><b>1 second</b><small>set on the brokers</small></p></div>
+  <div class="eye">
+    <canvas role="img" aria-label="An iris made of 2,004 fine strands, turning until one strand that is out of line lights up."></canvas>
+    <i class="glint"></i>
+    <div class="finding">
+      <h2>Topic orders</h2>
+      <p><s>7 days</s>{{icon arrow}}<b>1 second</b></p>
+      <small>Retention. The operator is paused for this topic.</small>
     </div>
-    <div class="case k2">
-      <div class="iris"><p class="half a"><span>You declared</span><b>no write</b><small>for user consumer</small></p><p class="half b"><span>Kafka allows</span><b>write</b><small>on topic orders</small></p></div>
+    <div class="finding">
+      <h2>User consumer</h2>
+      <p><s>Read</s>{{icon arrow}}<b>Read and write</b></p>
+      <small>A permission that nobody declared.</small>
     </div>
-    <div class="case k3">
-      <div class="iris"><p class="half a"><span>Kafka presents</span><b>new CA</b><small>since 20:25</small></p><p class="half b"><span>A client trusts</span><b>old CA</b><small>started at 20:15</small></p></div>
+    <div class="finding">
+      <h2>Client stale</h2>
+      <p><s>New CA</s>{{icon arrow}}<b>Old CA</b></p>
+      <small>It started before the certificate was renewed.</small>
     </div>
-    <div class="case k4">
-      <div class="iris"><p class="half a"><span>Renewal due</span><b>19 Nov</b><small>from renewalDays</small></p><p class="half b"><span>Kafka has</span><b>old one</b><small>on listener tls</small></p></div>
+    <div class="finding">
+      <h2>Listener tls</h2>
+      <p><s>Renewed</s>{{icon arrow}}<b>35 days late</b></p>
+      <small>The operator is paused for the cluster.</small>
+    </div>
+    <button class="toggle" type="button" aria-label="Pause the animation" aria-pressed="false" hidden>{{icon pause}}{{icon play}}</button>
+  </div>
+</section>
+
+<section class="wrap" id="product">
+  <div class="head">
+    <h2>One command. The difference, the cause and the fix.</h2>
+    <p>These four problems were made on purpose on a test cluster and recorded. The answers are what Voight prints.</p>
+  </div>
+  <div class="app">
+    <div class="tabs" role="tablist" aria-label="Recorded problems">
+      <button role="tab" id="t1" aria-controls="p1" aria-selected="true">Retention</button>
+      <button role="tab" id="t2" aria-controls="p2" aria-selected="false" tabindex="-1">Permission</button>
+      <button role="tab" id="t3" aria-controls="p3" aria-selected="false" tabindex="-1">Old CA</button>
+      <button role="tab" id="t4" aria-controls="p4" aria-selected="false" tabindex="-1">Certificate</button>
+    </div>
+    <div class="panel" role="tabpanel" id="p1" aria-labelledby="t1">
+      <div class="sides">
+        <div class="side want"><h3>You declared</h3><strong>7 days</strong><div class="bar"><i style="--w:100%"></i></div><code>KafkaTopic orders<br>retention.ms: 604800000</code></div>
+        <div class="side have"><h3>Kafka has</h3><strong>1 second</strong><div class="bar"><i style="--w:6px"></i></div><code>topic orders, on the brokers<br>retention.ms=1000</code></div>
+      </div>
+      <div class="term"><p class="cmd">voight why orders</p>{{demo retention}}</div>
+    </div>
+    <div class="panel" role="tabpanel" id="p2" aria-labelledby="t2" hidden>
+      <div class="sides">
+        <div class="side want"><h3>You declared</h3><strong>2 permissions</strong><ul class="chips"><li>Read</li><li>Describe</li><li class="none">Write</li></ul><code>KafkaUser consumer<br>on topic orders</code></div>
+        <div class="side have"><h3>Kafka allows</h3><strong>3 permissions</strong><ul class="chips"><li>Read</li><li>Describe</li><li class="odd">Write</li></ul><code>User:CN=consumer<br>on topic orders</code></div>
+      </div>
+      <div class="term"><p class="cmd">voight why consumer</p>{{demo permission}}</div>
+    </div>
+    <div class="panel" role="tabpanel" id="p3" aria-labelledby="t3" hidden>
+      <div class="sides">
+        <div class="side want"><h3>The brokers present</h3><strong>The new CA</strong><div class="line"><i style="--x:62%;--w:38%"></i></div><code>valid from 20:25:31<br>made by Strimzi</code></div>
+        <div class="side have"><h3>A client trusts</h3><strong>The old CA</strong><div class="line"><i style="--x:18%;--w:82%"></i></div><code>pod stale, started 20:15:07<br>reads the Secret by subPath</code></div>
+      </div>
+      <div class="term"><p class="cmd">voight why stale</p>{{demo old-ca}}</div>
+    </div>
+    <div class="panel" role="tabpanel" id="p4" aria-labelledby="t4" hidden>
+      <div class="sides">
+        <div class="side want"><h3>Renewal was due</h3><strong>19 Nov 2026</strong><div class="line"><i style="--x:0%;--w:100%"></i></div><code>Kafka my-cluster<br>renewalDays: 400</code></div>
+        <div class="side have"><h3>35 days later</h3><strong>Not renewed</strong><div class="line"><i style="--x:0%;--w:9%"></i></div><code>listener tls, expires 24 Dec 2027<br>35 of the 400 days are gone</code></div>
+      </div>
+      <div class="term"><p class="cmd">voight why</p>{{demo expiry}}</div>
     </div>
   </div>
 </section>
 
-<section class="answers band">
-  <h2>One command gives the reason, not only the difference</h2>
-  <p>These four problems were made on purpose on a test cluster and recorded. This is what Voight prints for them.</p>
-  <div class="answer">
-    <details open><summary>A topic that deletes messages after a second</summary><pre><i>$ voight why orders</i>
-{{demo retention}}</pre></details>
-    <details><summary>A permission that nobody declared</summary><pre><i>$ voight why consumer</i>
-{{demo permission}}</pre></details>
-    <details><summary>A client that trusts an old certificate</summary><pre><i>$ voight why stale</i>
-{{demo old-ca}}</pre></details>
-    <details><summary>A certificate that is not being renewed</summary><pre><i>$ voight why</i>
-{{demo expiry}}</pre></details>
+<section class="wrap" id="coverage">
+  <div class="head">
+    <h2>It looks where your other tools stop</h2>
+    <p>GitOps tools compare Git with Kubernetes. The Kafka scripts list what the brokers have. Neither tells you that the two disagree.</p>
   </div>
-  <p><mark>PROVEN</mark> means that the cluster itself shows the reason. If nothing shows it, Voight says <code>UNKNOWN</code> and does not guess.</p>
+  <div class="reach" role="table" aria-label="Which places each tool compares">
+    <div class="row top" role="row"><span role="columnheader">Tool</span><span role="columnheader">Git</span><span role="columnheader">Kubernetes</span><span role="columnheader">Brokers</span><span role="columnheader">Clients</span></div>
+    <div class="row" role="row"><span role="rowheader"><b>Argo CD, Flux</b><small>compare Git with the resources</small></span><i style="--a:2;--n:2" role="cell" aria-label="Git to Kubernetes"></i></div>
+    <div class="row" role="row"><span role="rowheader"><b>kubectl</b><small>shows what the operator last reported</small></span><i style="--a:3;--n:1" role="cell" aria-label="Kubernetes only"></i></div>
+    <div class="row" role="row"><span role="rowheader"><b>kafka-configs, kafka-acls</b><small>list what the brokers have</small></span><i style="--a:4;--n:1" role="cell" aria-label="Brokers only"></i></div>
+    <div class="row us" role="row"><span role="rowheader"><b>Voight</b><small>compares all three, and explains</small></span><i style="--a:3;--n:3" role="cell" aria-label="Kubernetes to brokers to clients"></i></div>
+  </div>
+  <p class="note">Strimzi puts most changes back by itself, about every two minutes. Voight is for the rest: the operator is paused or stuck, a topic has no <code>KafkaTopic</code>, or the problem sits in a client that Strimzi does not manage. It sees client pods in the same namespace as the cluster.</p>
 </section>
 
-<section class="try band" id="try">
-  <div>
-    <h2>Try it now, without a cluster</h2>
-    <p>On Linux or macOS, this puts <code>voight</code> in the current directory:</p>
-    <pre><code>curl -fsSL https://github.com/MannanSaood/voight/releases/latest/download/voight_$(uname -s | sed 's/Darwin/macos/;s/Linux/linux/')_$(uname -m | sed 's/x86_64/amd64/;s/aarch64/arm64/').tar.gz | tar xz voight
-./voight demo</code></pre>
-    <p>On Windows, download <code>voight_windows_amd64.zip</code> from the <a href="{{repo}}/releases/latest">releases</a>. With Go:</p>
-    <pre><code>go install github.com/MannanSaood/voight@latest</code></pre>
+<section class="wrap" id="trust">
+  <div class="head">
+    <h2>Safe to point at your cluster, and honest about its limits</h2>
   </div>
-  <div>
-    <h2>Then ask your own cluster</h2>
-    <p>The first command prints a script. Read it, then run it with your own <code>kubectl</code>. It makes a read-only identity for Voight.</p>
-    <pre><code>voight setup --namespace kafka --cluster my-cluster > setup.sh
-bash setup.sh</code></pre>
-    <pre><code>voight why            # everything that is wrong
-voight why orders     # one topic, user or client
-voight check          # the full report</code></pre>
-    <p><a href="{{base}}docs/setup/">What the script does, and other setups</a></p>
+  <div class="bento">
+    <article class="wide">
+      <h3>It has no permission to change anything</h3>
+      <p>You create its identity with a short script that you read first. Nothing is sent anywhere.</p>
+      <ul class="perms">
+        <li class="yes">{{icon check}}Read Strimzi resources and pods</li>
+        <li class="yes">{{icon check}}Describe topics, ACLs and groups</li>
+        <li class="no">{{icon cross}}Change a resource or a topic</li>
+        <li class="no">{{icon cross}}Read a Secret</li>
+        <li class="no">{{icon cross}}Read a message</li>
+      </ul>
+      <a class="more" href="{{base}}docs/setup/">See the script{{icon arrow}}</a>
+    </article>
+    <article>
+      <h3>It never guesses</h3>
+      <p>A cause is only named when the cluster itself shows it.</p>
+      <dl class="sure">
+        <div><dt class="p">PROVEN</dt><dd>The cluster shows the reason, and the evidence is listed.</dd></div>
+        <div><dt class="u">UNKNOWN</dt><dd>Nothing shows it. Voight says so.</dd></div>
+      </dl>
+    </article>
+    <article class="field">
+      <canvas aria-hidden="true"></canvas>
+      <h3>2,004 topics in about 5 seconds</h3>
+      <p>On ten brokers. All 75 differences we made were found, and nothing else was reported. The eye at the top has one strand for each topic. <a href="{{repo}}/blob/main/design/scale-result.md">Test results</a></p>
+    </article>
+    <article class="wide">
+      <h3>What it has not shown yet</h3>
+      <p>Nobody has run it in production so far. And of three failures that others reported in public, it saw one.</p>
+      <ul class="hits">
+        <li><b>Seen</b>A topic is Ready with a replica missing</li>
+        <li class="no"><b>Missed</b>One invalid maintenance window stops every renewal</li>
+        <li class="no"><b>Missed</b>A certificate that nobody renews, while it is still valid</li>
+      </ul>
+      <a class="more" href="{{repo}}/blob/main/reproductions/README.md">Why it missed two{{icon arrow}}</a>
+    </article>
   </div>
 </section>
 
-<section class="problems band" id="problems">
-  <h2>What brings people here</h2>
-  <p>Each page explains the problem and how to check it by hand, with or without Voight.</p>
-  <ul>
-    <li><a href="{{base}}problems/kafkatopic-ready-but-config-different/">KafkaTopic is Ready, but the config is different in Kafka</a><span><code>Ready</code> is what the operator last reported, not what the brokers use now.</span></li>
-    <li><a href="{{base}}problems/clients-fail-after-strimzi-ca-renewal/">Clients fail after Strimzi renews the cluster CA</a><span>Strimzi renews its own certificates. It does not restart your clients.</span></li>
-    <li><a href="{{base}}problems/kafka-acl-not-in-kafkauser/">A Kafka ACL that no KafkaUser declares</a><span>It should disappear in about two minutes. If it stays, something is stopping the operator.</span></li>
+<section class="wrap" id="guides">
+  <div class="head">
+    <h2>Guides for the problem you have now</h2>
+    <p>How to check it by hand, what causes it and how to fix it. They work without Voight too.</p>
+  </div>
+  <ul class="guides">
+    <li><a href="{{base}}problems/kafkatopic-ready-but-config-different/"><b>KafkaTopic is Ready, but the config is different in Kafka</b><span>What Ready means, and five causes</span>{{icon arrow}}</a></li>
+    <li><a href="{{base}}problems/clients-fail-after-strimzi-ca-renewal/"><b>Clients fail after Strimzi renews the cluster CA</b><span>Which clients are at risk, and why</span>{{icon arrow}}</a></li>
+    <li><a href="{{base}}problems/kafka-acl-not-in-kafkauser/"><b>A Kafka ACL that no KafkaUser declares</b><span>Why the operator has not removed it</span>{{icon arrow}}</a></li>
   </ul>
 </section>
 
-<section class="compare band">
-  <h2>Other tools look at one side</h2>
-  <div class="scroll"><table>
-    <thead><tr><th>Tool</th><th>What it compares</th><th>What it does not see</th></tr></thead>
-    <tbody>
-      <tr><td><code>kubectl get kafkatopic</code></td><td>Nothing. It shows what the operator last reported</td><td>What the brokers do now</td></tr>
-      <tr><td>Argo CD, Flux</td><td>Git with the Kubernetes resources</td><td>The brokers and the clients</td></tr>
-      <tr><td><code>kafka-configs.sh</code>, <code>kafka-acls.sh</code></td><td>Nothing. They list what the brokers have</td><td>What you declared</td></tr>
-      <tr class="us"><td>Voight</td><td>The Strimzi resources with the brokers, and with client pods in the same namespace</td><td><a href="{{base}}docs/how-it-works/">It lists what it could not check</a></td></tr>
-    </tbody>
-  </table></div>
-  <h3>Does Strimzi not correct this by itself?</h3>
-  <p>Often it does: about every two minutes it puts topics and users back to what you declared. Voight is for the rest. The operator may be paused or stuck, a topic may have no <code>KafkaTopic</code> at all, or the problem may be in a client, which Strimzi does not manage.</p>
+<section class="wrap" id="install">
+  <div class="start">
+    <div>
+      <h2>Try it in a minute, without a cluster</h2>
+      <p>The demo explains a recorded problem. When you are ready, <code>voight setup</code> prints the script for your own cluster.</p>
+      <a class="more" href="{{base}}docs/install/">Installation and first steps{{icon arrow}}</a>
+    </div>
+    <div class="get">
+      <div class="tabs" role="tablist" aria-label="Your system">
+        <button role="tab" id="s1" aria-controls="g1" aria-selected="true">macOS and Linux</button>
+        <button role="tab" id="s2" aria-controls="g2" aria-selected="false" tabindex="-1">Windows</button>
+        <button role="tab" id="s3" aria-controls="g3" aria-selected="false" tabindex="-1">Go</button>
+      </div>
+      <div class="panel" role="tabpanel" id="g1" aria-labelledby="s1"><pre><code>curl -fsSL https://github.com/MannanSaood/voight/releases/latest/download/voight_$(uname -s | sed 's/Darwin/macos/;s/Linux/linux/')_$(uname -m | sed 's/x86_64/amd64/;s/aarch64/arm64/').tar.gz | tar xz voight
+./voight demo</code></pre></div>
+      <div class="panel" role="tabpanel" id="g2" aria-labelledby="s2" hidden><pre><code>curl.exe -fsSLO https://github.com/MannanSaood/voight/releases/latest/download/voight_windows_amd64.zip
+tar -xf voight_windows_amd64.zip
+.\voight demo</code></pre></div>
+      <div class="panel" role="tabpanel" id="g3" aria-labelledby="s3" hidden><pre><code>go install github.com/MannanSaood/voight@latest
+voight demo</code></pre></div>
+    </div>
+  </div>
 </section>
-
-<section class="trust band">
-  <h2>How far you can trust it</h2>
-  <p class="plain">It is new, and nobody has run it on a production cluster yet. This was shown on test clusters with Strimzi 1.4.0 and Kafka 4.4.0:</p>
-  <dl>
-    <div><dt>2,004 topics</dt><dd>on 10 brokers, read in about 5 seconds. Every difference made on purpose was found, and nothing else was reported. <a href="{{repo}}/blob/main/design/scale-result.md">Details</a></dd></div>
-    <div><dt>0 false alarms</dt><dd>in 20 healthy runs of one operation on a small cluster.</dd></div>
-    <div><dt>2 of 3 missed</dt><dd>Three failures from public reports were reproduced. Voight saw one. <a href="{{repo}}/blob/main/reproductions/README.md">Which, and why</a></dd></div>
-  </dl>
-  <h3>Can it break anything?</h3>
-  <p>It has no permission to. It cannot change anything, read a Secret or read a message, and it sends nothing anywhere. See its <a href="{{repo}}/blob/main/deploy/verifier-rbac.yaml">Kubernetes role</a> and its <a href="{{repo}}/blob/main/deploy/verifier-kafka-acls.md">Kafka grants</a>.</p>
-  <h3>What does it not check?</h3>
-  <p>Broker settings in <code>spec.kafka.config</code>, quotas, Cruise Control, Connect and MirrorMaker. What it could not check is listed, and never counted as healthy.</p>
-</section>
-
-<section class="more band">
-  <h2>Rehearse on a throwaway cluster</h2>
-  <p>These commands make their own disposable clusters and never touch yours. They need Linux with Docker, kind and kubectl.</p>
-  <ul>
-    <li><a href="{{base}}docs/plan/"><code>voight plan</code></a><span>What happens if I upgrade, and which steps have no way back?</span></li>
-    <li><a href="{{base}}docs/restore/"><code>voight restore</code></a><span>Do my backup scripts really bring everything back?</span></li>
-    <li><a href="{{base}}docs/replay/"><code>voight replay</code></a><span>Can I make this failure happen again?</span></li>
-  </ul>
-</section>
+<script src="{{base}}iris.js" defer></script>

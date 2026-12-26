@@ -2,7 +2,7 @@
 name: site
 on:
   push:
-    paths: ['site/**', 'docs/**', 'fixtures/seeds/**', 'src/**', 'main.go', '.github/workflows/site.yml']
+    paths: ['site/**', 'docs/**', 'README.md', 'fixtures/seeds/**', 'src/**', 'main.go', '.github/workflows/site.yml']
   workflow_dispatch:
 permissions:
   contents: read
